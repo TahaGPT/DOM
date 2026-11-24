@@ -1,0 +1,93 @@
+{
+  "generatedBy": "tools/brand/build.mjs",
+  "source": {
+    "file": "assets/brand/source/emblem-original.png",
+    "sha256": "78abff5932618b33d9e8960dec81847d59d2798f6ef15965545a3c6a181e85bb",
+    "width": 1536,
+    "height": 1024
+  },
+  "emblem": {
+    "bbox": {
+      "x": 640,
+      "y": 265,
+      "w": 528,
+      "h": 470
+    },
+    "bboxCentre": {
+      "x": 904,
+      "y": 500
+    },
+    "massCentroid": {
+      "x": 913.5,
+      "y": 494.2
+    },
+    "opticalCentre": {
+      "x": 908.8,
+      "y": 497.1
+    },
+    "maxInkRadiusFromOpticalCentre": 322
+  },
+  "colours": {
+    "orange": {
+      "hex": "#FC6B05",
+      "rgb": [
+        252,
+        107,
+        5
+      ],
+      "measuredFromPixels": 10224
+    },
+    "white": "#FFFFFF",
+    "black": "#000000"
+  },
+  "contrast": {
+    "blackOnOrange": 7.24,
+    "whiteOnOrange": 2.9,
+    "orangeOnBlack": 7.24
+  },
+  "wordmark": {
+    "font": "Michroma Regular",
+    "tracking": 0.08
+  },
+  "config": {
+    "bgThreshold": 40,
+    "solidThreshold": 128,
+    "pad": 16,
+    "upscale": 4,
+    "opticalBlend": 0.5,
+    "appIconFit": 0.7,
+    "masterFit": 0.88,
+    "adaptiveSafeRadius": 0.3,
+    "notificationFit": 0.92,
+    "faviconFit": 0.8,
+    "splashFit": 0.32,
+    "wordmarkTracking": 0.08,
+    "black": "#000000",
+    "white": "#FFFFFF"
+  },
+  "files": [
+    "adaptive-background-1024.png",
+    "adaptive-foreground-1024.png",
+    "adaptive-monochrome-1024.png",
+    "emblem-1024.png",
+    "emblem-mono.svg",
+    "emblem-on-light-1024.png",
+    "emblem-on-light.svg",
+    "emblem-tight.svg",
+    "emblem.svg",
+    "favicon-48.png",
+    "favicon.svg",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-ios-1024.png",
+    "lockup-horizontal.png",
+    "lockup-horizontal.svg",
+    "notification-icon-96.png",
+    "splash-2048.png",
+    "splash-icon-1024.png",
+    "wordmark-black.png",
+    "wordmark-black.svg",
+    "wordmark-white.png",
+    "wordmark-white.svg"
+  ]
+}
