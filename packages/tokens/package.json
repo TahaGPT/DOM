@@ -1,0 +1,23 @@
+{
+  "name": "@dom/tokens",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DOM design tokens (F0.2): colours (dark + Sun themes), type, spacing, targets, radius, glow, motion, contrast utilities, Tailwind/NativeWind preset and MapLibre styles.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./map": "./src/map/style.ts"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build:map": "node --disable-warning=ExperimentalWarning scripts/build-map-styles.ts",
+    "report": "node --disable-warning=ExperimentalWarning scripts/contrast-report.ts",
+    "verify": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "20.4.0",
+    "@types/node": "22.20.5",
+    "typescript": "5.8.3"
+  }
+}
