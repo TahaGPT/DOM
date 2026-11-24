@@ -1,0 +1,154 @@
+# DOM: Progress Tracker (master checklist)
+
+_Last updated: 2026-11-24_
+
+This is the **single source of truth** for what's done, what's in progress and what's left. Each feature's own file has the detailed checklists: implementation, unit tests, E2E, and whole-app regression.
+
+### How to update this file
+1. **Starting a feature:**
+   - Move its line from **⬜ To do** to **🚧 In progress**.
+   - Set the header `Status` in its feature file to `🚧 In progress`.
+   - Update the phase table below.
+2. **While working:** tick items inside the feature file. You don't need to touch this file.
+3. **Finishing a feature:** only when *all four* of its checklists are ticked (implementation · unit tests · E2E · whole-app regression):
+   - Move its line to **✅ Done** with the date.
+   - Change `- [ ]` to `- [x]`.
+   - Update the phase table.
+   - Add a line to the change log.
+4. **Blocked:** keep the line where it is, prefix it with ⛔, and write the reason.
+
+**Legend:** ⬜ To do · 🚧 In progress · ✅ Done · ⛔ Blocked
+
+---
+
+## Summary by phase
+
+| Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
+|---|---|---|---|---|---|
+| 0 — Brand & Design System | 3 | 0 | 2 | 1 | 🚧 |
+| 1 — Foundation | 7 | 0 | 0 | 7 | ⬜ |
+| 2 — Ride & RideMode | 5 | 0 | 0 | 5 | ⬜ |
+| 3 — Safety | 5 | 0 | 0 | 5 | ⬜ |
+| 4 — Group Rides & Convoy | 5 | 0 | 0 | 5 | ⬜ |
+| 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
+| 6 — Hazards, Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
+| 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
+| 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
+| **Total** | **44** | **0** | **2** | **42** | |
+
+Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
+
+---
+
+## ✅ Done
+
+- [x] **P0.1** Research: RideMate system design, CS3014 lecture slides (Weeks 1–3, Lecture 04, Week 6, Prototype), heuristic evaluation decks, user-testing supplements, D5 brief, journey-map template — *2026-11-24*
+- [x] **P0.2** Product & build plan agreed: stack (Expo + Supabase + MapLibre), feature set, safety rules, business model, HCI mapping — *2026-11-24*
+- [x] **P0.3** Implementation docs written: README, overview, architecture, HCI guide, testing guide, business model, 9 phase READMEs, 44 feature files, template — *2026-11-24*
+
+## 🚧 In progress
+
+- [ ] 🚧 [F0.1 Brand assets](phases/phase-0-brand-design-system/F0.1-brand-assets.md) — RG-01
+  - **Part A (asset production) ✅ 2026-11-24:** 23 assets + pipeline + 13/13 asset tests + brand sheet. Brand orange measured as **#FC6B05**.
+  - **Part B waiting on F1.1:** wire into `app.config.ts`, AnimatedSplash, RG-01.
+- [ ] 🚧 [F0.2 Design tokens & theme](phases/phase-0-brand-design-system/F0.2-design-tokens-theme.md) — RG-02
+  - **Part A (`@dom/tokens` package) ✅ 2026-11-24:** dark + Sun themes, 47 allowed colour pairs contrast-tested in both themes (0 failing), Tailwind/NativeWind preset, MapLibre styles, generated CONTRAST.md + palette previews. 45/45 tests.
+  - **Part B waiting on F1.1:** ThemeProvider/useTheme, NativeWind wiring, font loading, hex-literal lint rule.
+
+**Next up:** [F1.1 Project setup](phases/phase-1-foundation/F1.1-project-setup-tooling.md) (unblocks F0.1 Part B and F0.2 Part B) → [F0.3 Component library](phases/phase-0-brand-design-system/F0.3-component-library.md)
+
+## ⬜ To do
+
+### Phase 0 — Brand & Design System · [README](phases/phase-0-brand-design-system/README.md)
+- [ ] [F0.3 Component library & gallery](phases/phase-0-brand-design-system/F0.3-component-library.md) — RG-02
+
+### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
+- [ ] [F1.1 Project setup & tooling](phases/phase-1-foundation/F1.1-project-setup-tooling.md) — RG-01
+- [ ] [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03
+- [ ] [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) — RG-04
+- [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
+- [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
+- [ ] [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
+- [ ] [F1.7 Dev simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
+
+### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
+- [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
+- [ ] [F2.2 RideMode HUD](phases/phase-2-ride-ridemode/F2.2-ridemode-hud.md) — RG-10
+- [ ] [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md) — RG-11
+- [ ] [F2.4 Voice status & commands](phases/phase-2-ride-ridemode/F2.4-voice-status-commands.md) — RG-12
+- [ ] [F2.5 Ride summary, history & share](phases/phase-2-ride-ridemode/F2.5-ride-summary-history-share.md) — RG-13
+
+### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
+- [ ] [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md) — RG-14
+- [ ] [F3.2 Crash countdown & SOS dispatch](phases/phase-3-safety/F3.2-crash-countdown-sos-dispatch.md) — RG-14, RG-15
+- [ ] [F3.3 Manual SOS & help menu](phases/phase-3-safety/F3.3-manual-sos.md) — RG-16
+- [ ] [F3.4 Emergency auto-dial & call fallback](phases/phase-3-safety/F3.4-emergency-auto-dial.md) — RG-15
+- [ ] [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md) — RG-17, RG-18
+
+### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
+- [ ] [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
+- [ ] [F4.2 Discover, RSVP & share](phases/phase-4-group-rides-convoy/F4.2-discover-rsvp-share.md) — RG-20
+- [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
+- [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
+- [ ] [F4.5 Convoy engine, gap alerts & regroup](phases/phase-4-group-rides-convoy/F4.5-convoy-engine-gap-alerts.md) — RG-23
+
+### Phase 5 — Nearby & Parking *(D4 cut line)* · [README](phases/phase-5-nearby-parking/README.md)
+- [ ] [F5.1 POI data pipeline](phases/phase-5-nearby-parking/F5.1-poi-data-pipeline.md) — RG-24
+- [ ] [F5.2 Nearby services UI](phases/phase-5-nearby-parking/F5.2-nearby-services-ui.md) — RG-24
+- [ ] [F5.3 Community spots](phases/phase-5-nearby-parking/F5.3-community-spots.md) — RG-25
+- [ ] [F5.4 Parking saver](phases/phase-5-nearby-parking/F5.4-parking-saver.md) — RG-26
+
+### Phase 6 — Hazards, Maintenance & AI · [README](phases/phase-6-hazards-maintenance-ai/README.md)
+- [ ] [F6.1 Hazard reporting](phases/phase-6-hazards-maintenance-ai/F6.1-hazard-reporting.md) — RG-27
+- [ ] [F6.2 Hazard lifecycle & alerts](phases/phase-6-hazards-maintenance-ai/F6.2-hazard-lifecycle-alerts.md) — RG-28
+- [ ] [F6.3 Maintenance log & reminders](phases/phase-6-hazards-maintenance-ai/F6.3-maintenance-log-reminders.md) — RG-29
+- [ ] [F6.4 AI bike assistant](phases/phase-6-hazards-maintenance-ai/F6.4-ai-bike-assistant.md) — RG-30
+
+### Phase 7 — Social & Monetisation · [README](phases/phase-7-social-monetisation/README.md)
+- [ ] [F7.1 Feed, follows, Revs & comments](phases/phase-7-social-monetisation/F7.1-feed-follows.md) — RG-31
+- [ ] [F7.2 Clubs](phases/phase-7-social-monetisation/F7.2-clubs.md) — RG-32
+- [ ] [F7.3 Subscriptions & paywall](phases/phase-7-social-monetisation/F7.3-subscriptions-paywall.md) — RG-33
+- [ ] [F7.4 Paid ride ticketing](phases/phase-7-social-monetisation/F7.4-paid-ride-ticketing.md) — RG-34
+- [ ] [F7.5 Pro ride analytics](phases/phase-7-social-monetisation/F7.5-pro-ride-analytics.md) — RG-35
+- [ ] [F7.6 Route planner & offline packs](phases/phase-7-social-monetisation/F7.6-route-planner-offline-packs.md) — RG-36
+- [ ] [F7.7 Family Beacon](phases/phase-7-social-monetisation/F7.7-family-beacon.md) — RG-37
+
+### Phase 8 — Evaluation & Release · [README](phases/phase-8-evaluation-release/README.md)
+- [ ] [F8.1 Study Mode](phases/phase-8-evaluation-release/F8.1-study-mode.md) — RG-38
+- [ ] [F8.2 Accessibility audit & fixes](phases/phase-8-evaluation-release/F8.2-accessibility-audit.md) — RG-39
+- [ ] [F8.3 D5 evaluation kit](phases/phase-8-evaluation-release/F8.3-d5-evaluation-kit.md) — (documentation)
+- [ ] [F8.4 Store release hardening](phases/phase-8-evaluation-release/F8.4-store-release-hardening.md) — RG-40
+
+---
+
+## Course deliverable checkpoints
+
+- [ ] **D4 prototype ready.** Phases 0–5 ✅, RG-01…RG-26 green, tag `d4-prototype`, 5-minute video recorded (user & task → requirement → core workflow → error & recovery → accessibility & limits → one focused question).
+- [ ] **Study Mode + D5 kit ready.** F8.1 ✅, F8.3 templates copied to `docs/evaluation/`, protocol piloted twice.
+- [ ] **D5 Part A done (team).** Independent inspections → combined register incl. accessibility → top 3–5 recommendations → limitations → AI-use note.
+- [ ] **D5 Part B done (team).** Real participants → anonymised evidence → analysis → R1–R8 met/partial/not met → validity limitations → 3–5 five-part recommendations → AI-use note.
+- [ ] **D6 iteration.** Every change traces to a named D5 finding (link the finding ID in the commit/PR).
+- [ ] **v1.0.0 release.** All 44 features ✅, RG-01…RG-40 green, store approval.
+
+## Requirements status (R1–R8, from [HCI_GUIDE §10](HCI_GUIDE.md#10-requirements-with-success-criteria-draft-for-d2-tested-in-d5))
+
+| ID | Requirement | Built in | Pre-check (team) | D5 verdict |
+|---|---|---|---|---|
+| R1 | SOS with gloves ≤ 5 s, 0 accidental | F3.3, F2.3 | ⬜ | — |
+| R2 | Cancel false crash ≤ 3 s | F3.2 | ⬜ | — |
+| R3 | Understand "behind" from audio ≥ 90% | F4.5, F2.4 | ⬜ | — |
+| R4 | Know sharing state ≥ 95% | F4.4, F3.5, F7.7 | ⬜ | — |
+| R5 | Fuel in ≤ 2 gestures | F2.3, F5.2 | ⬜ | — |
+| R6 | Create ride ≤ 90 s | F4.1 | ⬜ | — |
+| R7 | Join from link ≤ 30 s | F4.2 | ⬜ | — |
+| R8 | Report hazard ≤ 20 s | F6.1 | ⬜ | — |
+
+---
+
+## Change log
+
+| Date | Change | By |
+|---|---|---|
+| 2026-11-24 | Planning complete; documentation set created (44 features across 9 phases, 40 regression flows) | Team + Claude (AI-assisted, disclosed) |
+| 2026-11-24 | F0.1 → 🚧. Part A done: `tools/brand` pipeline, 23 brand assets in `assets/brand/`, BRAND_SHEET.md, 13/13 asset tests green. Brand orange measured as #FC6B05 and propagated to F0.2 and HCI_GUIDE. Part B (app wiring, AnimatedSplash, RG-01) waits for F1.1. | Claude (AI-assisted, disclosed) — **team to review previews** |
+| 2026-11-24 | F0.2 → 🚧. Part A done: `packages/tokens` (`@dom/tokens`) with 45/45 tests; 47 colour pairs × 2 themes contrast-verified (generated `CONTRAST.md`); MapLibre styles in `assets/map/`; palette previews. Draft values fixed by the tests: Sun caution #8A6D00 → #806500 (was 4.48:1), Sun brand → #B34700; added `borderStrong` (draft border was 1.5:1). Found Barlow digits are proportional by default → `tabular-nums` encoded. Decision: pure-TS packages use `node:test` (TESTING.md updated). Part B waits for F1.1. | Claude (AI-assisted, disclosed) — **team to review palette previews** |

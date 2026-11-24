@@ -1,0 +1,150 @@
+# DOM: Testing Guide
+
+Every feature ships with:
+1. **Unit tests** for its own logic.
+2. **End-to-end (E2E) flow(s)** for its user journey.
+3. **A green run of the whole-app regression suite.** Adding a feature must not break anything that already works.
+
+Usability evaluation with real people (D5) is a different activity; see [F8.3](phases/phase-8-evaluation-release/F8.3-d5-evaluation-kit.md).
+
+---
+
+## 1. Test layers
+
+| Layer | Tool | Where | What it covers |
+|---|---|---|---|
+| Pure-TS package tests (`packages/tokens`, `packages/engine`, `packages/shared`) | **`node:test`**. Node 22 runs TypeScript directly, so no test framework or build step is needed. | `packages/<pkg>/src/**/__tests__/*.test.ts` | Tokens: contrast of every allowed pair in both themes, token shape, typography, Tailwind preset, map style validity. Engine: crash detector, convoy engine, ride stats, lean angle, hazard confidence, geo helpers, all run on **recorded fixtures**. Engine target ≥ 95% line coverage (`--experimental-test-coverage`). |
+| App unit/component tests | Jest + React Native Testing Library | `apps/mobile/src/features/<f>/__tests__/*.test.tsx` | Hooks, stores, components, screen states (loading/empty/error/offline/success), accessibility props |
+| Database tests | pgTAP (`supabase test db`) | `supabase/tests/*.sql` | RLS policies, PostGIS queries, triggers, constraints |
+| Edge Function tests | `deno test` | `supabase/functions/<fn>/*.test.ts` | Idempotency, validation, provider calls mocked (Twilio, Expo Push, Claude, RevenueCat) |
+| E2E | **Maestro** on an Android emulator/device (dev build) + iOS simulator | `apps/mobile/e2e/flows/<area>/*.yaml` | Real user journeys. Each flow is tagged `regression` and `RG-xx`. |
+| Accessibility (automated) | axe-core / Lighthouse on the Expo web export; Android Accessibility Scanner | `pnpm a11y:web` | Contrast, labels, roles, focus order |
+| Accessibility (manual) | TalkBack, VoiceOver, keyboard on web | Checklist in [F8.2](phases/phase-8-evaluation-release/F8.2-accessibility-audit.md) | |
+| Field / device | Real phones on a handlebar mount | Device matrix §6 | GPS accuracy, battery, alert audibility in a helmet, gloves |
+
+## 2. Commands (created in F1.1)
+
+```bash
+pnpm test               # all unit tests (engine + app + shared)
+pnpm test:engine        # packages/engine only
+pnpm test:app           # apps/mobile unit/component tests
+pnpm test:db            # supabase test db  (pgTAP, needs `supabase start`)
+pnpm test:functions     # deno test supabase/functions
+pnpm e2e                # maestro test apps/mobile/e2e/flows
+pnpm e2e:regression     # maestro test --include-tags regression apps/mobile/e2e
+pnpm a11y:web           # expo export -p web + axe scan of key routes
+pnpm lint && pnpm typecheck
+pnpm verify             # = lint + typecheck + test + test:db + test:functions + e2e:regression
+```
+
+**Available now (before F1.1 creates the workspace):**
+```bash
+cd tools/brand && npm test          # F0.1 brand asset tests (13): sizes, alpha, centring, safe zone, silhouettes, contrast, determinism
+cd packages/tokens && npm run verify # F0.2 typecheck + token tests (45): contrast of 47 pairs × 2 themes, shape, typography, preset, map styles
+cd packages/tokens && npm run report # regenerate CONTRAST.md      ·  npm run build:map → regenerate assets/map/*.json
+cd tools/brand && npm run palette    # regenerate packages/tokens/previews/palette-{dark,sun}.png
+```
+F1.1 adds `tools/brand` and `packages/tokens` to the pnpm workspace, so `pnpm test` runs these too.
+
+CI (GitHub Actions) runs `lint`, `typecheck`, `test`, `test:db` and `test:functions` on every PR. `e2e:regression` runs nightly and before every release.
+
+## 3. Fixtures and simulation (from F1.7 / F8.1)
+
+| Fixture | Location | Used by |
+|---|---|---|
+| GPS traces: `isb-murree-solo.json`, `city-commute.json`, `stop-and-go.json`, `tunnel-gps-loss.json` | `packages/engine/fixtures/gps/` | Ride stats, auto-pause, convoy, map-matching |
+| Multi-rider convoy traces: `convoy-4-normal.json`, `convoy-rider-falls-behind.json`, `convoy-rider-ahead.json`, `convoy-signal-lost.json`, `convoy-no-route.json` | `packages/engine/fixtures/convoy/` | Convoy engine |
+| Sensor traces (50 Hz DeviceMotion + GPS speed): **positives** `drop-on-padding-at-speed.json`, `simulated-lowside.json`; **negatives** `pothole-hit.json`, `speed-bump.json`, `phone-dropped-parked.json`, `phone-handled-at-light.json`, `rough-road-10min.json` | `packages/engine/fixtures/sensors/` | Crash detector |
+| Seed data | `supabase/seed.sql`, `supabase/seed_study.sql` | E2E + Study Mode |
+
+**Safety rule for all tests:** `EXPO_PUBLIC_APP_ENV` ≠ `prod` ⇒ the emergency number is replaced by `TEST_EMERGENCY_NUMBER`, and a unit test enforces this (RG-15 checks it too). Never run crash or SOS tests on a prod build.
+
+## 4. Whole-app regression suite
+
+**Run the entire suite after every feature merges** (`pnpm verify`). A feature's E2E flow joins the suite when that feature reaches ✅.
+
+Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
+
+| ID | Flow | Covers | Added by | Status |
+|---|---|---|---|---|
+| RG-01 | Cold start → animated splash → welcome screen, no crash | App boot, brand assets | F0.1, F1.1 | ⬜ |
+| RG-02 | Component gallery screen renders in dark and Sun mode; snapshot + contrast assertions | Tokens, components | F0.2, F0.3 | ⬜ |
+| RG-03 | Sign up with phone OTP (test number) → sign out → sign in | Auth | F1.2 | ⬜ |
+| RG-04 | Onboarding end to end: profile → bike → contact → permission primers → crash opt-in → tutorial | Onboarding | F1.3 | ⬜ |
+| RG-05 | Add, edit and set a primary bike; validation error keeps input | Garage | F1.4 | ⬜ |
+| RG-06 | Add emergency contact from the phone book and manually; reorder; delete with undo | Contacts | F1.5 | ⬜ |
+| RG-07 | Visit all 5 tabs; SOS pill reachable from each; deep link `dom://event/{id}` opens | Navigation | F1.6 | ⬜ |
+| RG-08 | Simulation harness: play a GPS trace; position moves on the map | Dev harness | F1.7 | ⬜ |
+| RG-09 | Start solo ride → simulated trace → auto-pause → resume → stop → summary saved | Recording | F2.1 | ⬜ |
+| RG-10 | RideMode HUD shows speed/time/distance; above 10 km/h, a typing screen shows the lockout | HUD | F2.2 | ⬜ |
+| RG-11 | Each of the 5 gestures + its button twin; swipe-down Regroup then UNDO | Gestures | F2.3 | ⬜ |
+| RG-12 | Double-tap → spoken status (TTS spy); voice "find fuel" (mocked recogniser) | Voice | F2.4 | ⬜ |
+| RG-13 | Ride history list → detail → share card generated; discard with undo | Summary/history | F2.5 | ⬜ |
+| RG-14 | Simulated crash trace → countdown appears → I'M OK cancels → no actions sent | Crash cancel | F3.1, F3.2 | ⬜ |
+| RG-15 | Simulated crash → countdown expires → push + SMS logged → **test number** dialled; status screen lists every action | Crash dispatch | F3.2, F3.4 | ⬜ |
+| RG-16 | Manual SOS: hold < 3 s releases harmlessly; hold 3 s dispatches | Manual SOS | F3.3 | ⬜ |
+| RG-17 | Live-tracking link opens in a browser and updates; "I'm safe" ends it and the link expires | Live link | F3.5 | ⬜ |
+| RG-18 | Second account in the same convoy receives a rider-down alert → Navigate | Rider-down | F3.5 | ⬜ |
+| RG-19 | Create-ride wizard → validation → review → publish → "Published ✓" + share sheet | Create ride | F4.1 | ⬜ |
+| RG-20 | Discover → event detail → RSVP Going → open share link on a 2nd account → join | Discover/RSVP | F4.2 | ⬜ |
+| RG-21 | Lobby: geofence check-in (mocked location) + QR fallback; host assigns Lead/Sweep | Check-in | F4.3 | ⬜ |
+| RG-22 | Start convoy sharing → pill visible everywhere → stop in one tap → auto-expiry when the ride ends | Convoy sharing | F4.4 | ⬜ |
+| RG-23 | Bot convoy: bot falls behind → alerts to rider + Lead/Sweep; bot ahead → alerts; signal lost ≠ behind; Regroup ping | Convoy engine | F4.5 | ⬜ |
+| RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | ⬜ |
+| RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | ⬜ |
+| RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | ⬜ |
+| RG-27 | Report pothole while stationary; offline → "Saved on phone" → online → "Sent ✓" | Hazard report | F6.1 | ⬜ |
+| RG-28 | Hazard on the simulated route → audio "hazard ahead" in RideMode; confirm/clear afterwards | Hazard alerts | F6.2 | ⬜ |
+| RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | ⬜ |
+| RG-30 | AI chat: symptom → questions → advice; safety-critical symptom → "stop riding" escalation; AI offline → fallback | AI | F6.4 | ⬜ |
+| RG-31 | Follow a user → their ride in the feed → give Revs → comment | Social | F7.1 | ⬜ |
+| RG-32 | Club page → join → club calendar shows its rides | Clubs | F7.2 | ⬜ |
+| RG-33 | Paywall → sandbox purchase → Pro features unlocked; **safety features never gated** before or after | Subscriptions | F7.3 | ⬜ |
+| RG-34 | Paid ride → sandbox checkout → ticket issued → check-in with ticket | Ticketing | F7.4 | ⬜ |
+| RG-35 | Pro ride summary shows lean angle and braking events | Pro analytics | F7.5 | ⬜ |
+| RG-36 | Plan a curvy route with fuel stops → download offline pack → airplane mode → map + POIs still visible | Planner/offline | F7.6 | ⬜ |
+| RG-37 | Start Beacon → family link live → arrival triggers "reached safely" SMS | Beacon | F7.7 | ⬜ |
+| RG-38 | Study Mode: start session → run a task → log exported as CSV → one-tap reset restores the seed | Study Mode | F8.1 | ⬜ |
+| RG-39 | `pnpm a11y:web` on all key routes: 0 critical/serious violations | A11y | F8.2 | ⬜ |
+| RG-40 | Release build smoke: production config, prod emergency numbers present, **test-number guard disabled only in prod** | Release | F8.4 | ⬜ |
+
+> Update the **Status** column here when a flow first goes green (⬜ → ✅). If an existing flow breaks, mark it ⛔ and fix it before closing the feature.
+
+## 5. Definition of Done (applies to every feature)
+
+- [ ] Every item in the feature's **Implementation checklist** is ticked
+- [ ] Every **unit test** listed is written and passing; new code has ≥ 80% coverage (engine ≥ 95%)
+- [ ] The feature's **E2E flow(s)** exist, are tagged `regression`, and pass on Android and iOS
+- [ ] **Whole-app regression** (`pnpm verify`) is green; no flow regressed
+- [ ] The **HCI review checklist** ([HCI_GUIDE §9](HCI_GUIDE.md#9-per-screen-hci-review-checklist-copy-into-every-pr-that-adds-or-changes-a-screen)) is ticked for every new or changed screen
+- [ ] Copy is in i18n (en + ur); no hard-coded colours
+- [ ] The feature file and [PROGRESS.md](PROGRESS.md) are updated to ✅ with the date
+
+## 6. Device test matrix
+
+| Device class | Example | Why |
+|---|---|---|
+| Low/mid Android | Infinix / Tecno / Redmi (Android 12–14) | Most common among riders in Pakistan; battery and GPS behaviour |
+| Flagship Android | Pixel / Samsung S-series | Foreground service and Doze behaviour |
+| iPhone (iOS 17+) | iPhone 12+ | Background location, Critical Alerts, no auto-call |
+
+**Field checks** (repeat after Phases 2, 3, 4 and 7):
+
+| Check | Pass condition |
+|---|---|
+| 30-min ride with the phone mounted and RideMode on | ≤ 8% battery/hour; no thermal throttling |
+| GPS track vs reality | Distance within 2% of the odometer |
+| Alert audibility | TTS audible inside a full-face helmet at 60 km/h (with earbuds/intercom, and phone speaker only) |
+| Gloves | Every RideMode gesture works with winter gloves |
+| Rain | Rain lock prevents phantom touches (spray the screen while stationary) |
+
+## 7. Safety-critical test rules
+
+1. **Never trigger real emergency calls or SMS to real emergency services.** All builds other than prod are guarded.
+2. Crash-detector changes require the **full fixture suite**: 0 false positives on negative traces, 100% detection on positive traces.
+3. Changes to `sos-dispatch` require the idempotency test: calling it twice for the same incident sends nothing twice.
+4. Any change to RideMode needs a quick in-helmet audibility recheck before release.
+
+## 8. Usability testing (D5): pointer only
+
+D5 Part B usability sessions are run by the team with real riders. The protocol, task wording rules, metrics, consent and analysis templates are in [F8.3 D5 evaluation kit](phases/phase-8-evaluation-release/F8.3-d5-evaluation-kit.md). Study Mode ([F8.1](phases/phase-8-evaluation-release/F8.1-study-mode.md)) provides the clean state, simulations and timing logs those sessions need.

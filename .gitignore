@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# env & secrets (see docs/ARCHITECTURE.md §7)
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# build output (added to by F1.1: .expo/, dist/, ios/, android/ …)
+dist/
+coverage/
