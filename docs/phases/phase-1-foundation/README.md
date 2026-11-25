@@ -11,7 +11,7 @@ It also includes the **developer simulation harness**. You can't test GPS rides,
 
 | ID | Feature | Priority | Depends on | Status |
 |---|---|---|---|---|
-| [F1.1](F1.1-project-setup-tooling.md) | Project setup & tooling (monorepo, Expo, Supabase, CI, tests, i18n, offline queue) | Must | — | ⬜ |
+| [F1.1](F1.1-project-setup-tooling.md) | Project setup & tooling (monorepo, Expo, Supabase, CI, tests, i18n, offline queue) | Must | — | 🚧 built; device/accounts pending |
 | [F1.2](F1.2-authentication.md) | Authentication (phone OTP, Google, Apple) | Must | F1.1 | ⬜ |
 | [F1.3](F1.3-onboarding-permissions.md) | Onboarding & permission primers | Must | F1.2, F1.4, F1.5, F0.3 | ⬜ |
 | [F1.4](F1.4-profile-garage.md) | Profile & garage (bikes) | Must | F1.2, F0.3 | ⬜ |

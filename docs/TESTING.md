@@ -37,14 +37,18 @@ pnpm lint && pnpm typecheck
 pnpm verify             # = lint + typecheck + test + test:db + test:functions + e2e:regression
 ```
 
-**Available now (before F1.1 creates the workspace):**
+**Status (F1.1, 2026-11-25):** everything above exists. `pnpm verify` currently runs lint, 4 typechecks and **102 unit tests**: app 38, tokens 45, brand 13, engine 4, shared 2. `pnpm test:db` runs 7 pgTAP tests (needs `pnpm exec supabase start`). `pnpm e2e` needs Maestro plus a development build on a device/emulator. `pnpm test:functions` needs Deno and starts being used with the first Edge Function (F1.2).
+
+Generators:
 ```bash
-cd tools/brand && npm test          # F0.1 brand asset tests (13): sizes, alpha, centring, safe zone, silhouettes, contrast, determinism
-cd packages/tokens && npm run verify # F0.2 typecheck + token tests (45): contrast of 47 pairs × 2 themes, shape, typography, preset, map styles
-cd packages/tokens && npm run report # regenerate CONTRAST.md      ·  npm run build:map → regenerate assets/map/*.json
-cd tools/brand && npm run palette    # regenerate packages/tokens/previews/palette-{dark,sun}.png
+pnpm --filter @dom/tokens report      # regenerate packages/tokens/CONTRAST.md
+pnpm --filter @dom/tokens build:map   # regenerate assets/map/*.json
+pnpm --filter @dom/brand-tools build  # regenerate assets/brand/*
+pnpm --filter @dom/brand-tools palette   # regenerate packages/tokens/previews/*.png
+pnpm --filter @dom/shared gen:types   # regenerate DB types from the local Supabase
 ```
-F1.1 adds `tools/brand` and `packages/tokens` to the pnpm workspace, so `pnpm test` runs these too.
+
+**Test file naming:** app tests are `src/**/__tests__/*.test.ts(x)` (Jest, jest-expo, Jest 30, RNTL 14, where `render` is **async**: `await render(...)`); package tests are `src/**/__tests__/*.test.ts` (node:test).
 
 CI (GitHub Actions) runs `lint`, `typecheck`, `test`, `test:db` and `test:functions` on every PR. `e2e:regression` runs nightly and before every release.
 

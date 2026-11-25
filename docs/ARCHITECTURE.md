@@ -11,7 +11,7 @@ This document is the technical reference for every feature file. When a feature 
  │  Expo Router screens ── features/* ── design system ── i18n (en, ur)                                   │
  │  Sensors: expo-location (+ background task), expo-sensors (DeviceMotion 50 Hz), haptics, speech        │
  │  packages/engine (pure TS): crashDetector · convoyEngine · rideStats · leanAngle · hazardConfidence    │
- │  Local data: MMKV (prefs, session) · expo-sqlite (rides, offline queue, parking, cached POIs)          │
+ │  Local data: expo-sqlite (offline queue, rides, parking, cached POIs) + its kv-store (prefs)            │
  │  Native module: auto-dial (Android ACTION_CALL)                                                         │
  └───────────────┬───────────────────────────────┬───────────────────────────────┬──────────────────────┘
                  │ HTTPS (supabase-js)            │ WebSocket (Realtime)          │ Tiles / routing
@@ -36,7 +36,7 @@ This document is the technical reference for every feature file. When a feature 
 | Layer | Choice | Notes |
 |---|---|---|
 | Language | TypeScript (strict) everywhere; Kotlin only for the auto-dial module | |
-| App framework | Expo (current SDK), **Expo Router**, EAS Build (development builds; Expo Go cannot run the native modules) | |
+| App framework | **Expo SDK 58** (RN 0.88, React 19.3), **Expo Router** (routes in `src/app/`), EAS Build (development builds; Expo Go cannot run the native modules) | |
 | Styling | NativeWind (Tailwind classes mapped to DOM tokens via CSS variables) | Tokens live in the shared package `packages/tokens` (`@dom/tokens`), see [F0.2](phases/phase-0-brand-design-system/F0.2-design-tokens-theme.md) |
 | Motion and gestures | react-native-reanimated, **react-native-gesture-handler**, @shopify/react-native-skia | |
 | Device APIs | expo-location, expo-task-manager, expo-sensors, expo-haptics, expo-keep-awake, expo-speech, expo-speech-recognition, expo-notifications, expo-contacts, expo-image-picker, expo-av (alarm sound), expo-linking | |
@@ -44,7 +44,7 @@ This document is the technical reference for every feature file. When a feature 
 | Routing | Valhalla (`motorcycle` costing; `trace_attributes` for snapping GPS to roads) | Hosted to start, self-hosted later |
 | Server state | @tanstack/react-query + supabase-js | |
 | Client state | Zustand | |
-| Storage | react-native-mmkv, expo-sqlite | |
+| Storage | expo-sqlite (queue, local data) + `expo-sqlite/kv-store` (preferences); expo-secure-store (tokens, contacts cache) | One storage engine; secrets encrypted |
 | Backend | Supabase (Postgres 15+, PostGIS, pgvector, pg_cron) | |
 | Push | expo-notifications + Expo Push service | Android channels; iOS Critical Alerts entitlement |
 | SMS | Twilio via the `sos-dispatch` Edge Function | Swap for a local PK aggregator later |
@@ -60,7 +60,7 @@ This document is the technical reference for every feature file. When a feature 
 dom/
   apps/
     mobile/
-      app/                      Expo Router routes
+      src/app/                  Expo Router routes (SDK 58 convention)
         (onboarding)/           welcome, sign-in, profile, bike, contacts, permissions, tutorial
         (tabs)/                 home, rides, ride (centre), nearby, you
         ride/                   pre-ride, ridemode, summary/[id]
@@ -165,7 +165,7 @@ Secrets live in `.env.*` files (never committed) and in Supabase function secret
 
 | Variable | Notes |
 |---|---|
-| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the app (RLS enforces access). `DATABASE_URL` / `DIRECT_URL` and the secret key are server-side only: CLI, migrations, Edge Functions. Never in `apps/mobile`. |
 | `EXPO_PUBLIC_MAPTILER_KEY`, `EXPO_PUBLIC_VALHALLA_URL` | |
 | `EXPO_PUBLIC_APP_ENV` | Drives the emergency-number guard |
 | `TWILIO_*`, `ANTHROPIC_API_KEY`, `REVENUECAT_*`, `PAYMENTS_*` | Server-side only |

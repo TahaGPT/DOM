@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 2 | 1 | 🚧 |
-| 1 — Foundation | 7 | 0 | 0 | 7 | ⬜ |
+| 1 — Foundation | 7 | 0 | 1 | 6 | 🚧 |
 | 2 — Ride & RideMode | 5 | 0 | 0 | 5 | ⬜ |
 | 3 — Safety | 5 | 0 | 0 | 5 | ⬜ |
 | 4 — Group Rides & Convoy | 5 | 0 | 0 | 5 | ⬜ |
@@ -34,7 +34,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 6 — Hazards, Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **44** | **0** | **2** | **42** | |
+| **Total** | **44** | **0** | **3** | **41** | |
 
 Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -55,7 +55,12 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Part A (`@dom/tokens` package) ✅ 2026-11-24:** dark + Sun themes, 47 allowed colour pairs contrast-tested in both themes (0 failing), Tailwind/NativeWind preset, MapLibre styles, generated CONTRAST.md + palette previews. 45/45 tests.
   - **Part B waiting on F1.1:** ThemeProvider/useTheme, NativeWind wiring, font loading, hex-literal lint rule.
 
-**Next up:** [F1.1 Project setup](phases/phase-1-foundation/F1.1-project-setup-tooling.md) (unblocks F0.1 Part B and F0.2 Part B) → [F0.3 Component library](phases/phase-0-brand-design-system/F0.3-component-library.md)
+- [ ] 🚧 [F1.1 Project setup & tooling](phases/phase-1-foundation/F1.1-project-setup-tooling.md) — RG-01
+  - **Built and verified locally 2026-11-25:** pnpm/Turborepo workspace, Expo SDK 58 app (Router, NativeWind on tokens, i18n en/ur, offline queue, emergency-number guard, privacy-filtered Sentry/PostHog), Supabase local + 2 migrations, CI. `pnpm verify` = lint + typecheck + 102 unit tests ✅ · pgTAP 7/7 ✅ · Android + web Metro bundles ✅ · web build boots in Chrome ✅.
+  - **Open (needs team accounts/device):** link hosted `dom-dev` Supabase, EAS development build, RG-01 on a device, first CI run green, a second teammate repeats setup.
+  - Also completed the F0.1/F0.2 Part B items that depended on it: brand assets in `app.config.ts`, NativeWind token preset, hex-literal lint rule.
+
+**Next up:** [F0.3 Component library](phases/phase-0-brand-design-system/F0.3-component-library.md) + F0.2 Part B (ThemeProvider, fonts) + F0.1 AnimatedSplash → [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) → [F1.2 Auth](phases/phase-1-foundation/F1.2-authentication.md)
 
 ## ⬜ To do
 
@@ -63,7 +68,6 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F0.3 Component library & gallery](phases/phase-0-brand-design-system/F0.3-component-library.md) — RG-02
 
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
-- [ ] [F1.1 Project setup & tooling](phases/phase-1-foundation/F1.1-project-setup-tooling.md) — RG-01
 - [ ] [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03
 - [ ] [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) — RG-04
 - [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
@@ -152,3 +156,4 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-24 | Planning complete; documentation set created (44 features across 9 phases, 40 regression flows) | Team + Claude (AI-assisted, disclosed) |
 | 2026-11-24 | F0.1 → 🚧. Part A done: `tools/brand` pipeline, 23 brand assets in `assets/brand/`, BRAND_SHEET.md, 13/13 asset tests green. Brand orange measured as #FC6B05 and propagated to F0.2 and HCI_GUIDE. Part B (app wiring, AnimatedSplash, RG-01) waits for F1.1. | Claude (AI-assisted, disclosed) — **team to review previews** |
 | 2026-11-24 | F0.2 → 🚧. Part A done: `packages/tokens` (`@dom/tokens`) with 45/45 tests; 47 colour pairs × 2 themes contrast-verified (generated `CONTRAST.md`); MapLibre styles in `assets/map/`; palette previews. Draft values fixed by the tests: Sun caution #8A6D00 → #806500 (was 4.48:1), Sun brand → #B34700; added `borderStrong` (draft border was 1.5:1). Found Barlow digits are proportional by default → `tabular-nums` encoded. Decision: pure-TS packages use `node:test` (TESTING.md updated). Part B waits for F1.1. | Claude (AI-assisted, disclosed) — **team to review palette previews** |
+| 2026-11-25 | F1.1 → 🚧. Workspace + Expo SDK 58 app + Supabase local + CI built; 102 unit tests, 7 pgTAP, Android/web bundles green. Found and fixed an offline-queue bug (an empty flush blocked all later flushes) with a regression test. Decisions: routes in `src/app/`, expo-sqlite kv-store instead of MMKV, ESLint 9 (ESLint 10 breaks eslint-plugin-react). Remaining: hosted Supabase, EAS dev build, RG-01 on device. | Claude (AI-assisted, disclosed) |
