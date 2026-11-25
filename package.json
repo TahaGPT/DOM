@@ -1,0 +1,32 @@
+{
+  "name": "dom",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DOM — biker companion app (monorepo)",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test:app": "pnpm --filter @dom/mobile test",
+    "test:tokens": "pnpm --filter @dom/tokens test",
+    "test:engine": "pnpm --filter @dom/engine test",
+    "test:brand": "pnpm --filter @dom/brand-tools test",
+    "test:db": "supabase test db",
+    "test:functions": "deno test --allow-all supabase/functions",
+    "bundle:check": "pnpm --filter @dom/mobile bundle:check",
+    "e2e": "maestro test apps/mobile/e2e/flows",
+    "e2e:regression": "maestro test --include-tags regression apps/mobile/e2e",
+    "format": "prettier --write .",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "supabase": "^3.4.0",
+    "turbo": "^2.11.13",
+    "typescript": "5.8.3"
+  }
+}

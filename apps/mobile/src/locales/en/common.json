@@ -1,0 +1,20 @@
+{
+  "app": { "name": "DOM", "tagline": "Ride together. Ride safe." },
+  "welcome": {
+    "title": "Ride together. Ride safe.",
+    "body": "Record your rides, keep your group together and get help fast when it matters.",
+    "getStarted": "Get started",
+    "environment": "Environment: {{env}}"
+  },
+  "queue": {
+    "pending": "Saved on phone · will send when online",
+    "sending": "Sending…",
+    "sent": "Sent ✓",
+    "failed": "Couldn't send — Retry"
+  },
+  "offline": { "banner": "You're offline · actions will send when you're back" },
+  "settings": {
+    "language": "Language",
+    "languageRestart": "DOM needs to restart to switch the layout direction."
+  }
+}

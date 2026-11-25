@@ -1,0 +1,16 @@
+# RG-01 — cold start → splash → Welcome within 5 s, no crash (F0.1 / F1.1)
+# Run on a development build: pnpm e2e  (needs Maestro + an Android emulator/device; see TESTING.md)
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-01
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 5000
+- assertVisible: 'Ride together. Ride safe.'
+- assertVisible:
+    id: env-label

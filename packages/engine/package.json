@@ -1,0 +1,13 @@
+{
+  "name": "@dom/engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pure TS ride logic (no React Native): crash detector, convoy engine, ride stats, lean angle, hazard confidence. Filled in from Phase 2.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "test:coverage": "node --disable-warning=ExperimentalWarning --experimental-test-coverage --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# React Native tooling works most reliably with a flat node_modules (Expo monorepo guide, SDK 58)
+nodeLinker: hoisted
+
+# Dependencies allowed to run install scripts (pnpm 10 blocks them by default)
+onlyBuiltDependencies:
+  - sharp
+  - supabase

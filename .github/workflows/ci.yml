@@ -1,0 +1,42 @@
+# F1.1 CI: every push / PR runs lint, typecheck, unit tests (app + packages + brand assets), a Metro bundle check
+# for Android + web, and the pgTAP database tests against a local Supabase. E2E (Maestro) runs on devices/EAS later.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Metro bundle (Android + web)
+        run: pnpm bundle:check
+        env:
+          CI: '1'
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - run: supabase start -x studio,imgproxy,mailpit,logflare,vector,supavisor,edge-runtime
+      - run: supabase test db

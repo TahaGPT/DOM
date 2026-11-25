@@ -15,3 +15,6 @@ node_modules/
 # build output (added to by F1.1: .expo/, dist/, ios/, android/ …)
 dist/
 coverage/
+
+# turborepo cache
+.turbo/

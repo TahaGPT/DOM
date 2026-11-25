@@ -1,0 +1,18 @@
+{
+  "name": "@dom/shared",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Types and validation shared by the app and Edge Functions: generated Supabase DB types + zod schemas.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "gen:types": "supabase gen types typescript --local > src/db.types.ts"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}

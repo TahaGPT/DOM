@@ -1,0 +1,10 @@
+# generated or hand-written prose — not formatted by Prettier
+docs/
+*.md
+assets/
+packages/shared/src/db.types.ts
+packages/tokens/CONTRAST.md
+pnpm-lock.yaml
+dist/
+.expo/
+supabase/.temp/
