@@ -114,7 +114,8 @@ export function mapStyle(theme: ThemeName, opts: { tilesUrl?: string; glyphsUrl?
  * Glow (18 px, blurred, translucent) underneath a 6 px solid brand line.
  */
 export function routeLayers(theme: ThemeName) {
-  const brand = colors[theme].brand;
+  // route uses the INK shade: the bright fill orange is < 3:1 on the light Sun map
+  const brand = colors[theme].brandInk;
   const { r, g, b } = parseColor(brand);
   return [
     {

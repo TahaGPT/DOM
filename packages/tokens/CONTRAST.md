@@ -19,41 +19,48 @@ Thresholds: **text** ≥ 4.5 (WCAG 1.4.3 AA) · **large** ≥ 3 (≥ 18pt / 14pt
 | text3 text on surface | `text3` | `surface` | text | 5.60 | ✅ | 6.22 | ✅ |
 | text3 text on surface2 | `text3` | `surface2` | text | 5.23 | ✅ | 5.64 | ✅ |
 | text3 text on surface3 | `text3` | `surface3` | text | 4.63 | ✅ (tight) | 4.90 | ✅ |
-| Primary button label | `onBrand` | `brand` | text | 7.24 | ✅ | 5.50 | ✅ |
-| Primary button label (pressed) | `onBrand` | `brandPressed` | text | 5.63 | ✅ | 6.90 | ✅ |
-| SOS button / pill label | `onSos` | `sos` | text | 5.38 | ✅ | 7.36 | ✅ |
-| Caution pill label | `onCaution` | `caution` | text | 14.88 | ✅ | 5.56 | ✅ |
-| OK pill label ("I'M OK") | `onOk` | `ok` | text | 10.39 | ✅ | 5.07 | ✅ |
-| Info pill label | `onInfo` | `info` | text | 12.20 | ✅ | 5.80 | ✅ |
-| Selected chip text (brand tint on surface) | `text1` | `brandTint over surface` | text | 16.18 | ✅ | 16.11 | ✅ |
-| Selected chip text (brand tint on surface2) | `text1` | `brandTint over surface2` | text | 14.84 | ✅ | 14.80 | ✅ |
-| Brand-coloured link/label on bg | `brand` | `bg` | text | 7.24 | ✅ | 5.50 | ✅ |
-| Brand-coloured link/label on surface | `brand` | `surface` | text | 6.61 | ✅ | 5.00 | ✅ |
-| Brand-coloured link/label on surface2 | `brand` | `surface2` | text | 6.17 | ✅ | 4.54 | ✅ (tight) |
-| Caution status text on bg (e.g. "1.4 km behind") | `caution` | `bg` | text | 14.88 | ✅ | 5.56 | ✅ |
-| OK status text on bg (e.g. "Sent ✓") | `ok` | `bg` | text | 10.39 | ✅ | 5.07 | ✅ |
-| Info text on bg | `info` | `bg` | text | 12.20 | ✅ | 5.80 | ✅ |
-| Caution status text on surface (e.g. "1.4 km behind") | `caution` | `surface` | text | 13.57 | ✅ | 5.06 | ✅ |
-| OK status text on surface (e.g. "Sent ✓") | `ok` | `surface` | text | 9.48 | ✅ | 4.61 | ✅ (tight) |
-| Info text on surface | `info` | `surface` | text | 11.13 | ✅ | 5.28 | ✅ |
-| SOS-coloured large/bold text on bg (≥ 18pt) — never body text | `sos` | `bg` | large | 3.90 | ✅ | 7.36 | ✅ |
+| Primary button label | `onBrand` | `brand` | text | 7.24 | ✅ | 7.24 | ✅ |
+| Primary button label (pressed) | `onBrand` | `brandPressed` | text | 5.63 | ✅ | 5.63 | ✅ |
+| SOS button / pill label | `onSos` | `sos` | text | 5.38 | ✅ | 5.38 | ✅ |
+| Caution pill label | `onCaution` | `caution` | text | 14.88 | ✅ | 14.88 | ✅ |
+| OK pill label ("I'M OK") | `onOk` | `ok` | text | 10.39 | ✅ | 10.39 | ✅ |
+| Info pill label | `onInfo` | `info` | text | 12.20 | ✅ | 12.20 | ✅ |
+| Selected chip text (brand tint on surface) | `text1` | `brandTint over surface` | text | 16.18 | ✅ | 16.59 | ✅ |
+| Selected chip text (brand tint on surface2) | `text1` | `brandTint over surface2` | text | 14.84 | ✅ | 15.16 | ✅ |
+| Brand-coloured link/label on bg | `brandInk` | `bg` | text | 7.24 | ✅ | 5.50 | ✅ |
+| Brand-coloured link/label on surface | `brandInk` | `surface` | text | 6.61 | ✅ | 5.00 | ✅ |
+| Brand-coloured link/label on surface2 | `brandInk` | `surface2` | text | 6.17 | ✅ | 4.54 | ✅ (tight) |
+| Caution status text on bg (e.g. "1.4 km behind") | `cautionInk` | `bg` | text | 14.88 | ✅ | 5.56 | ✅ |
+| OK status text on bg (e.g. "Sent ✓") | `okInk` | `bg` | text | 10.39 | ✅ | 5.07 | ✅ |
+| Info text on bg | `infoInk` | `bg` | text | 12.20 | ✅ | 5.80 | ✅ |
+| Error / SOS text on bg | `sosInk` | `bg` | text | 6.88 | ✅ | 5.38 | ✅ |
+| Caution status text on surface (e.g. "1.4 km behind") | `cautionInk` | `surface` | text | 13.57 | ✅ | 5.06 | ✅ |
+| OK status text on surface (e.g. "Sent ✓") | `okInk` | `surface` | text | 9.48 | ✅ | 4.61 | ✅ (tight) |
+| Info text on surface | `infoInk` | `surface` | text | 11.13 | ✅ | 5.28 | ✅ |
+| Error / SOS text on surface | `sosInk` | `surface` | text | 6.28 | ✅ | 4.90 | ✅ |
+| RideMode HUD numerals (speed, distance) | `text1` | `bg` | large | 21.00 | ✅ | 21.00 | ✅ |
+| HUD units (km/h, km) | `text2` | `bg` | large | 10.07 | ✅ | 11.30 | ✅ |
 | Input/chip outline on bg | `borderStrong` | `bg` | ui | 4.16 | ✅ | 4.50 | ✅ |
 | Input/chip outline on surface | `borderStrong` | `surface` | ui | 3.79 | ✅ | 4.09 | ✅ |
 | Input/chip outline on surface2 | `borderStrong` | `surface2` | ui | 3.54 | ✅ | 3.71 | ✅ |
 | Input/chip outline on surface3 | `borderStrong` | `surface3` | ui | 3.14 | ✅ (tight) | 3.23 | ✅ (tight) |
 | Focus ring on bg | `focus` | `bg` | ui | 21.00 | ✅ | 21.00 | ✅ |
-| Brand icon / button shape / route on bg | `brand` | `bg` | ui | 7.24 | ✅ | 5.50 | ✅ |
-| SOS button shape on bg | `sos` | `bg` | ui | 3.90 | ✅ | 7.36 | ✅ |
-| Caution icon on bg | `caution` | `bg` | ui | 14.88 | ✅ | 5.56 | ✅ |
-| OK icon on bg | `ok` | `bg` | ui | 10.39 | ✅ | 5.07 | ✅ |
+| SOS button shape on bg | `sos` | `bg` | ui | 3.90 | ✅ | 5.38 | ✅ |
+| Brand icon / chip check / focused input border on bg | `brandInk` | `bg` | ui | 7.24 | ✅ | 5.50 | ✅ |
+| Caution icon on bg | `cautionInk` | `bg` | ui | 14.88 | ✅ | 5.56 | ✅ |
+| OK icon on bg | `okInk` | `bg` | ui | 10.39 | ✅ | 5.07 | ✅ |
+| Error icon / error input border on bg | `sosInk` | `bg` | ui | 6.88 | ✅ | 5.38 | ✅ |
 | Focus ring on surface | `focus` | `surface` | ui | 19.16 | ✅ | 19.11 | ✅ |
-| Brand icon / button shape / route on surface | `brand` | `surface` | ui | 6.61 | ✅ | 5.00 | ✅ |
-| SOS button shape on surface | `sos` | `surface` | ui | 3.56 | ✅ | 6.69 | ✅ |
-| Caution icon on surface | `caution` | `surface` | ui | 13.57 | ✅ | 5.06 | ✅ |
-| OK icon on surface | `ok` | `surface` | ui | 9.48 | ✅ | 4.61 | ✅ |
+| SOS button shape on surface | `sos` | `surface` | ui | 3.56 | ✅ | 4.90 | ✅ |
+| Brand icon / chip check / focused input border on surface | `brandInk` | `surface` | ui | 6.61 | ✅ | 5.00 | ✅ |
+| Caution icon on surface | `cautionInk` | `surface` | ui | 13.57 | ✅ | 5.06 | ✅ |
+| OK icon on surface | `okInk` | `surface` | ui | 9.48 | ✅ | 4.61 | ✅ |
+| Error icon / error input border on surface | `sosInk` | `surface` | ui | 6.28 | ✅ | 4.90 | ✅ |
+| Focused input border / selected chip outline on surface2 | `brandInk` | `surface2` | ui | 6.17 | ✅ | 4.54 | ✅ |
+| Focused input border / selected chip outline on surface3 | `brandInk` | `surface3` | ui | 5.47 | ✅ | 3.95 | ✅ |
 | Map label on land | `map.label` | `map.land` | text | 5.75 | ✅ | 7.51 | ✅ |
-| Route line on map land | `brand` | `map.land` | ui | 6.79 | ✅ | 4.70 | ✅ |
-| Route line over a major road | `brand` | `map.roadMajor` | ui | 3.90 | ✅ | 5.50 | ✅ |
+| Route line on map land | `brandInk` | `map.land` | ui | 6.79 | ✅ | 4.70 | ✅ |
+| Route line over a major road | `brandInk` | `map.roadMajor` | ui | 3.90 | ✅ | 5.50 | ✅ |
 
 ## Forbidden combinations
 
@@ -62,5 +69,6 @@ Thresholds: **text** ≥ 4.5 (WCAG 1.4.3 AA) · **large** ≥ 3 (≥ 18pt / 14pt
 | dark | `#FFFFFF` | `brand` (#FC6B05) | 2.90 ⛔ | White on DOM Orange is 2.9:1 — fails AA. Use onBrand (black). |
 | dark | `#FFFFFF` | `caution` (#FFD60A) | 1.41 ⛔ | White on caution yellow is unreadable. Use onCaution (black). |
 | dark | `#FFFFFF` | `ok` (#30D158) | 2.02 ⛔ | White on OK green fails AA. Use onOk (black). |
+| sun | `#FFFFFF` | `brand` (#FC6B05) | 2.90 ⛔ | Same orange in Sun mode, same rule: black label, never white. |
 
-**Summary:** 47 pairs × 2 themes — all pass.
+**Summary:** 54 pairs × 2 themes — all pass.

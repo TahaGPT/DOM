@@ -34,28 +34,36 @@ export const pairs: Pair[] = [
   { fg: 'text1', bg: 'brandTint', over: 'surface2', kind: 'text', use: 'Selected chip text (brand tint on surface2)' },
 
   // Coloured text on plain backgrounds
-  ...(['bg', 'surface', 'surface2'] as const).map((bg): Pair => ({ fg: 'brand', bg, kind: 'text', use: `Brand-coloured link/label on ${bg}` })),
+  // Coloured TEXT on plain backgrounds always uses the *Ink tokens
+  // (no brand-coloured text on surface3 — the input background: 3.95:1 in Sun mode; links never sit there)
+  ...(['bg', 'surface', 'surface2'] as const).map((bg): Pair => ({ fg: 'brandInk', bg, kind: 'text', use: `Brand-coloured link/label on ${bg}` })),
   ...(['bg', 'surface'] as const).flatMap((bg) => [
-    { fg: 'caution', bg, kind: 'text', use: `Caution status text on ${bg} (e.g. "1.4 km behind")` } as Pair,
-    { fg: 'ok', bg, kind: 'text', use: `OK status text on ${bg} (e.g. "Sent ✓")` } as Pair,
-    { fg: 'info', bg, kind: 'text', use: `Info text on ${bg}` } as Pair,
+    { fg: 'cautionInk', bg, kind: 'text', use: `Caution status text on ${bg} (e.g. "1.4 km behind")` } as Pair,
+    { fg: 'okInk', bg, kind: 'text', use: `OK status text on ${bg} (e.g. "Sent ✓")` } as Pair,
+    { fg: 'infoInk', bg, kind: 'text', use: `Info text on ${bg}` } as Pair,
+    { fg: 'sosInk', bg, kind: 'text', use: `Error / SOS text on ${bg}` } as Pair,
   ]),
-  { fg: 'sos', bg: 'bg', kind: 'large', use: 'SOS-coloured large/bold text on bg (≥ 18pt) — never body text' },
+
+  // Large text (≥ 18pt): RideMode HUD numerals, read at a glance in sunlight
+  { fg: 'text1', bg: 'bg', kind: 'large', use: 'RideMode HUD numerals (speed, distance)' },
+  { fg: 'text2', bg: 'bg', kind: 'large', use: 'HUD units (km/h, km)' },
 
   // Non-text UI (SC 1.4.11): shapes and boundaries must be distinguishable
   ...SURFACES.map((bg): Pair => ({ fg: 'borderStrong', bg, kind: 'ui', use: `Input/chip outline on ${bg}` })),
   ...(['bg', 'surface'] as const).flatMap((bg) => [
     { fg: 'focus', bg, kind: 'ui', use: `Focus ring on ${bg}` } as Pair,
-    { fg: 'brand', bg, kind: 'ui', use: `Brand icon / button shape / route on ${bg}` } as Pair,
     { fg: 'sos', bg, kind: 'ui', use: `SOS button shape on ${bg}` } as Pair,
-    { fg: 'caution', bg, kind: 'ui', use: `Caution icon on ${bg}` } as Pair,
-    { fg: 'ok', bg, kind: 'ui', use: `OK icon on ${bg}` } as Pair,
+    { fg: 'brandInk', bg, kind: 'ui', use: `Brand icon / chip check / focused input border on ${bg}` } as Pair,
+    { fg: 'cautionInk', bg, kind: 'ui', use: `Caution icon on ${bg}` } as Pair,
+    { fg: 'okInk', bg, kind: 'ui', use: `OK icon on ${bg}` } as Pair,
+    { fg: 'sosInk', bg, kind: 'ui', use: `Error icon / error input border on ${bg}` } as Pair,
   ]),
+  ...(['surface2', 'surface3'] as const).map((bg): Pair => ({ fg: 'brandInk', bg, kind: 'ui', use: `Focused input border / selected chip outline on ${bg}` })),
 
   // Map
   { fg: 'map.label', bg: 'map.land', kind: 'text', use: 'Map label on land' },
-  { fg: 'brand', bg: 'map.land', kind: 'ui', use: 'Route line on map land' },
-  { fg: 'brand', bg: 'map.roadMajor', kind: 'ui', use: 'Route line over a major road' },
+  { fg: 'brandInk', bg: 'map.land', kind: 'ui', use: 'Route line on map land' },
+  { fg: 'brandInk', bg: 'map.roadMajor', kind: 'ui', use: 'Route line over a major road' },
 ];
 
 /**
@@ -66,6 +74,7 @@ export const forbiddenPairs: Array<{ theme: ThemeName; fg: string; bg: ColorToke
   { theme: 'dark', fg: '#FFFFFF', bg: 'brand', reason: 'White on DOM Orange is 2.9:1 — fails AA. Use onBrand (black).' },
   { theme: 'dark', fg: '#FFFFFF', bg: 'caution', reason: 'White on caution yellow is unreadable. Use onCaution (black).' },
   { theme: 'dark', fg: '#FFFFFF', bg: 'ok', reason: 'White on OK green fails AA. Use onOk (black).' },
+  { theme: 'sun', fg: '#FFFFFF', bg: 'brand', reason: 'Same orange in Sun mode, same rule: black label, never white.' },
 ];
 
 export type PairResult = Pair & { theme: ThemeName; ratio: number; required: number; pass: boolean; fgHex: string; bgHex: string };

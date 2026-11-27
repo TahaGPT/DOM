@@ -31,14 +31,14 @@ for (const theme of THEMES) {
     const allowed = new Set(Object.values(colors[theme].map).map((c) => c.toUpperCase()));
     for (const c of colorsIn(mapStyle(theme))) assert.ok(allowed.has(c.toUpperCase()), `stray colour ${c}`);
     const route = routeLayers(theme);
-    assert.equal(route[1].paint['line-color'], colors[theme].brand);
+    assert.equal(route[1].paint['line-color'], colors[theme].brandInk);
   });
 
   test(`[${theme}] no third-party POI layers (DOM draws its own markers) and labels are readable`, () => {
     const s = mapStyle(theme);
     assert.ok(s.layers.every((l) => (l as any)['source-layer'] !== 'poi'));
     assert.ok(contrastRatio(colors[theme].map.label, colors[theme].map.land) >= 4.5);
-    assert.ok(contrastRatio(colors[theme].brand, colors[theme].map.land) >= 3, 'route must stand out from land');
+    assert.ok(contrastRatio(colors[theme].brandInk, colors[theme].map.land) >= 3, 'route must stand out from land');
   });
 
   test(`[${theme}] committed assets/map/dom-${theme}.json is up to date with the generator`, () => {

@@ -8,6 +8,11 @@
  *   ok      (green)  → safe / synced / sharing off.
  *   info    (blue)   → neutral information.
  *   border           → DECORATIVE dividers only (low contrast). Meaningful outlines (inputs, chips) use `borderStrong` (≥ 3:1).
+ *   *Ink             → the same hue for TEXT, thin icons and lines on plain backgrounds. Fills (buttons, pills, chips)
+ *                      use brand/sos/caution/ok/info, which are IDENTICAL in both themes (team decision 2026-11-27:
+ *                      "keep the colours the same as dark mode"). Bright fills can't be read as text on white
+ *                      (yellow ≈ 1.4:1, orange 2.9:1), so in Sun mode the inks are deeper shades; in dark they equal
+ *                      the fills.
  *
  * Brand orange #FC6B05 is measured from the logo (assets/brand/brand.json, F0.1). Every colour pair the UI is
  * allowed to use is declared in pairs.ts and contrast-tested in both themes.
@@ -49,6 +54,13 @@ const dark = {
   info: '#64D2FF',
   onInfo: '#000000',
 
+  // inks: coloured text / icons / lines on plain backgrounds (= fills in dark)
+  brandInk: '#FC6B05',
+  sosInk: '#FF5A5F',
+  cautionInk: '#FFD60A',
+  okInk: '#30D158',
+  infoInk: '#64D2FF',
+
   // map (MapLibre style; see map/style.ts)
   map: {
     land: '#0B0B0C',
@@ -80,20 +92,27 @@ const sun = {
   text2: '#3A3A40',
   text3: '#5A5A62',
 
-  // darker orange so white text and orange-on-light both pass AA in sunlight
-  brand: '#B34700',
-  brandPressed: '#9A3D00',
-  onBrand: '#FFFFFF',
-  brandTint: 'rgba(179,71,0,0.12)',
+  // fills IDENTICAL to dark mode (team decision 2026-11-27) — labels on them are the same black/white too
+  brand: '#FC6B05',
+  brandPressed: '#E05A00',
+  onBrand: '#000000',
+  brandTint: 'rgba(252,107,5,0.14)',
 
-  sos: '#B00012',
+  sos: '#D70015',
   onSos: '#FFFFFF',
-  caution: '#806500',       // #8A6D00 measured 4.48:1 on surface (fails AA) → darkened
-  onCaution: '#FFFFFF',
-  ok: '#1B7F3A',
-  onOk: '#FFFFFF',
-  info: '#0A6C99',
-  onInfo: '#FFFFFF',
+  caution: '#FFD60A',
+  onCaution: '#000000',
+  ok: '#30D158',
+  onOk: '#000000',
+  info: '#64D2FF',
+  onInfo: '#000000',
+
+  // inks: deeper shades of the same hues, ONLY for text / thin icons / lines on white
+  brandInk: '#B34700',
+  sosInk: '#D70015',
+  cautionInk: '#806500',
+  okInk: '#1B7F3A',
+  infoInk: '#0A6C99',
 
   map: {
     land: '#EDEDEF',
@@ -118,6 +137,7 @@ export type ThemeColorsShape = {
   brand: ColorValue; brandPressed: ColorValue; onBrand: ColorValue; brandTint: ColorValue;
   sos: ColorValue; onSos: ColorValue; caution: ColorValue; onCaution: ColorValue;
   ok: ColorValue; onOk: ColorValue; info: ColorValue; onInfo: ColorValue;
+  brandInk: ColorValue; sosInk: ColorValue; cautionInk: ColorValue; okInk: ColorValue; infoInk: ColorValue;
   map: {
     land: ColorValue; water: ColorValue; park: ColorValue; building: ColorValue;
     roadMinor: ColorValue; roadMid: ColorValue; roadMajor: ColorValue; roadMotorway: ColorValue;
