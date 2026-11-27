@@ -72,7 +72,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | ID | Flow | Covers | Added by | Status |
 |---|---|---|---|---|
 | RG-01 | Cold start → animated splash → welcome screen, no crash | App boot, brand assets | F0.1, F1.1 | ⬜ |
-| RG-02 | Component gallery screen renders in dark and Sun mode; snapshot + contrast assertions | Tokens, components | F0.2, F0.3 | ⬜ |
+| RG-02 | Component gallery: renders, contrast summary passes, switch to Sun, 2× text, RTL, undo toast (`e2e/flows/design/gallery-themes.yaml`) | Tokens, components | F0.2, F0.3 | ⬜ flow written; run on a device pending |
 | RG-03 | Sign up with phone OTP (test number) → sign out → sign in | Auth | F1.2 | ⬜ |
 | RG-04 | Onboarding end to end: profile → bike → contact → permission primers → crash opt-in → tutorial | Onboarding | F1.3 | ⬜ |
 | RG-05 | Add, edit and set a primary bike; validation error keeps input | Garage | F1.4 | ⬜ |

@@ -25,7 +25,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
-| 0 — Brand & Design System | 3 | 0 | 2 | 1 | 🚧 |
+| 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 1 | 6 | 🚧 |
 | 2 — Ride & RideMode | 5 | 0 | 0 | 5 | ⬜ |
 | 3 — Safety | 5 | 0 | 0 | 5 | ⬜ |
@@ -34,7 +34,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 6 — Hazards, Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **44** | **0** | **3** | **41** | |
+| **Total** | **44** | **0** | **4** | **40** | |
 
 Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -53,19 +53,21 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Part B ✅ 2026-11-25:** assets in `app.config.ts` (in F1.1) + AnimatedSplash (wheel-arc rev, < 1 s, Reduce Motion, 4 tests). Open: RG-01 on a device; notification icon with F1.6.
 - [ ] 🚧 [F0.2 Design tokens & theme](phases/phase-0-brand-design-system/F0.2-design-tokens-theme.md) — RG-02
   - **Part A (`@dom/tokens` package) ✅ 2026-11-24:** dark + Sun themes, 47 allowed colour pairs contrast-tested in both themes (0 failing), Tailwind/NativeWind preset, MapLibre styles, generated CONTRAST.md + palette previews. 45/45 tests.
-  - **Part B waiting on F1.1:** ThemeProvider/useTheme, NativeWind wiring, font loading, hex-literal lint rule.
+  - **Part B ✅ 2026-11-27:** ThemeProvider (dark / Sun / auto, persisted), real fonts (Inter, Barlow Condensed, Michroma, Noto Nastaliq Urdu), NativeWind preset, hex lint rule. Open: RG-02 on a device.
 
 - [ ] 🚧 [F1.1 Project setup & tooling](phases/phase-1-foundation/F1.1-project-setup-tooling.md) — RG-01
   - **Built and verified locally 2026-11-25:** pnpm/Turborepo workspace, Expo SDK 58 app (Router, NativeWind on tokens, i18n en/ur, offline queue, emergency-number guard, privacy-filtered Sentry/PostHog), Supabase local + 2 migrations, CI. `pnpm verify` = lint + typecheck + 102 unit tests ✅ · pgTAP 7/7 ✅ · Android + web Metro bundles ✅ · web build boots in Chrome ✅.
   - **Open:** EAS development build, RG-01 on a device, a second teammate repeats setup. *(Hosted Supabase linked + verified ✅ 2026-11-27; first CI run green ✅.)*
   - Also completed the F0.1/F0.2 Part B items that depended on it: brand assets in `app.config.ts`, NativeWind token preset, hex-literal lint rule.
 
-**Next up:** [F0.3 Component library](phases/phase-0-brand-design-system/F0.3-component-library.md) + F0.2 Part B (ThemeProvider, fonts) + F0.1 AnimatedSplash → [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) → [F1.2 Auth](phases/phase-1-foundation/F1.2-authentication.md)
+- [ ] 🚧 [F0.3 Component library & gallery](phases/phase-0-brand-design-system/F0.3-component-library.md) — RG-02
+  - **Built 2026-11-27:** 25+ components (buttons, hold/SOS, chips, status pills, text fields, segmented control, switch, sheet, dialog, toasts with undo, skeleton/empty/error/offline, HUD numbers, icons, haptic signatures) + dev Component Gallery. 43 new tests (89 app total). Real screenshots in dark and Sun. Open: RG-02 on a device, 2×/RTL phone check, team review.
+
+**Next up:** [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) → [F1.2 Auth](phases/phase-1-foundation/F1.2-authentication.md) → [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md)
 
 ## ⬜ To do
 
 ### Phase 0 — Brand & Design System · [README](phases/phase-0-brand-design-system/README.md)
-- [ ] [F0.3 Component library & gallery](phases/phase-0-brand-design-system/F0.3-component-library.md) — RG-02
 
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
 - [ ] [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03
@@ -160,3 +162,4 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-25 | F0.1 Part B: AnimatedSplash added (react-native-svg + Reanimated), seamless hand-off from the native splash. App tests 38 → 43. Reanimated 4 can't run under Jest, so the splash test uses a small hand mock and the geometry lives in `splashGeometry.ts`. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F0.1 splash reworked after phone testing. Fixed a blink (it now waits for the emblem image) and oversized rendering on web. Recreated the team's speed-emblem GIF motion in vector: spinning tyre, gradient speed streaks, sparks, rev shake, ride-off exit, ~1.6 s (team chose ~1.5 s over < 1 s). Verified with a real Chrome screencast. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F1.1: hosted Supabase project DOM linked; migrations applied with `--remote`. Verified with the app's publishable key: app_config is readable, and client insert, update and delete are all blocked by RLS. | Claude (AI-assisted, disclosed) |
+| 2026-11-27 | F0.2 Part B + F0.3 built: ThemeProvider (dark/Sun/auto), real fonts, 25+ accessible components, haptic signatures, dev Component Gallery. 89/89 app tests; dark + Sun verified in Chrome (all 47 contrast pairs pass in both). Bugs fixed on the way: web switch thumb fell back to teal; kv storage could throw on web (now fails soft). | Claude (AI-assisted, disclosed) |
