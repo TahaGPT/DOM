@@ -9,7 +9,7 @@ DOM is a premium mobile companion app for motorcyclists. It brings together:
 DOM is also our **CS3014 Applied HCI** semester project. Every screen has to follow the course's HCI principles and survive the D4 prototype review and the D5 expert and user evaluation.
 
 > **Status:** foundation in progress. Brand assets, design tokens and the app/backend scaffold are built (see PROGRESS.md).
-> The live state of the build is in **[docs/PROGRESS.md](docs/PROGRESS.md)**.
+> The live state of the build is in **[docs/PROGRESS.md](docs/PROGRESS.md)**. New to the project? Read **[docs/HANDOFF.md](docs/HANDOFF.md)** first. Coding agents: **[AGENTS.md](AGENTS.md)**.
 
 ---
 

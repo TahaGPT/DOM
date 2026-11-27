@@ -64,8 +64,8 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-27:** 25+ components (buttons, hold/SOS, chips, status pills, text fields, segmented control, switch, sheet, dialog, toasts with undo, skeleton/empty/error/offline, HUD numbers, icons, haptic signatures) + dev Component Gallery. 43 new tests (89 app total). Real screenshots in dark and Sun. Open: RG-02 on a device, 2×/RTL phone check, team review.
 
 - [ ] 🚧 [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
-- [ ] 🚧 [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03 · code + tests done; migration + `delete-account` live on the hosted project; phone provider, Google/Apple (dashboard) and device run pending
   - **Built 2026-11-27:** GPS/motion hub (every feature reads sensors through it), replay 1–20×, 7 synthetic fixtures, GPX tool, bot convoy with commands, dev menu, `dom://dev/*` links, SIMULATION badge, lint rule, production-strip check (passing). Open: bots on a second device (F4.4), real recorded fixtures, RG-08 on a device.
+- [ ] 🚧 [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03 · code + tests done; migration + `delete-account` live on the hosted project; phone provider, Google/Apple (dashboard) and device run pending
 
 **Next up:** [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) → [F1.3 Onboarding](phases/phase-1-foundation/F1.3-onboarding-permissions.md)
 
