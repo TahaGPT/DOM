@@ -2,7 +2,7 @@
 
 ## 1. Principles
 
-1. **Safety is free, forever.** Crash detection, SOS, auto-dial, emergency SMS, gap alerts, hazard alerts and nearest-hospital lookup are never paywalled. A paywall never appears inside an emergency flow.
+1. **Safety is free, forever.** Crash detection, SOS, auto-dial, emergency SMS, Help Circle, the roadside beacon, the rescue tag, gap alerts, hazard alerts and nearest-hospital lookup are never paywalled. A paywall never appears inside an emergency flow.
 2. **Charge for convenience, depth and organising power.** Don't charge for basic access to the community.
 3. **No dark patterns.**
    - Prices and renewal terms are clear.
@@ -26,6 +26,8 @@
 |---|---|---|---|
 | Ride recording, history, basic stats, share card | ✔ | ✔ | ✔ |
 | **Crash detection, SOS, auto-dial, contact SMS, live-tracking link** | ✔ | ✔ | ✔ |
+| **Help Circle, roadside beacon, rescue tag** | ✔ | ✔ | ✔ |
+| Documents wallet, dues tracker, weather, quick messages | ✔ | ✔ | ✔ |
 | **Convoy gap alerts and Regroup** | ✔ (convoy ≤ 12 riders) | ✔ (≤ 12) | ✔ unlimited + marshal tools |
 | **Hazard reports and alerts** | ✔ | ✔ | ✔ |
 | Nearby services, community spots, parking saver | ✔ | ✔ | ✔ |

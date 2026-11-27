@@ -58,16 +58,21 @@ That causes five problems:
 | F2.3 | RideMode gestures | 2 | Free (re-mapping gestures = Pro) |
 | F2.4 | Voice status and commands | 2 | Free (wake word = Pro) |
 | F2.5 | Ride summary, history and share card | 2 | Free |
+| F2.6 | Weather check | 2 | Free |
 | F3.1 | Crash detection engine | 3 | **Free (safety)** |
 | F3.2 | Crash countdown and SOS dispatch | 3 | **Free (safety)** |
 | F3.3 | Manual SOS | 3 | **Free (safety)** |
 | F3.4 | Emergency auto-dial (Android) and call fallback (iOS) | 3 | **Free (safety)** |
 | F3.5 | Live-tracking link and rider-down alerts | 3 | **Free (safety)** |
+| F3.6 | Help Circle: "I've stopped" to trusted people | 3 | **Free (safety)** |
+| F3.7 | Roadside beacon and get-safe checklist | 3 | **Free (safety)** |
+| F3.8 | Rescue tag (QR sticker and lock-screen card) | 3 | **Free (safety)** |
 | F4.1 | Create and manage group rides | 4 | Free (2 active hosted rides) / Crew |
 | F4.2 | Discover, RSVP and share | 4 | Free |
 | F4.3 | Check-in and ride roles (Lead / Sweep) | 4 | Free |
 | F4.4 | Live convoy sharing | 4 | **Free (safety)**, up to 12 riders; Crew for larger convoys |
 | F4.5 | Convoy engine: gap alerts and regroup | 4 | **Free (safety)** |
+| F4.6 | Quick messages (preset, voice while moving) | 4 | Free |
 | F5.1 | POI data pipeline | 5 | — |
 | F5.2 | Nearby services (petrol, mechanic, tyre, EV, hospital) | 5 | Free |
 | F5.3 | Community spots | 5 | Free |
@@ -76,6 +81,8 @@ That causes five problems:
 | F6.2 | Hazard lifecycle and alerts | 6 | **Free (safety)** |
 | F6.3 | Maintenance log and reminders | 6 | Free for 1 bike / Pro |
 | F6.4 | AI bike assistant | 6 | 5 chats/month free / Pro unlimited |
+| F6.5 | Bike documents wallet and renewal reminders | 6 | Free |
+| F6.6 | Official dues tracker (token tax, e-challans) | 6 | Free |
 | F7.1 | Feed, follows and Revs | 7 | Free |
 | F7.2 | Clubs | 7 | Crew |
 | F7.3 | Subscriptions and paywall | 7 | — |
@@ -87,6 +94,8 @@ That causes five problems:
 | F8.2 | Accessibility audit | 8 | — |
 | F8.3 | D5 evaluation kit | 8 | — |
 | F8.4 | Store release hardening | 8 | — |
+
+**Added 2026-11-28 from the team's RideMate research (D1A, D3, D4, D5):** F2.6, F3.6–F3.8, F4.6, F6.5, F6.6, plus smaller additions to F1.5, F2.1, F3.3, F3.5, F5.2–F5.4. Considered and skipped by the team: a shared-bike passport, a Bluetooth group tether and nearby-stranger rescue.
 
 ## 5. Decisions already made
 

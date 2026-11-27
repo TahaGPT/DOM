@@ -47,6 +47,8 @@ Snapshot for whoever picks the project up next. The live tracker is [PROGRESS.md
 3. **F1.4 Garage** and **F1.5 Emergency contacts.** Each new private table must be added to `delete_user_data()`.
 4. Then Phase 2 (ride recording + RideMode). Do the EAS development build before F2.2.
 
+**Plan extended 2026-11-28** with features from the team's RideMate research: F2.6 weather, **F3.6 Help Circle** (the concept chosen in D3 and tested in D4/D5), F3.7 roadside beacon, F3.8 rescue tag, F4.6 quick messages, F6.5 documents wallet, F6.6 dues tracker. There are also additions in F1.5, F2.1, F3.3, F3.5 and F5.2–F5.4 (each in its §14). **F1.5 now includes the Help Circle toggle and the D5 phone-number fixes**, so read its §14 before building it.
+
 ## Accounts and access (ask the project owner)
 | What | Why |
 |---|---|

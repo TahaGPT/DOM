@@ -111,6 +111,13 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-38 | Study Mode: start session → run a task → log exported as CSV → one-tap reset restores the seed | Study Mode | F8.1 | ⬜ |
 | RG-39 | `pnpm a11y:web` on all key routes: 0 critical/serious violations | A11y | F8.2 | ⬜ |
 | RG-40 | Release build smoke: production config, prod emergency numbers present, **test-number guard disabled only in prod** | Release | F8.4 | ⬜ |
+| RG-41 | Pre-ride sheet shows the forecast (mocked provider) and suggests rain lock when rain is likely | Weather | F2.6 | ⬜ |
+| RG-42 | Help Circle: I've stopped → person → problem → cancel in countdown → send → Seen + reply → I'm moving stops sharing | Help Circle | F3.6 | ⬜ |
+| RG-43 | Replayed highway stop → beacon offered → beacon + checklist → stop restores brightness | Beacon | F3.7 | ⬜ |
+| RG-44 | Rescue tag: enable → preview → save image → public page shows only chosen fields → revoke → inactive | Rescue tag | F3.8 | ⬜ |
+| RG-45 | Group ride with bots: send "Fuel stop" → bot receives → undo retracts | Quick messages | F4.6 | ⬜ |
+| RG-46 | Documents: add licence with expiry → airplane mode → Papers → officer view ≤ 10 s | Documents | F6.5 | ⬜ |
+| RG-47 | Dues: add token tax + challan → Home card → mark paid → card clears | Dues | F6.6 | ⬜ |
 
 > Update the **Status** column here when a flow first goes green (⬜ → ✅). If an existing flow breaks, mark it ⛔ and fix it before closing the feature.
 

@@ -13,13 +13,15 @@
 | [F6.2](F6.2-hazard-lifecycle-alerts.md) | Hazard lifecycle, confidence & in-ride alerts | Should | F6.1, F2.4 | ⬜ |
 | [F6.3](F6.3-maintenance-log-reminders.md) | Maintenance log, reminders & fuel log | Should | F1.4 | ⬜ |
 | [F6.4](F6.4-ai-bike-assistant.md) | AI bike assistant (guided troubleshooting, safe escalation) | Could | F1.4, F5.2 | ⬜ |
+| [F6.5](F6.5-bike-documents-wallet.md) | Bike documents wallet & renewal reminders (offline) | Should | F1.4 | ⬜ |
+| [F6.6](F6.6-official-dues-tracker.md) | Official dues tracker (token tax, e-challans, licence) | Could | F6.5 | ⬜ |
 
 ## Exit criteria
 - [ ] R8: report a hazard while stationary in ≤ 20 s (median of teammates)
 - [ ] Hazard alerts only fire for hazards **ahead** on the rider's path and are spoken once
 - [ ] Reminders fire correctly by date and by odometer
 - [ ] AI safety evaluation set: 100% of red-flag symptoms escalate; 0 definitive-diagnosis claims
-- [ ] RG-27 … RG-30 are green
+- [ ] RG-27 … RG-30, RG-46 and RG-47 are green
 
 ## Phase test gate
-`pnpm verify` green with RG-01 to RG-30.
+`pnpm verify` green with RG-01 to RG-30, RG-46 and RG-47.

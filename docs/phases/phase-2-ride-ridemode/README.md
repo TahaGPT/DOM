@@ -16,12 +16,13 @@
 | [F2.3](F2.3-ridemode-gestures.md) | RideMode gestures (5-gesture vocabulary + tutorial) | Must | F2.2 | ⬜ |
 | [F2.4](F2.4-voice-status-commands.md) | Voice: spoken status & commands | Must | F2.2 | ⬜ |
 | [F2.5](F2.5-ride-summary-history-share.md) | Ride summary, history & share card | Must | F2.1 | ⬜ |
+| [F2.6](F2.6-weather-check.md) | Weather check (pre-ride sheet, event forecast) | Could | F2.1 | ⬜ |
 
 ## Exit criteria
 - [ ] A 30-min real ride is recorded with the screen off: distance within 2% of the odometer, ≤ 8% battery/hour
 - [ ] All 5 gestures work with winter gloves; zero accidental Regroup sends in a 20-min simulated ride
 - [ ] Spoken status is audible inside a helmet at 60 km/h (with earbuds/intercom)
-- [ ] RG-09 … RG-13 are green
+- [ ] RG-09 … RG-13 and RG-41 are green
 
 ## Phase test gate
-`pnpm verify` green with RG-01 to RG-13.
+`pnpm verify` green with RG-01 to RG-13 (plus RG-41 once F2.6 lands).

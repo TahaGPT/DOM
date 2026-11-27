@@ -24,4 +24,4 @@
 - [ ] Store builds pass review; RG-38 … RG-40 green
 
 ## Phase test gate
-`pnpm verify` green with **all RG-01 to RG-40** → tag `v1.0.0`.
+`pnpm verify` green with **all RG-01 to RG-47** → tag `v1.0.0`.

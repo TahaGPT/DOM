@@ -178,6 +178,8 @@ There is no universally best modality. Choose by **user + task + frequency + pla
 | R6 | An organiser can create a group ride quickly | ≤ 90 s median | F4.1 |
 | R7 | A friend can join a ride from a shared link | ≤ 30 s median | F4.2 |
 | R8 | A stationary rider can report a hazard | ≤ 20 s median | F6.1 |
+| R9 | A rider can show a bike document at a checkpoint with no signal, and knows when it expires | ≥ 90% show it in ≤ 10 s in airplane mode; ≥ 90% state the licence expiry (from RideMate D3 R5) | F6.5, F6.6 |
+| R10 | A stopped rider reaches a trusted contact of their choice and shares where they are | ≥ 90% unassisted, ≤ 20 s, ≤ 3 taps; ≥ 80% correctly tell "sent" from "seen" (from RideMate D3 R1 and D5) | F3.6, F1.5, F3.5 |
 
 **General targets:**
 - Core task success ≥ 90%.

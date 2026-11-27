@@ -27,16 +27,16 @@ This is the **single source of truth** for what's done, what's in progress and w
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 3 | 4 | 🚧 |
-| 2 — Ride & RideMode | 5 | 0 | 0 | 5 | ⬜ |
-| 3 — Safety | 5 | 0 | 0 | 5 | ⬜ |
-| 4 — Group Rides & Convoy | 5 | 0 | 0 | 5 | ⬜ |
+| 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
+| 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
+| 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
-| 6 — Hazards, Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
+| 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **44** | **0** | **6** | **38** | |
+| **Total** | **51** | **0** | **6** | **45** | |
 
-Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
+Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
 ---
 
@@ -78,7 +78,6 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
 - [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
 - [ ] [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
-- [ ] [F1.7 Dev simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 - [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
@@ -86,6 +85,7 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md) — RG-11
 - [ ] [F2.4 Voice status & commands](phases/phase-2-ride-ridemode/F2.4-voice-status-commands.md) — RG-12
 - [ ] [F2.5 Ride summary, history & share](phases/phase-2-ride-ridemode/F2.5-ride-summary-history-share.md) — RG-13
+- [ ] [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md) — RG-41 · *new 2026-11-28*
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 - [ ] [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md) — RG-14
@@ -93,6 +93,9 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F3.3 Manual SOS & help menu](phases/phase-3-safety/F3.3-manual-sos.md) — RG-16
 - [ ] [F3.4 Emergency auto-dial & call fallback](phases/phase-3-safety/F3.4-emergency-auto-dial.md) — RG-15
 - [ ] [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md) — RG-17, RG-18
+- [ ] [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42 · *new 2026-11-28*
+- [ ] [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md) — RG-43 · *new 2026-11-28*
+- [ ] [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44 · *new 2026-11-28*
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
 - [ ] [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
@@ -100,6 +103,7 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
 - [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
 - [ ] [F4.5 Convoy engine, gap alerts & regroup](phases/phase-4-group-rides-convoy/F4.5-convoy-engine-gap-alerts.md) — RG-23
+- [ ] [F4.6 Quick messages](phases/phase-4-group-rides-convoy/F4.6-quick-messages.md) — RG-45 · *new 2026-11-28*
 
 ### Phase 5 — Nearby & Parking *(D4 cut line)* · [README](phases/phase-5-nearby-parking/README.md)
 - [ ] [F5.1 POI data pipeline](phases/phase-5-nearby-parking/F5.1-poi-data-pipeline.md) — RG-24
@@ -112,6 +116,8 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F6.2 Hazard lifecycle & alerts](phases/phase-6-hazards-maintenance-ai/F6.2-hazard-lifecycle-alerts.md) — RG-28
 - [ ] [F6.3 Maintenance log & reminders](phases/phase-6-hazards-maintenance-ai/F6.3-maintenance-log-reminders.md) — RG-29
 - [ ] [F6.4 AI bike assistant](phases/phase-6-hazards-maintenance-ai/F6.4-ai-bike-assistant.md) — RG-30
+- [ ] [F6.5 Bike documents wallet & renewal reminders](phases/phase-6-hazards-maintenance-ai/F6.5-bike-documents-wallet.md) — RG-46 · *new 2026-11-28*
+- [ ] [F6.6 Official dues tracker](phases/phase-6-hazards-maintenance-ai/F6.6-official-dues-tracker.md) — RG-47 · *new 2026-11-28*
 
 ### Phase 7 — Social & Monetisation · [README](phases/phase-7-social-monetisation/README.md)
 - [ ] [F7.1 Feed, follows, Revs & comments](phases/phase-7-social-monetisation/F7.1-feed-follows.md) — RG-31
@@ -137,7 +143,7 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] **D5 Part A done (team).** Independent inspections → combined register incl. accessibility → top 3–5 recommendations → limitations → AI-use note.
 - [ ] **D5 Part B done (team).** Real participants → anonymised evidence → analysis → R1–R8 met/partial/not met → validity limitations → 3–5 five-part recommendations → AI-use note.
 - [ ] **D6 iteration.** Every change traces to a named D5 finding (link the finding ID in the commit/PR).
-- [ ] **v1.0.0 release.** All 44 features ✅, RG-01…RG-40 green, store approval.
+- [ ] **v1.0.0 release.** All 51 features ✅, RG-01…RG-47 green, store approval.
 
 ## Requirements status (R1–R8, from [HCI_GUIDE §10](HCI_GUIDE.md#10-requirements-with-success-criteria-draft-for-d2-tested-in-d5))
 
@@ -170,3 +176,4 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-27 | F1.7 simulation harness: sensor hub + replay (1–20×), 7 synthetic fixtures + GPX tool, bot convoy, dev menu, dom://dev links, SIMULATION badge, sensor-import lint rule, production-strip check (prod bundle has none of the markers, dev has all). Silenced two investigated third-party warnings. App 108 tests, engine 18. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F1.2 auth: phone OTP (+92, libphonenumber-js, 6-box code with SMS autofill, resend timer, actionable errors), Google/Apple OAuth (PKCE), session in Secure Store (chunked), route guard (sign-in → onboarding → Home), sign out (works offline) and delete account (Edge Function + `delete_user_data`). `profiles` migration with RLS, column grants and `public_profiles`. Verified end to end in Chrome against the local Supabase stack with a test number. App 151 tests, DB 21 pgTAP, functions 4. Hosted-project setup pending. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F1.2 on the hosted project: profiles migration pushed, `delete-account` deployed; RLS and 401 checked from outside with the publishable key. Phone provider still off (dashboard). | Claude (AI-assisted, disclosed) |
+| 2026-11-28 | Plan extended from the team's RideMate research (D1A, D3, D4, D5): 7 new features (F2.6 weather, F3.6 Help Circle, F3.7 roadside beacon, F3.8 rescue tag, F4.6 quick messages, F6.5 documents wallet, F6.6 official dues tracker) and additions to F1.5, F2.1, F3.3, F3.5, F5.2, F5.3 and F5.4 (Seen status and replies, confirmed-open check-ins, "used by a rider you know", automatic Last parked). New requirements R9, R10. Skipped by team decision: shared-bike passport, Bluetooth tether, nearby-rider rescue. 51 features, 47 regression flows. | Team decision + Claude (AI-assisted, disclosed) |
