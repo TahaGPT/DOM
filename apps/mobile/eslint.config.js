@@ -8,6 +8,8 @@ module.exports = defineConfig([
   expoConfig,
   { ignores: ['dist/*', '.expo/*', 'node_modules/*'] },
   // jest.mock() must run before the imports it affects
+  // Jest setup / mock files run in the Jest environment
+  { files: ['jest.setup.js', 'test/**/*.js'], languageOptions: { globals: { jest: 'readonly' } } },
   // re-requiring modules after jest.resetModules() is intentional in tests
   { files: ['**/__tests__/**'], rules: { 'import/first': 'off', '@typescript-eslint/no-require-imports': 'off' } },
   {

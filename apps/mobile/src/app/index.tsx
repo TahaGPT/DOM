@@ -1,26 +1,41 @@
 /** Placeholder Welcome screen (F1.1) — replaced by the onboarding welcome carousel in F1.3. */
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
+import { useTheme } from '@/design/theme';
+import { AppText, Button } from '@/design/components';
 
-const emblem = require('../../../../assets/brand/emblem-1024.png');
+const emblemDark = require('../../../../assets/brand/emblem-1024.png');
+const emblemLight = require('../../../../assets/brand/emblem-on-light-1024.png');
 
 export default function Welcome() {
   const { t } = useTranslation();
+  const { name, colors: c, space } = useTheme();
   return (
-    <SafeAreaView className="flex-1 bg-bg" testID="welcome-screen">
-      <View className="flex-1 items-center justify-center px-6">
-        <Image source={emblem} accessibilityIgnoresInvertColors accessible={false} style={{ width: 200, height: 200 }} />
-        <Text accessibilityRole="header" className="mt-8 text-center text-h1 text-text1">
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="welcome-screen">
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[6], gap: space[3] }}>
+        <Image
+          source={name === 'sun' ? emblemLight : emblemDark}
+          accessibilityIgnoresInvertColors
+          accessible={false}
+          style={{ width: 200, height: 200, marginBottom: space[5] }}
+        />
+        <AppText variant="h1" align="center" accessibilityRole="header">
           {t('welcome.title')}
-        </Text>
-        <Text className="mt-3 text-center text-body text-text2">{t('welcome.body')}</Text>
+        </AppText>
+        <AppText variant="body" tone="text2" align="center">
+          {t('welcome.body')}
+        </AppText>
       </View>
       {APP_ENV !== 'prod' && (
-        <Text className="pb-4 text-center text-caption text-text3" testID="env-label">
-          {t('welcome.environment', { env: APP_ENV })}
-        </Text>
+        <View style={{ alignItems: 'center', gap: space[3], paddingBottom: space[4] }}>
+          <Button testID="open-gallery" label={t('gallery.open')} variant="secondary" icon="info" onPress={() => router.push('/dev/gallery')} />
+          <AppText variant="caption" tone="text3" testID="env-label">
+            {t('welcome.environment', { env: APP_ENV })}
+          </AppText>
+        </View>
       )}
     </SafeAreaView>
   );

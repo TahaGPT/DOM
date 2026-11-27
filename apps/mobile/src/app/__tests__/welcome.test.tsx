@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react-native';
-import { initI18n } from '@/lib/i18n';
+import { screen } from '@testing-library/react-native';
+import { renderUI } from '@test/render';
 import Welcome from '../index';
 
-beforeAll(() => initI18n('en'));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-it('renders the translated welcome copy and shows the environment in non-prod builds', async () => {
-  await render(<Welcome />);
+it('renders the translated welcome copy, the env label and the dev gallery link in non-prod builds', async () => {
+  await renderUI(<Welcome />);
   expect(screen.getByRole('header')).toHaveTextContent('Ride together. Ride safe.');
   expect(screen.getByTestId('env-label')).toHaveTextContent('Environment: local');
+  expect(screen.getByRole('button', { name: 'Component gallery (dev)' })).toBeTruthy();
 });

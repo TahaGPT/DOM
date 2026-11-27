@@ -1,0 +1,33 @@
+# RG-02 — Component Gallery: themes, text size, RTL, undo toast (F0.2 / F0.3)
+# Run on a development build: pnpm e2e  (Maestro + Android emulator/device)
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-02
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: open-gallery
+    timeout: 8000
+- tapOn:
+    id: open-gallery
+- assertVisible:
+    id: gallery
+- assertVisible: 'All 47 colour pairs pass'
+- tapOn: 'Sun'
+- assertVisible: 'All 47 colour pairs pass'
+- tapOn: '2×'
+- assertVisible: 'Component gallery'
+- tapOn:
+    id: rtl-toggle
+- scrollUntilVisible:
+    element:
+      id: btn-undo
+- tapOn:
+    id: btn-undo
+- assertVisible: 'Bike removed'
+- tapOn: 'Undo'
+- assertVisible: 'Bike restored'
+- takeScreenshot: rg02-gallery-sun
