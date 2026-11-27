@@ -53,7 +53,7 @@ export function ErrorState({ message, onRetry, secondaryLabel, onSecondary }: { 
   const { t } = useTranslation();
   return (
     <View testID="error-state" accessibilityRole="alert" style={[styles.center, { gap: space[3], padding: space[8] }]}>
-      <Icon name="error" size={40} color={c.sos} />
+      <Icon name="error" size={40} color={c.sosInk} />
       <AppText variant="body" align="center">
         {message}
       </AppText>
@@ -70,7 +70,7 @@ export function OfflineBanner() {
   const { t } = useTranslation();
   return (
     <View testID="offline-banner" accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.banner, { backgroundColor: c.surface3, padding: space[3], gap: space[2] }]}>
-      <Icon name="offline" size={18} color={c.caution} />
+      <Icon name="offline" size={18} color={c.cautionInk} />
       <AppText variant="caption" style={styles.flex}>
         {t('offline.banner')}
       </AppText>

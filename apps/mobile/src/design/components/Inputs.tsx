@@ -5,7 +5,8 @@
  * never cleared (Prototype lecture: Recovery). Outline uses borderStrong (≥ 3:1), never the decorative border.
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Switch } from './Toggles';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
 import { AppText } from './AppText';
@@ -49,7 +50,7 @@ export function TextField({ label, helper, error, maxLength, value, testID, onFo
           paddingHorizontal: space[4],
           borderRadius: radius.sm,
           borderWidth: focused ? 2 : 1,
-          borderColor: error ? c.sos : focused ? c.brand : c.borderStrong,
+          borderColor: error ? c.sosInk : focused ? c.brandInk : c.borderStrong,
           backgroundColor: c.surface3,
           color: c.text1,
           fontFamily: text.body.fontFamily,
@@ -60,7 +61,7 @@ export function TextField({ label, helper, error, maxLength, value, testID, onFo
       <View style={styles.meta}>
         {error ? (
           <View style={styles.errorRow} accessibilityLiveRegion="polite" accessibilityRole="alert" testID={testID ? `${testID}-error` : undefined}>
-            <Icon name="error" size={16} color={c.sos} />
+            <Icon name="error" size={16} color={c.sosInk} />
             <AppText variant="caption" tone="text1" style={styles.flex}>
               {error}
             </AppText>
@@ -121,7 +122,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
 
 /** A labelled switch row — the whole row is the target, and the state is spoken ("on"/"off"). */
 export function SwitchRow({ label, description, value, onChange, testID }: { label: string; description?: string; value: boolean; onChange: (v: boolean) => void; testID?: string }) {
-  const { colors: c, target, space } = useTheme();
+  const { target, space } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -140,17 +141,10 @@ export function SwitchRow({ label, description, value, onChange, testID }: { lab
           </AppText>
         ) : null}
       </View>
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ false: c.surface3, true: c.brand }}
-        thumbColor={c.text1}
-        ios_backgroundColor={c.surface3}
-        // react-native-web ignores thumbColor when on and falls back to teal; set its web-only prop too
-        {...({ activeThumbColor: c.text1, activeTrackColor: c.brand } as object)}
-        accessible={false}
-        importantForAccessibility="no"
-      />
+      {/* DOM switch (identical on every platform); the row is the accessible control */}
+      <View accessible={false} importantForAccessibility="no-hide-descendants">
+        <Switch value={value} testID={testID ? `${testID}-switch` : undefined} />
+      </View>
     </Pressable>
   );
 }

@@ -15,10 +15,13 @@ tags:
     id: open-gallery
 - assertVisible:
     id: gallery
-- assertVisible: 'All 47 colour pairs pass'
-- tapOn: 'Sun'
-- assertVisible: 'All 47 colour pairs pass'
-- tapOn: '2×'
+- assertVisible: 'All 54 colour pairs pass'
+- tapOn:
+    id: theme-toggle
+- waitForAnimationToEnd
+- assertVisible: 'All 54 colour pairs pass'
+- tapOn:
+    id: text-size-2
 - assertVisible: 'Component gallery'
 - tapOn:
     id: rtl-toggle

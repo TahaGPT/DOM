@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { forLanguage, type TextStyleName } from '@dom/tokens';
 import { useTheme } from '../theme';
 
-export type TextTone = 'text1' | 'text2' | 'text3' | 'brand' | 'onBrand' | 'sos' | 'onSos' | 'caution' | 'onCaution' | 'ok' | 'onOk' | 'info' | 'onInfo';
+/** Coloured text on plain backgrounds must use an *Ink tone (readable in Sun mode); on* tones go on fills. */
+export type TextTone = 'text1' | 'text2' | 'text3' | 'onBrand' | 'onSos' | 'onCaution' | 'onOk' | 'onInfo' | 'brandInk' | 'sosInk' | 'cautionInk' | 'okInk' | 'infoInk';
 
 export type AppTextProps = TextProps & {
   variant?: TextStyleName;

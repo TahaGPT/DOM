@@ -39,11 +39,11 @@ export function Chip({ label, selected = false, onPress, icon, testID }: ChipPro
           minHeight: target.min - 8,
           borderRadius: radius.pill,
           backgroundColor: selected ? c.brandTint : pressed ? c.surface2 : 'transparent',
-          borderColor: selected ? c.brand : c.borderStrong,
+          borderColor: selected ? c.brandInk : c.borderStrong,
         },
       ]}
     >
-      {selected ? <Icon name="check" size={16} color={c.brand} /> : icon ? <Icon name={icon} size={16} color={c.text2} /> : null}
+      {selected ? <Icon name="check" size={16} color={c.brandInk} /> : icon ? <Icon name={icon} size={16} color={c.text2} /> : null}
       <AppText variant="label" tone={selected ? 'text1' : 'text2'}>
         {label}
       </AppText>

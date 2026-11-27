@@ -2,17 +2,22 @@
  * Icons (F0.3). Semantic names → Lucide glyphs, so a meaning always has the same icon everywhere (N4 consistency).
  * Icons never stand alone for actions/status: pair them with text (recognition over recall, N6), or give icon-only
  * buttons an accessibilityLabel (IconButton enforces it). Decorative by default (hidden from screen readers).
+ * `tyre` is a custom glyph (Lucide has no tyre): tread band + hub, same 24-grid stroke style.
  */
+import type { ComponentType } from 'react';
+import Svg, { Circle, Line } from 'react-native-svg';
 import {
   Bike,
   Check,
   ChevronRight,
   CircleAlert,
-  CircleDot,
   Fuel,
   HardHat,
   Hospital,
   Info,
+  ALargeSmall,
+  Moon,
+  Sun,
   MapPin,
   Motorbike,
   Octagon,
@@ -27,7 +32,6 @@ import {
   WifiOff,
   Wrench,
   X,
-  type LucideIcon,
 } from 'lucide-react-native';
 import { useTheme } from '../theme';
 
@@ -35,7 +39,7 @@ export const ICONS = {
   // domain (moto) icons
   fuel: Fuel,
   mechanic: Wrench,
-  tyre: CircleDot,
+  tyre: TyreIcon,
   ev: PlugZap,
   hospital: Hospital,
   convoy: Users,
@@ -57,7 +61,33 @@ export const ICONS = {
   safe: ShieldCheck,
   add: Plus,
   chevron: ChevronRight,
-} satisfies Record<string, LucideIcon>;
+  themeDark: Moon,
+  themeLight: Sun,
+  textSize: ALargeSmall,
+} satisfies Record<string, ComponentType<GlyphProps>>;
+
+type GlyphProps = { size?: number; color?: string; strokeWidth?: number; accessible?: boolean; importantForAccessibility?: 'no' };
+
+/**
+ * Custom tyre: a rubber band (outer + inner wall) crossed by 8 tread grooves, around a solid hub. Chosen over a
+ * spoked/treaded-edge version, which read as a gear or ship's wheel at chip size (16 px). Stroke-only → works on any bg.
+ */
+export function TyreIcon({ size = 24, color = 'currentColor', strokeWidth = 2 }: GlyphProps) {
+  const grooves = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4;
+    return { x1: 12 + Math.cos(a) * 7, y1: 12 + Math.sin(a) * 7, x2: 12 + Math.cos(a) * 9, y2: 12 + Math.sin(a) * 9 };
+  });
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+      <Circle cx={12} cy={12} r={10} stroke={color} strokeWidth={strokeWidth} fill="none" />
+      <Circle cx={12} cy={12} r={6} stroke={color} strokeWidth={strokeWidth} fill="none" />
+      <Circle cx={12} cy={12} r={2} fill={color} />
+      {grooves.map((g, i) => (
+        <Line key={i} {...g} stroke={color} strokeWidth={strokeWidth * 0.8} strokeLinecap="round" />
+      ))}
+    </Svg>
+  );
+}
 
 export type IconName = keyof typeof ICONS;
 

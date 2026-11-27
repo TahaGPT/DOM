@@ -77,7 +77,7 @@ function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void })
   const { colors: c, radius, space, target } = useTheme();
   const insets = useSafeAreaInsets();
   const icon = toast.tone === 'success' ? 'check' : toast.tone === 'error' ? 'alert' : 'info';
-  const iconColor = toast.tone === 'success' ? c.ok : toast.tone === 'error' ? c.sos : c.info;
+  const iconColor = toast.tone === 'success' ? c.okInk : toast.tone === 'error' ? c.sosInk : c.infoInk;
   return (
     <View
       testID="toast"
@@ -103,7 +103,7 @@ function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void })
           }}
           style={{ minHeight: target.min, minWidth: target.min, justifyContent: 'center', paddingHorizontal: space[3] }}
         >
-          <AppText variant="label" tone="brand">
+          <AppText variant="label" tone="brandInk">
             {toast.action.label}
           </AppText>
         </Pressable>

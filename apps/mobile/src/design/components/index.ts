@@ -8,4 +8,5 @@ export { TextField, SegmentedControl, SwitchRow, type TextFieldProps } from './I
 export { Sheet, Dialog, type SheetProps, type DialogProps } from './Overlays';
 export { ToastProvider, useToast, useOptionalToast, TOAST_MS, UNDO_TOAST_MS, type ToastInput } from './Toast';
 export { Skeleton, EmptyState, ErrorState, OfflineBanner, HudNumber } from './States';
-export { Icon, ICONS, type IconName } from './icons';
+export { Icon, ICONS, TyreIcon, type IconName } from './icons';
+export { ThemeToggle, TextSizeControl, Switch, type TextScale } from './Toggles';

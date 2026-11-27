@@ -111,5 +111,14 @@
     "contrast": "Contrast check (this theme)",
     "contrastPass": "All {{n}} colour pairs pass",
     "contrastFail": "{{n}} colour pairs FAIL"
+  },
+  "theme": {
+    "label": "Dark or light theme",
+    "toLight": "Switches to the light theme",
+    "toDark": "Switches to the dark theme"
+  },
+  "textSize": {
+    "label": "Text size",
+    "option": "Text size {{percent}} percent"
   }
 }

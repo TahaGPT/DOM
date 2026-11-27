@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Button } from '@/design/components';
+import { AppText, Button, ThemeToggle } from '@/design/components';
 
 const emblemDark = require('../../../../assets/brand/emblem-1024.png');
 const emblemLight = require('../../../../assets/brand/emblem-on-light-1024.png');
@@ -15,6 +15,9 @@ export default function Welcome() {
   const { name, colors: c, space } = useTheme();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="welcome-screen">
+      <View style={{ alignItems: 'flex-end', paddingHorizontal: space[4], paddingTop: space[2] }}>
+        <ThemeToggle />
+      </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[6], gap: space[3] }}>
         <Image
           source={name === 'sun' ? emblemLight : emblemDark}

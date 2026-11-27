@@ -11,17 +11,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { evaluatePairs } from '@dom/tokens';
 import { IS_PROD } from '@/lib/env';
-import { useTheme, type ThemePreference } from '@/design/theme';
+import { useTheme } from '@/design/theme';
 import {
   AppText, Avatar, Badge, Button, Card, Chip, Dialog, Divider, EmptyState, ErrorState, HoldButton, HudNumber, IconButton,
-  ListItem, OfflineBanner, SectionHeader, SegmentedControl, Sheet, Skeleton, SosButton, StatusPill, SwitchRow, TextField, useToast,
+  ListItem, OfflineBanner, SectionHeader, SegmentedControl, Sheet, Skeleton, SosButton, StatusPill, SwitchRow, TextField, TextSizeControl,
+  ThemeToggle, useToast, type TextScale,
 } from '@/design/components';
 
 export default function Gallery() {
   const { t } = useTranslation();
   const theme = useTheme();
   const toast = useToast();
-  const [scale, setScale] = useState<'1' | '1.5' | '2'>('1');
+  const [scale, setScale] = useState<TextScale>(1);
   const [rtl, setRtl] = useState(false);
   const [phone, setPhone] = useState('12345');
   const [rideTitle, setRideTitle] = useState('');
@@ -33,7 +34,7 @@ export default function Gallery() {
 
   if (IS_PROD) return <Redirect href="/" />;
 
-  const s = Number(scale);
+  const s = scale;
   const pairs = evaluatePairs(theme.name);
   const failing = pairs.filter((p) => !p.pass).length;
 
@@ -41,35 +42,20 @@ export default function Gallery() {
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} testID="gallery">
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentContainerStyle={[styles.content, { direction: rtl ? 'rtl' : 'ltr' }]}>
-        <AppText variant="h1" accessibilityRole="header" previewScale={s}>
-          {t('gallery.title')}
-        </AppText>
+        <View style={styles.header}>
+          <AppText variant="h1" accessibilityRole="header" previewScale={s} style={styles.flex}>
+            {t('gallery.title')}
+          </AppText>
+          <ThemeToggle />
+        </View>
         <AppText variant="caption" tone="text2" previewScale={s}>
           {t('gallery.intro')}
         </AppText>
 
-        <SectionHeader title={t('gallery.theme')} />
-        <SegmentedControl<ThemePreference>
-          testID="theme-toggle"
-          accessibilityLabel={t('gallery.theme')}
-          value={theme.preference}
-          onChange={theme.setPreference}
-          options={[
-            { value: 'dark', label: t('gallery.dark') },
-            { value: 'sun', label: t('gallery.sun') },
-            { value: 'auto', label: t('gallery.auto') },
-          ]}
-        />
         <AppText variant="label" tone="text2">
           {t('gallery.textSize')}
         </AppText>
-        <SegmentedControl
-          testID="scale-toggle"
-          accessibilityLabel={t('gallery.textSize')}
-          value={scale}
-          onChange={setScale}
-          options={[{ value: '1', label: '1×' }, { value: '1.5', label: '1.5×' }, { value: '2', label: '2×' }]}
-        />
+        <TextSizeControl value={scale} onChange={setScale} />
         <SwitchRow testID="rtl-toggle" label={t('gallery.rtl')} value={rtl} onChange={setRtl} />
 
         <SectionHeader title={t('gallery.contrast')} />
@@ -192,5 +178,7 @@ export default function Gallery() {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 96 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
