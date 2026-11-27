@@ -1,7 +1,7 @@
 {
   "name": "@dom/mobile",
   "version": "0.1.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "dependencies": {
     "@dom/tokens": "workspace:*",
     "@expo-google-fonts/barlow-condensed": "0.4.1",
