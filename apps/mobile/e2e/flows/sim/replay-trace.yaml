@@ -1,0 +1,35 @@
+# RG-08 — Simulation harness: a deep link replays a GPS trace, readings update, badge shows, reset clears it (F1.7)
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-08
+---
+- launchApp:
+    clearState: true
+- openLink: dom://dev/sim?gps=city-commute&speed=10
+- extendedWaitUntil:
+    visible:
+      id: loc-readout
+    timeout: 10000
+- assertVisible:
+    id: sim-badge
+- assertVisible: 'SIMULATION'
+- extendedWaitUntil:
+    visible: '.*fixes received'
+    timeout: 8000
+- copyTextFrom:
+    id: loc-coords
+- evalScript: ${output.first = maestro.copiedText}
+- waitForAnimationToEnd:
+    timeout: 3000
+- copyTextFrom:
+    id: loc-coords
+- assertTrue: ${maestro.copiedText != output.first}   # the position moved
+- openLink: dom://dev/bots?n=4&route=isb-murree
+- assertVisible:
+    id: bot-4
+- openLink: dom://dev/bot/2/fall-behind?m=1500
+- openLink: dom://dev/reset
+- assertNotVisible:
+    id: sim-badge
+- takeScreenshot: rg08-sim-reset

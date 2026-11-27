@@ -27,7 +27,8 @@
     "e2e": "maestro test apps/mobile/e2e/flows",
     "e2e:regression": "maestro test --include-tags regression apps/mobile/e2e",
     "format": "prettier --write .",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test",
+    "bundle:check:prod": "pnpm --filter @dom/mobile bundle:check:prod"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

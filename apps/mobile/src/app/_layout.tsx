@@ -6,7 +6,7 @@
  * ThemeRoot applies the theme's CSS variables so NativeWind classes and useTheme() agree.
  */
 import '../global.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +24,10 @@ import { AnimatedSplash } from '@/design/AnimatedSplash';
 import { useAppFonts } from '@/design/fonts';
 import { ThemeProvider, ThemeRoot, useTheme } from '@/design/theme';
 import { ToastProvider } from '@/design/components';
+
+// SIMULATION badge (F1.7): required only outside production so the minifier strips it from release bundles
+const SimBadge: () => ReactNode =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimBadge').SimBadge : () => null;
 
 void SplashScreen.preventAutoHideAsync();
 // Synchronous boot work runs once at module load (i18n resources are bundled, so init is immediate).
@@ -70,6 +74,7 @@ function AppShell() {
     <ThemeRoot>
       <StatusBar style={name === 'sun' ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <SimBadge />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>
   );

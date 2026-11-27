@@ -56,7 +56,7 @@ CI (GitHub Actions) runs `lint`, `typecheck`, `test`, `test:db` and `test:functi
 
 | Fixture | Location | Used by |
 |---|---|---|
-| GPS traces: `isb-murree-solo.json`, `city-commute.json`, `stop-and-go.json`, `tunnel-gps-loss.json` | `packages/engine/fixtures/gps/` | Ride stats, auto-pause, convoy, map-matching |
+| GPS traces: `isb-murree-solo.json`, `city-commute.json`, `stop-and-go.json`, `tunnel-gps-loss.json` ✅ synthetic (regenerate: `pnpm --filter @dom/engine build:fixtures`; real rides via `gpx-to-fixture`) | `packages/engine/fixtures/gps/` | Ride stats, auto-pause, convoy, map-matching |
 | Multi-rider convoy traces: `convoy-4-normal.json`, `convoy-rider-falls-behind.json`, `convoy-rider-ahead.json`, `convoy-signal-lost.json`, `convoy-no-route.json` | `packages/engine/fixtures/convoy/` | Convoy engine |
 | Sensor traces (50 Hz DeviceMotion + GPS speed): **positives** `drop-on-padding-at-speed.json`, `simulated-lowside.json`; **negatives** `pothole-hit.json`, `speed-bump.json`, `phone-dropped-parked.json`, `phone-handled-at-light.json`, `rough-road-10min.json` | `packages/engine/fixtures/sensors/` | Crash detector |
 | Seed data | `supabase/seed.sql`, `supabase/seed_study.sql` | E2E + Study Mode |
@@ -78,7 +78,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-05 | Add, edit and set a primary bike; validation error keeps input | Garage | F1.4 | ⬜ |
 | RG-06 | Add emergency contact from the phone book and manually; reorder; delete with undo | Contacts | F1.5 | ⬜ |
 | RG-07 | Visit all 5 tabs; SOS pill reachable from each; deep link `dom://event/{id}` opens | Navigation | F1.6 | ⬜ |
-| RG-08 | Simulation harness: play a GPS trace; position moves on the map | Dev harness | F1.7 | ⬜ |
+| RG-08 | Simulation harness: play a GPS trace; position moves on the map | Dev harness | F1.7 | ⬜ flow written (`e2e/flows/sim/replay-trace.yaml`); verified in Chrome; device run pending |
 | RG-09 | Start solo ride → simulated trace → auto-pause → resume → stop → summary saved | Recording | F2.1 | ⬜ |
 | RG-10 | RideMode HUD shows speed/time/distance; above 10 km/h, a typing screen shows the lockout | HUD | F2.2 | ⬜ |
 | RG-11 | Each of the 5 gestures + its button twin; swipe-down Regroup then UNDO | Gestures | F2.3 | ⬜ |

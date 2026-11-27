@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
-| 1 — Foundation | 7 | 0 | 1 | 6 | 🚧 |
+| 1 — Foundation | 7 | 0 | 2 | 5 | 🚧 |
 | 2 — Ride & RideMode | 5 | 0 | 0 | 5 | ⬜ |
 | 3 — Safety | 5 | 0 | 0 | 5 | ⬜ |
 | 4 — Group Rides & Convoy | 5 | 0 | 0 | 5 | ⬜ |
@@ -34,7 +34,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 6 — Hazards, Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **44** | **0** | **4** | **40** | |
+| **Total** | **44** | **0** | **5** | **39** | |
 
 Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -63,7 +63,10 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F0.3 Component library & gallery](phases/phase-0-brand-design-system/F0.3-component-library.md) — RG-02
   - **Built 2026-11-27:** 25+ components (buttons, hold/SOS, chips, status pills, text fields, segmented control, switch, sheet, dialog, toasts with undo, skeleton/empty/error/offline, HUD numbers, icons, haptic signatures) + dev Component Gallery. 43 new tests (89 app total). Real screenshots in dark and Sun. Open: RG-02 on a device, 2×/RTL phone check, team review.
 
-**Next up:** [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) → [F1.2 Auth](phases/phase-1-foundation/F1.2-authentication.md) → [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md)
+- [ ] 🚧 [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
+  - **Built 2026-11-27:** GPS/motion hub (every feature reads sensors through it), replay 1–20×, 7 synthetic fixtures, GPX tool, bot convoy with commands, dev menu, `dom://dev/*` links, SIMULATION badge, lint rule, production-strip check (passing). Open: bots on a second device (F4.4), real recorded fixtures, RG-08 on a device.
+
+**Next up:** [F1.2 Auth](phases/phase-1-foundation/F1.2-authentication.md) → [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md)
 
 ## ⬜ To do
 
@@ -164,3 +167,4 @@ Regression suite: **0 / 40** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-27 | F1.1: hosted Supabase project DOM linked; migrations applied with `--remote`. Verified with the app's publishable key: app_config is readable, and client insert, update and delete are all blocked by RLS. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F0.2 Part B + F0.3 built: ThemeProvider (dark/Sun/auto), real fonts, 25+ accessible components, haptic signatures, dev Component Gallery. 89/89 app tests; dark + Sun verified in Chrome (all 47 contrast pairs pass in both). Bugs fixed on the way: web switch thumb fell back to teal; kv storage could throw on web (now fails soft). | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | Team phone review of the gallery: Sun mode now uses the same colour fills as dark (separate ink shades only for coloured text on white); own switch with a pure black knob; moon/sun theme toggle with a circular reveal; icon-based text size; clearer custom tyre icon. 95/95 app tests, 54/54 contrast pairs in both themes. | Claude (AI-assisted, disclosed) |
+| 2026-11-27 | F1.7 simulation harness: sensor hub + replay (1–20×), 7 synthetic fixtures + GPX tool, bot convoy, dev menu, dom://dev links, SIMULATION badge, sensor-import lint rule, production-strip check (prod bundle has none of the markers, dev has all). Silenced two investigated third-party warnings. App 108 tests, engine 18. | Claude (AI-assisted, disclosed) |

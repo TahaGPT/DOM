@@ -120,5 +120,8 @@
   "textSize": {
     "label": "متن کا سائز",
     "option": "متن کا سائز {{percent}} فیصد"
+  },
+  "dev": {
+    "simulation": "سیمولیشن (ڈیولپر)"
   }
 }

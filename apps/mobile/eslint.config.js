@@ -27,6 +27,22 @@ module.exports = defineConfig([
           message: 'Hard-coded UI text. Put it in src/locales/{en,ur} and use t().',
         },
       ],
+      // F1.7: features read GPS / motion only through src/sim/sensors.ts, so simulation can replace them
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'expo-location', message: 'Use useCurrentLocation() / locationHub from @/sim/sensors (F1.7).' },
+            { name: 'expo-sensors', message: 'Use useCurrentMotion() / motionHub from @/sim/sensors (F1.7).' },
+          ],
+        },
+      ],
     },
+  },
+  { files: ['src/sim/sources/real*.ts'], rules: { 'no-restricted-imports': 'off' } },
+  // F1.7: dev-only code is pulled in with require() inside `EXPO_PUBLIC_APP_ENV !== 'prod'` so release builds drop it
+  {
+    files: ['src/app/dev/**', 'src/app/_layout.tsx', 'src/sim/sensors.ts', 'src/sim/fixtures.ts'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 ]);

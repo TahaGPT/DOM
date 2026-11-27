@@ -120,5 +120,8 @@
   "textSize": {
     "label": "Text size",
     "option": "Text size {{percent}} percent"
+  },
+  "dev": {
+    "simulation": "Simulation (dev)"
   }
 }

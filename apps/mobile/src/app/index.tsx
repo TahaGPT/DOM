@@ -34,7 +34,10 @@ export default function Welcome() {
       </View>
       {APP_ENV !== 'prod' && (
         <View style={{ alignItems: 'center', gap: space[3], paddingBottom: space[4] }}>
-          <Button testID="open-gallery" label={t('gallery.open')} variant="secondary" icon="info" onPress={() => router.push('/dev/gallery')} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>
+            <Button testID="open-gallery" label={t('gallery.open')} variant="secondary" icon="info" onPress={() => router.push('/dev/gallery')} />
+            <Button testID="open-sim" label={t('dev.simulation')} variant="secondary" icon="route" onPress={() => router.push('/dev/menu')} />
+          </View>
           <AppText variant="caption" tone="text3" testID="env-label">
             {t('welcome.environment', { env: APP_ENV })}
           </AppText>
