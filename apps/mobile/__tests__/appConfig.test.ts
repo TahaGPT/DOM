@@ -41,4 +41,11 @@ describe('app.config.ts', () => {
     expect(c.android.adaptiveIcon.backgroundColor).toBe('#000000');
     expect(c.extra.brandOrange).toBe('#FC6B05');
   });
+
+  it('splash imageWidth matches the AnimatedSplash frame so the hand-off is seamless', () => {
+    const splash = load('dev').plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1];
+    const { SPLASH_SIZE } = jest.requireActual('../src/design/splashGeometry');
+    expect(splash.imageWidth).toBe(SPLASH_SIZE);
+    expect(splash.backgroundColor).toBe('#000000');
+  });
 });
