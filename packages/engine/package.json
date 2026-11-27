@@ -4,10 +4,15 @@
   "version": "0.1.0",
   "description": "Pure TS ride logic (no React Native): crash detector, convoy engine, ride stats, lean angle, hazard confidence. Filled in from Phase 2.",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures/*": "./fixtures/*"
+  },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
     "test:coverage": "node --disable-warning=ExperimentalWarning --experimental-test-coverage --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:fixtures": "node --disable-warning=ExperimentalWarning tools/build-fixtures.ts",
+    "gpx-to-fixture": "node --disable-warning=ExperimentalWarning tools/gpx-to-fixture.ts"
   }
 }
