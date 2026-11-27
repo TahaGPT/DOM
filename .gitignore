@@ -18,3 +18,6 @@ coverage/
 
 # turborepo cache
 .turbo/
+
+# Expo local state (also created if expo is started from the repo root by mistake)
+.expo/

@@ -2,12 +2,16 @@
   "name": "dom",
   "private": true,
   "version": "0.1.0",
-  "description": "DOM — biker companion app (monorepo)",
+  "description": "DOM \u2014 biker companion app (monorepo)",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
+    "start": "pnpm --filter @dom/mobile exec expo start",
+    "start:clear": "pnpm --filter @dom/mobile exec expo start --clear",
+    "start:offline": "pnpm --filter @dom/mobile exec expo start --offline --clear",
+    "start:tunnel": "pnpm --filter @dom/mobile exec expo start --tunnel --clear",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
