@@ -1,0 +1,96 @@
+/**
+ * Auth actions (F1.2). DOM never handles passwords: phone OTP, Google and Apple all go through Supabase Auth.
+ * Every failure is classified into something the rider can act on (N9): the screens map the kind to copy.
+ */
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { queryClient } from '@/lib/queryClient';
+import { getSupabase } from '@/lib/supabase';
+import { clearDraft } from './draft';
+import { forgetUser, useSession } from './session';
+
+export type AuthErrorKind = 'badCode' | 'rateLimited' | 'offline' | 'notEnabled' | 'generic';
+
+type ErrLike = { name?: string; status?: number; code?: string; message?: string } | null | undefined;
+
+export function classifyAuthError(e: unknown): AuthErrorKind {
+  const err = e as ErrLike;
+  const code = err?.code ?? '';
+  const msg = (err?.message ?? '').toLowerCase();
+  if (err?.name === 'AuthRetryableFetchError' || err?.status === 0 || msg.includes('network request failed') || msg.includes('failed to fetch'))
+    return 'offline';
+  if (err?.status === 429 || code.startsWith('over_') || msg.includes('rate limit')) return 'rateLimited';
+  // GoTrue answers "otp_expired: Token has expired or is invalid" for a wrong code as well as an old one
+  if (code === 'otp_expired' || code === 'otp_disabled' || msg.includes('token has expired or is invalid')) return 'badCode';
+  if (
+    ['phone_provider_disabled', 'provider_disabled', 'sms_send_failed', 'oauth_provider_not_supported'].includes(code) ||
+    msg.includes('unsupported phone provider') ||
+    msg.includes('provider is not enabled')
+  )
+    return 'notEnabled';
+  return 'generic';
+}
+
+export async function sendCode(e164: string) {
+  const { error } = await getSupabase().auth.signInWithOtp({ phone: e164, options: { channel: 'sms' } });
+  if (error) throw error;
+}
+
+export async function verifyCode(e164: string, code: string) {
+  const { error } = await getSupabase().auth.verifyOtp({ phone: e164, token: code, type: 'sms' });
+  if (error) throw error;
+}
+
+/** Reads `?code=` (PKCE) or `error_description` from an OAuth redirect without relying on URL.searchParams. */
+export function parseRedirect(url: string): { code?: string; error?: string } {
+  const out: Record<string, string> = {};
+  const query = url.split(/[?#]/).slice(1).join('&');
+  for (const pair of query.split('&')) {
+    const [k, v = ''] = pair.split('=');
+    if (k) out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
+  }
+  return { code: out.code, error: out.error_description ?? out.error };
+}
+
+export type OAuthProvider = 'google' | 'apple';
+
+/** Opens the provider in an in-app browser session and exchanges the PKCE code. 'cancelled' if the rider closes it. */
+export async function signInWithProvider(provider: OAuthProvider): Promise<'ok' | 'cancelled'> {
+  const sb = getSupabase();
+  const redirectTo = Linking.createURL('auth/callback');
+  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+  if (error) throw error;
+  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (res.type !== 'success') return 'cancelled';
+  const { code, error: oauthError } = parseRedirect(res.url);
+  if (oauthError || !code) throw Object.assign(new Error(oauthError ?? 'No code returned'), { code: oauthError ? 'provider_disabled' : '' });
+  const exchanged = await sb.auth.exchangeCodeForSession(code);
+  if (exchanged.error) throw exchanged.error;
+  return 'ok';
+}
+
+/** Clears everything private that this device cached for the rider (acceptance: sign out clears cached data). */
+function clearLocalData(uid: string | null) {
+  queryClient.clear();
+  forgetUser(uid);
+  clearDraft(); // the typed phone number is private too
+}
+
+/** Works offline too: if the server can't be reached the local session is still removed. */
+export async function signOut() {
+  const uid = useSession.getState().userId;
+  const sb = getSupabase();
+  const { error } = await sb.auth.signOut();
+  if (error) await sb.auth.signOut({ scope: 'local' });
+  clearLocalData(uid);
+}
+
+/** Asks the delete-account Edge Function to remove the rider's private data and account, then signs out locally. */
+export async function deleteAccount() {
+  const uid = useSession.getState().userId;
+  const sb = getSupabase();
+  const { error } = await sb.functions.invoke('delete-account', { method: 'POST' });
+  if (error) throw error;
+  await sb.auth.signOut({ scope: 'local' });
+  clearLocalData(uid);
+}

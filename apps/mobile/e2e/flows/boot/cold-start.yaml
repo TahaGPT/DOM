@@ -1,4 +1,4 @@
-# RG-01 — cold start → splash → Welcome within 5 s, no crash (F0.1 / F1.1)
+# RG-01 — cold start → splash → Sign in (signed-out first launch) within 5 s, no crash (F0.1 / F1.1 / F1.2)
 # Run on a development build: pnpm e2e  (needs Maestro + an Android emulator/device; see TESTING.md)
 appId: app.dom.rider.dev
 tags:
@@ -9,7 +9,7 @@ tags:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-screen
+      id: sign-in-screen
     timeout: 5000
 - assertVisible: 'Ride together. Ride safe.'
 - assertVisible:

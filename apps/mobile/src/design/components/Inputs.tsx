@@ -18,9 +18,11 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   error?: string | null;
   maxLength?: number;
   testID?: string;
+  /** fixed text shown inside the field before the input, e.g. a country code ("+92") the rider never has to type */
+  prefix?: string;
 };
 
-export function TextField({ label, helper, error, maxLength, value, testID, onFocus, onBlur, ...rest }: TextFieldProps) {
+export function TextField({ label, helper, error, maxLength, value, testID, onFocus, onBlur, prefix, ...rest }: TextFieldProps) {
   const { colors: c, radius, space, target, text } = useTheme();
   const [focused, setFocused] = useState(false);
   const describedBy = error ?? helper;
@@ -29,35 +31,51 @@ export function TextField({ label, helper, error, maxLength, value, testID, onFo
       <AppText variant="label" tone="text2" nativeID={testID ? `${testID}-label` : undefined}>
         {label}
       </AppText>
-      <TextInput
-        testID={testID}
-        accessibilityLabel={label}
-        accessibilityHint={describedBy ?? undefined}
-        aria-invalid={!!error}
-        value={value}
-        maxLength={maxLength}
-        placeholderTextColor={c.text3}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
+      <View
         style={{
+          flexDirection: 'row',
+          alignItems: 'center',
           minHeight: target.min + 4,
-          paddingHorizontal: space[4],
           borderRadius: radius.sm,
           borderWidth: focused ? 2 : 1,
           borderColor: error ? c.sosInk : focused ? c.brandInk : c.borderStrong,
           backgroundColor: c.surface3,
-          color: c.text1,
-          fontFamily: text.body.fontFamily,
-          fontSize: text.body.fontSize,
+          paddingHorizontal: space[4] - (focused ? 1 : 0),
+          gap: space[2],
         }}
-        {...rest}
-      />
+      >
+        {prefix ? (
+          <AppText variant="body" tone="text2" accessible={false} testID={testID ? `${testID}-prefix` : undefined}>
+            {prefix}
+          </AppText>
+        ) : null}
+        <TextInput
+          testID={testID}
+          accessibilityLabel={prefix ? `${label}, ${prefix}` : label}
+          accessibilityHint={describedBy ?? undefined}
+          aria-invalid={!!error}
+          value={value}
+          maxLength={maxLength}
+          placeholderTextColor={c.text3}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={{
+            flex: 1,
+            alignSelf: 'stretch',
+            outlineWidth: 0, // web: the wrapper already draws the focus ring
+            color: c.text1,
+            fontFamily: text.body.fontFamily,
+            fontSize: text.body.fontSize,
+          }}
+          {...rest}
+        />
+      </View>
       <View style={styles.meta}>
         {error ? (
           <View style={styles.errorRow} accessibilityLiveRegion="polite" accessibilityRole="alert" testID={testID ? `${testID}-error` : undefined}>

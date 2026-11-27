@@ -1,0 +1,87 @@
+# RG-03 — Sign up with phone OTP (test number) → onboarding → sign out → sign in → Home (F1.2)
+# Needs the backend's test number: +92 300 0000001 → code 123456.
+#   Local stack: already in supabase/config.jsonc (auth.sms.test_otp).
+#   Hosted project: Dashboard → Authentication → Sign In / Providers → Phone → "Test phone numbers": 923000000001=123456
+# No SMS is ever sent for a test number.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-03
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-screen
+    timeout: 8000
+- tapOn:
+    id: continue-phone
+# validation first: an invalid number is refused with the format explained (N5/N9)
+- tapOn:
+    id: phone-input
+- inputText: '12345'
+- tapOn:
+    id: send-code
+- assertVisible: 'Pakistani mobile numbers start with 3 and have 10 digits.'
+- eraseText: 10
+- inputText: '03000000001'
+- assertVisible: '300 0000001'
+- tapOn:
+    id: send-code
+- extendedWaitUntil:
+    visible:
+      id: otp-screen
+    timeout: 10000
+- assertVisible: 'Enter the 6-digit code sent to +92.300.•••.••01'
+- assertVisible: 'Resend in .*'
+# "Change number" keeps what was typed
+- tapOn:
+    id: change-number
+- assertVisible: '300 0000001'
+- tapOn:
+    id: send-code
+- inputText: '123456'          # auto-submits at 6 digits
+- extendedWaitUntil:
+    visible:
+      id: onboarding-screen
+    timeout: 10000
+- takeScreenshot: rg03-onboarding
+- tapOn:
+    id: setup-continue
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- assertVisible: 'Signed in as +92.300.•••.••01'
+# session survives an app restart
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 8000
+- tapOn:
+    id: sign-out
+- extendedWaitUntil:
+    visible:
+      id: sign-in-screen
+    timeout: 8000
+# returning rider: straight to Home, no onboarding
+- tapOn:
+    id: continue-phone
+- tapOn:
+    id: phone-input
+- eraseText: 12
+- inputText: '3000000001'
+- tapOn:
+    id: send-code
+- extendedWaitUntil:
+    visible:
+      id: otp-screen
+    timeout: 10000
+- inputText: '123456'
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- takeScreenshot: rg03-home

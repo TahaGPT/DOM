@@ -19,8 +19,10 @@ export const IS_PROD = APP_ENV === 'prod';
 
 export const config = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
-  // Supabase's newer publishable key (sb_publishable_…); the legacy anon JWT is accepted as a fallback.
-  supabaseKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
+  // Supabase's newer publishable key (sb_publishable_…). EXPO_PUBLIC_SUPABASE_KEY and the legacy anon JWT are
+  // accepted as fallbacks so an existing .env.local keeps working.
+  supabaseKey:
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
   posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',

@@ -22,7 +22,7 @@
     "test:db": "supabase test db",
     "db:push": "supabase db push --remote",
     "db:status": "supabase migration list --remote",
-    "test:functions": "deno test --allow-all supabase/functions",
+    "test:functions": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"supabase/functions/**/*.test.ts\"",
     "bundle:check": "pnpm --filter @dom/mobile bundle:check",
     "e2e": "maestro test apps/mobile/e2e/flows",
     "e2e:regression": "maestro test --include-tags regression apps/mobile/e2e",

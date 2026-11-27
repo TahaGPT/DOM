@@ -54,6 +54,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-splash-screen', { image: `${BRAND}/splash-icon-1024.png`, imageWidth: 200, resizeMode: 'contain', backgroundColor: BLACK }],
     'expo-sqlite',
     'expo-localization',
+    'expo-secure-store',
+    'expo-web-browser',
     '@sentry/react-native',
   ],
   experiments: { typedRoutes: true },

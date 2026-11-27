@@ -16,7 +16,7 @@ Usability evaluation with real people (D5) is a different activity; see [F8.3](p
 | Pure-TS package tests (`packages/tokens`, `packages/engine`, `packages/shared`) | **`node:test`**. Node 22 runs TypeScript directly, so no test framework or build step is needed. | `packages/<pkg>/src/**/__tests__/*.test.ts` | Tokens: contrast of every allowed pair in both themes, token shape, typography, Tailwind preset, map style validity. Engine: crash detector, convoy engine, ride stats, lean angle, hazard confidence, geo helpers, all run on **recorded fixtures**. Engine target ≥ 95% line coverage (`--experimental-test-coverage`). |
 | App unit/component tests | Jest + React Native Testing Library | `apps/mobile/src/features/<f>/__tests__/*.test.tsx` | Hooks, stores, components, screen states (loading/empty/error/offline/success), accessibility props |
 | Database tests | pgTAP (`supabase test db`) | `supabase/tests/*.sql` | RLS policies, PostGIS queries, triggers, constraints |
-| Edge Function tests | `deno test` | `supabase/functions/<fn>/*.test.ts` | Idempotency, validation, provider calls mocked (Twilio, Expo Push, Claude, RevenueCat) |
+| Edge Function tests | `node:test` on Node ≥ 22.18 (also runs under `deno test`). Handlers are pure with injected dependencies. | `supabase/functions/<fn>/*.test.ts` | Idempotency, validation, provider calls mocked (Twilio, Expo Push, Claude, RevenueCat) |
 | E2E | **Maestro** on an Android emulator/device (dev build) + iOS simulator | `apps/mobile/e2e/flows/<area>/*.yaml` | Real user journeys. Each flow is tagged `regression` and `RG-xx`. |
 | Accessibility (automated) | axe-core / Lighthouse on the Expo web export; Android Accessibility Scanner | `pnpm a11y:web` | Contrast, labels, roles, focus order |
 | Accessibility (manual) | TalkBack, VoiceOver, keyboard on web | Checklist in [F8.2](phases/phase-8-evaluation-release/F8.2-accessibility-audit.md) | |
@@ -29,7 +29,7 @@ pnpm test               # all unit tests (engine + app + shared)
 pnpm test:engine        # packages/engine only
 pnpm test:app           # apps/mobile unit/component tests
 pnpm test:db            # supabase test db  (pgTAP, needs `supabase start`)
-pnpm test:functions     # deno test supabase/functions
+pnpm test:functions     # node --test supabase/functions/**/*.test.ts
 pnpm e2e                # maestro test apps/mobile/e2e/flows
 pnpm e2e:regression     # maestro test --include-tags regression apps/mobile/e2e
 pnpm a11y:web           # expo export -p web + axe scan of key routes
@@ -71,9 +71,9 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 
 | ID | Flow | Covers | Added by | Status |
 |---|---|---|---|---|
-| RG-01 | Cold start → animated splash → welcome screen, no crash | App boot, brand assets | F0.1, F1.1 | ⬜ |
+| RG-01 | Cold start → animated splash → sign-in screen (first launch), no crash | App boot, brand assets | F0.1, F1.1 | ⬜ |
 | RG-02 | Component gallery: renders, contrast summary passes, switch to Sun, 2× text, RTL, undo toast (`e2e/flows/design/gallery-themes.yaml`) | Tokens, components | F0.2, F0.3 | ⬜ flow written; run on a device pending |
-| RG-03 | Sign up with phone OTP (test number) → sign out → sign in | Auth | F1.2 | ⬜ |
+| RG-03 | Sign up with phone OTP (test number) → onboarding → Home → restart keeps session → sign out → sign in goes straight to Home (`e2e/flows/auth/phone-signup-signin.yaml`) | Auth | F1.2 | ⬜ flow written; same steps verified in Chrome against the local stack; device run pending |
 | RG-04 | Onboarding end to end: profile → bike → contact → permission primers → crash opt-in → tutorial | Onboarding | F1.3 | ⬜ |
 | RG-05 | Add, edit and set a primary bike; validation error keeps input | Garage | F1.4 | ⬜ |
 | RG-06 | Add emergency contact from the phone book and manually; reorder; delete with undo | Contacts | F1.5 | ⬜ |
@@ -152,3 +152,15 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 ## 8. Usability testing (D5): pointer only
 
 D5 Part B usability sessions are run by the team with real riders. The protocol, task wording rules, metrics, consent and analysis templates are in [F8.3 D5 evaluation kit](phases/phase-8-evaluation-release/F8.3-d5-evaluation-kit.md). Study Mode ([F8.1](phases/phase-8-evaluation-release/F8.1-study-mode.md)) provides the clean state, simulations and timing logs those sessions need.
+
+## Test riders (F1.2)
+These numbers are fake and never receive an SMS. Do not add real people's numbers here.
+
+| Phone | Code | Used by |
+|---|---|---|
+| +92 300 0000001 | 123456 | RG-03 (Maestro), manual testing |
+| +92 300 0000002 | 123456 | Second account (convoy and group-ride tests later) |
+
+- **Local stack:** already configured in `supabase/config.jsonc` (`auth.sms.test_otp`). After changing it, run `pnpm exec supabase stop && pnpm exec supabase start`.
+- **Hosted project:** Dashboard → Authentication → Providers → Phone → "Test phone numbers": `923000000001=123456,923000000002=123456`.
+- **pgTAP tests** insert their own users with `92000000009x` numbers, so they never clash with these.

@@ -123,5 +123,68 @@
   },
   "dev": {
     "simulation": "Simulation (dev)"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Ride together. Ride safe.",
+      "body": "Record your rides, keep your group together and get help fast when it matters.",
+      "phone": "Continue with phone",
+      "google": "Continue with Google",
+      "apple": "Continue with Apple",
+      "terms": "By continuing you agree to DOM's Terms and Privacy Policy. We never sell your location.",
+      "notConfigured": "This build isn't connected to the DOM server yet (missing Supabase settings), so you can't sign in."
+    },
+    "phone": {
+      "title": "Your mobile number",
+      "body": "We'll text you a 6-digit code. No password needed.",
+      "label": "Mobile number",
+      "placeholder": "300 1234567",
+      "country": "Pakistan +92",
+      "send": "Send code",
+      "sending": "Sending…",
+      "invalid": "Pakistani mobile numbers start with 3 and have 10 digits.",
+      "empty": "Enter your mobile number."
+    },
+    "otp": {
+      "title": "Enter the code",
+      "body": "Enter the 6-digit code sent to {{phone}}",
+      "label": "6-digit code",
+      "verifying": "Verifying…",
+      "resend": "Resend code",
+      "resendIn": "Resend in {{time}}",
+      "resendWait": "You can ask for a new code in {{time}}",
+      "resent": "New code sent",
+      "change": "Change number",
+      "badCode": "That code didn't match. Check the latest SMS or tap Resend in {{time}}.",
+      "badCodeNow": "That code didn't match. Check the latest SMS or tap Resend code."
+    },
+    "errors": {
+      "rateLimited": "Too many tries. Please wait 5 minutes.",
+      "offline": "You're offline. Connect to the internet to sign in.",
+      "notEnabled": "This sign-in method isn't switched on for this build yet. Try phone sign-in, or ask the team.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "back": "Back",
+    "callback": "Finishing sign-in…"
+  },
+  "setup": {
+    "title": "Almost there",
+    "body": "Next you'll add your profile, your bike and an emergency contact. That arrives with onboarding (F1.3).",
+    "continue": "Continue to DOM",
+    "failed": "Couldn't save. Check your connection and try again."
+  },
+  "home": {
+    "title": "You're signed in",
+    "signedInAs": "Signed in as {{phone}}",
+    "signedInOther": "Signed in",
+    "signOut": "Sign out",
+    "signedOut": "Signed out",
+    "delete": "Delete account",
+    "deleteTitle": "Delete your DOM account?",
+    "deleteBody": "This removes your profile, bikes, emergency contacts and safety history from DOM. Rides you shared stay anonymous. This can't be undone.",
+    "deleteConfirm": "Delete my account",
+    "deleted": "Your account was deleted",
+    "deleteFailed": "Couldn't delete your account. Check your connection and try again.",
+    "cancel": "Keep my account"
   }
 }

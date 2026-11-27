@@ -4,12 +4,15 @@
  *   identical frame (F0.1) → app. Connectivity + offline queue start immediately (F1.1).
  * Providers: gestures · safe area · React Query · ThemeProvider (dark / Sun / auto, F0.2) · ToastProvider (F0.3).
  * ThemeRoot applies the theme's CSS variables so NativeWind classes and useTheme() agree.
+ * Auth (F1.2): the Supabase session starts at mount; AuthGate sends signed-out riders to sign-in, new riders to
+ * onboarding and everyone else to the app (src/features/auth/routeGuard.ts).
  */
 import '../global.css';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -24,6 +27,8 @@ import { AnimatedSplash } from '@/design/AnimatedSplash';
 import { useAppFonts } from '@/design/fonts';
 import { ThemeProvider, ThemeRoot, useTheme } from '@/design/theme';
 import { ToastProvider } from '@/design/components';
+import { startSession, useSession } from '@/features/auth/session';
+import { guardRedirect } from '@/features/auth/routeGuard';
 
 // SIMULATION badge (F1.7): required only outside production so the minifier strips it from release bundles
 const SimBadge: () => ReactNode =
@@ -41,9 +46,11 @@ export default function RootLayout() {
   useEffect(() => {
     const stopNet = startNetInfo();
     const stopQueue = startQueueWorker();
+    const stopSession = startSession();
     return () => {
       stopNet();
       stopQueue();
+      stopSession();
     };
   }, []);
 
@@ -74,8 +81,23 @@ function AppShell() {
     <ThemeRoot>
       <StatusBar style={name === 'sun' ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <AuthGate />
       <SimBadge />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>
   );
+}
+
+/** Applies the route guard whenever the session or the current route changes; covers the app until auth is known. */
+function AuthGate() {
+  const status = useSession((s) => s.status);
+  const onboarded = useSession((s) => s.onboarded);
+  const segments = useSegments();
+  const { colors: c } = useTheme();
+  const target = guardRedirect({ status, onboarded }, segments, process.env.EXPO_PUBLIC_APP_ENV !== 'prod');
+  useEffect(() => {
+    if (target) router.replace(target);
+  }, [target]);
+  if (status !== 'loading') return null;
+  return <View testID="auth-loading" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />;
 }
