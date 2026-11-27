@@ -22,7 +22,7 @@ Node ≥ 22.18 is required: the pure-TS packages run their `.ts` sources directl
 
 ## Workflow (one feature at a time)
 1. Pick the next ⬜ feature in `docs/PROGRESS.md` whose dependencies are ✅. Set it to 🚧 there and in the feature file.
-2. Branch: `feature/F2.3-ridemode-gestures`.
+2. Branch: each teammate works on their **own branch** (`<name>-dev`, created from the latest `main`) and never pushes to `main`. Finished features reach `main` through a pull request that the owner reviews and merges.
 3. Work through the feature file's checklists, ticking `- [ ]` → `- [x]` as items land.
 4. Commits: `feat(F2.3): swipe-down regroup gesture`, `fix(F1.1): …`, `docs: …`, `test(F2.3): …`.
 5. Before merging: `pnpm verify` green, the feature's E2E flow tagged `regression`, the HCI review checklist (docs/HCI_GUIDE.md §9) ticked for new screens.

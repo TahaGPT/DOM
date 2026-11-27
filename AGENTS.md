@@ -38,13 +38,22 @@ DOM is a black/white/orange motorcycle companion app: ride tracking, group rides
 - **Hosted Supabase changes** (`db push`, function deploy, anything with `--remote`) affect the shared project. Ask the human first.
 - **Keep the AI-use disclosure.** Every PROGRESS.md change-log line written with AI help ends with "(AI-assisted, disclosed)". This is a course integrity requirement. AI must not do the team's heuristic evaluations or pose as test participants.
 
+## Git workflow (required)
+- **Never commit or push to `main`.** `main` is the project owner's branch and only changes through reviewed pull requests.
+- **Work on your human's own branch.**
+  - Check what exists first: `git branch -a`.
+  - If it doesn't exist yet, create it from the latest `main`: `git switch main && git pull && git switch -c <name>-dev`, for example `ayesha-dev`. Ask the human for the name if unsure.
+  - Commit and push only to that branch: `git push -u origin <name>-dev`.
+- **Commit as the human** (their own git name and email), never as the project owner.
+- **When a feature is done**, open a pull request from that branch into `main` (`gh pr create --base main`) and let the owner review and merge. Before starting the next feature, sync your branch with the latest `main` (`git pull origin main`).
+
 ## Definition of done for each change
 `pnpm verify` green (lint + typecheck + all unit tests), plus whichever of these the change touches:
 - database: `pnpm test:db`;
 - Edge Functions: `pnpm test:functions`;
 - dev-only code: `pnpm bundle:check:prod`.
 
-Then commit (`feat(F1.6): …`) and push. The feature's docs and PROGRESS.md must be updated in the same push.
+Then commit (`feat(F1.6): …`) and push **to your own branch** (see Git workflow). The feature's docs and PROGRESS.md must be updated in the same push.
 
 ## Gotchas already solved (don't rediscover them)
 - **Slow or IPv6-flaky network:**
