@@ -20,6 +20,8 @@
     "test:engine": "pnpm --filter @dom/engine test",
     "test:brand": "pnpm --filter @dom/brand-tools test",
     "test:db": "supabase test db",
+    "db:push": "supabase db push --remote",
+    "db:status": "supabase migration list --remote",
     "test:functions": "deno test --allow-all supabase/functions",
     "bundle:check": "pnpm --filter @dom/mobile bundle:check",
     "e2e": "maestro test apps/mobile/e2e/flows",
