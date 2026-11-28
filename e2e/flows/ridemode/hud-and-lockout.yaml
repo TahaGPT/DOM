@@ -1,0 +1,72 @@
+name: hud-and-lockout
+id: RG-10
+tags: [regression, ridemode, lockout, hud]
+description: |
+  RG-10 — RideMode HUD glanceable stats + speed lockout.
+  Verifies that the HUD shows live stats and that the lockout blocks
+  UI interaction above 10 km/h, releasing after the rider slows.
+
+steps:
+  - action: navigate
+    target: /ride/pre-ride
+    description: Open pre-ride sheet
+
+  - action: tap
+    testID: pre-ride-start-btn
+    description: Start a solo simulated ride
+
+  - action: assert
+    testID: ridemode-screen
+    description: RideMode HUD is shown (no tab bar, black background)
+
+  - action: assert
+    testID: hud-stats
+    description: Stats panel is visible (speed, distance, time)
+
+  - action: sim_speed
+    kmh: 40
+    description: Simulate 40 km/h GPS fix
+
+  - action: assert
+    testID: hud-stats
+    property: accessibilityLabel
+    contains: Speed 40
+    description: Speed readout updated
+
+  - action: navigate_attempt
+    target: /(tabs)/settings
+    description: Try to open Settings while moving
+
+  - action: assert
+    testID: lockout-overlay
+    description: Lockout overlay shown — cannot access settings above 10 km/h
+
+  - action: assert
+    testID: lockout-title
+    text: "Paused while you're moving."
+
+  - action: sim_speed
+    kmh: 0
+    description: Simulate stop
+
+  - action: wait_ms
+    ms: 3100
+    description: Wait > 3 s hysteresis
+
+  - action: navigate_attempt
+    target: /(tabs)/settings
+    description: Settings should now open
+
+  - action: assert
+    testID: settings-screen
+    description: Settings screen accessible after stopping
+
+  - action: hold
+    testID: stop-hold-button
+    durationMs: 1200
+    description: Hold-to-stop the ride
+
+  - action: assert
+    testID: ride-tab
+    description: Navigated back to RIDE tab with saved banner
+

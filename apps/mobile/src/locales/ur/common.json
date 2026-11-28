@@ -606,5 +606,33 @@
     "recoverDiscard": "حذف کریں",
     "distanceKm": "{{km}} کلومیٹر",
     "durationMin": "{{min}} منٹ"
+  },
+  "ridemode": {
+    "speed": "کلومیٹر/گھنٹہ",
+    "distance": "فاصلہ",
+    "movingTime": "سفر کا وقت",
+    "lockoutTitle": "چلتے وقت روک دیا گیا۔",
+    "lockoutBody": "جاری رکھنے کے لیے گاڑی روکیں — یا آواز استعمال کریں۔",
+    "lockoutAction": "آواز استعمال کریں",
+    "rainLock": "بارش لاک",
+    "sunMode": "دھوپ موڈ",
+    "sunModeHint": "سن موڈ ٹوگل کرنے کے لیے دیر تک دبائیں",
+    "soloRide": "تنہا سفر",
+    "convoyLabel": "قافلہ",
+    "behindLabel": "{{dist}} کلومیٹر پیچھے",
+    "stopHold": "روکنے کے لیے پکڑیں",
+    "alertDismiss": "بند کریں",
+    "panelStats": "اعداد",
+    "panelConvoy": "قافلہ",
+    "panelMap": "نقشہ",
+    "mapComingSoon": "نقشہ جلد آ رہا ہے",
+    "hintPanels": "◁ پینل ▷",
+    "hintRegroup": "↓ دوبارہ جمع",
+    "hintFuel": "↑ ایندھن",
+    "speedSummary": "رفتار {{speed}} کلومیٹر فی گھنٹہ",
+    "distanceSummary": "فاصلہ {{km}} کلومیٹر",
+    "timeSummary": "وقت {{time}}",
+    "you": "آپ",
+    "simBadge": "SIM"
   }
 }
