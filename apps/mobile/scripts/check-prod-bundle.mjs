@@ -15,6 +15,7 @@ function build(env) {
   execFileSync('npx', ['expo', 'export', '--platform', 'android', '--output-dir', out, '--clear'], {
     cwd: path.join(import.meta.dirname, '..'),
     env: { ...process.env, EXPO_PUBLIC_APP_ENV: env, EXPO_OFFLINE: '1' },
+    shell: process.platform === 'win32',
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   const files = [];
