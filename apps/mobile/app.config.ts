@@ -34,6 +34,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     icon: `${BRAND}/icon-ios-1024.png`,
     associatedDomains: ['applinks:dom.app'],
+    infoPlist: {
+      UIBackgroundModes: ['location'],
+    },
   },
   android: {
     package: id,
@@ -66,6 +69,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-status-bar',
     ['expo-splash-screen', { image: `${BRAND}/splash-icon-1024.png`, imageWidth: 200, resizeMode: 'contain', backgroundColor: BLACK }],
     ['expo-notifications', { icon: `${BRAND}/notification-icon-96.png`, color: BRAND_ORANGE }],
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission:
+          'DOM uses your location to record rides and share your live position during emergencies and group rides.',
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
     'expo-sqlite',
     'expo-localization',
     'expo-secure-store',

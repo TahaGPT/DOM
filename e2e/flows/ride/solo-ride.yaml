@@ -1,0 +1,24 @@
+id: RG-09
+name: Solo ride recording end-to-end
+tags: [regression, f2.1]
+steps:
+  - action: tap
+    testID: ride-tab
+  - action: tap
+    testID: start-ride-button
+    comment: Tap "Start Ride" on the PreRideSheet
+  - action: wait
+    duration: 3000
+    comment: GPS fix acquired and ride enters recording state
+  - action: assert
+    testID: ride-recording-status
+    text: Recording
+  - action: wait
+    duration: 5000
+    comment: Auto-pause detection window (speed = 0 → paused; then resume)
+  - action: tap
+    testID: stop-ride-button
+  - action: assert
+    testID: activity-saved-banner
+    comment: Activity saved banner appears after ride is stopped and queued
+

@@ -40,6 +40,12 @@ module.exports = defineConfig([
     },
   },
   { files: ['src/sim/sources/real*.ts'], rules: { 'no-restricted-imports': 'off' } },
+  // F2.1: locationTask and PreRideSheet use expo-location directly (background task / foreground accuracy).
+  // The sensor hub (F1.7) has no React context in background tasks; this is an intentional, documented exception.
+  {
+    files: ['src/features/ride/locationTask.ts', 'src/features/ride/PreRideSheet.tsx'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
   // F1.7: dev-only code is pulled in with require() inside `EXPO_PUBLIC_APP_ENV !== 'prod'` so release builds drop it
   {
     files: ['src/app/dev/**', 'src/app/_layout.tsx', 'src/sim/sensors.ts', 'src/sim/fixtures.ts'],

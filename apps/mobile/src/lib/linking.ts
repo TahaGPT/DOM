@@ -15,7 +15,12 @@
 import { Linking, Platform } from 'react-native';
 import { kv } from './kv';
 import { APP_ENV } from './env';
-import { parseDevLink } from '@/sim/devLinks';
+
+const parseDevLinkFn: typeof import('@/sim/devLinks').parseDevLink | null =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod'
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require('@/sim/devLinks') as typeof import('@/sim/devLinks')).parseDevLink
+    : null;
 
 export const UNIVERSAL_HOST = 'dom.app';
 export const LIVE_WEB_BASE = 'https://dom.app/l';
@@ -52,8 +57,8 @@ export function resolveAppLink(raw: string): LinkTarget {
   if (parts.length === 0) return { kind: 'route', route: '/' };
 
   const [head, second, third] = parts;
-  if (head === 'dev' && APP_ENV !== 'prod') {
-    if (parseDevLink(trimmed, APP_ENV)) return { kind: 'dev', raw: trimmed };
+  if (head === 'dev' && parseDevLinkFn && APP_ENV !== 'prod') {
+    if (parseDevLinkFn(trimmed, APP_ENV)) return { kind: 'dev', raw: trimmed };
     return { kind: 'route', route: '/' };
   }
   if (head === 'r' && second && SAFE_SEGMENT.test(second)) {
