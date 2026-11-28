@@ -7,7 +7,10 @@
  * Auth (F1.2): the Supabase session starts at mount; AuthGate sends signed-out riders to sign-in, new riders to
  * onboarding and everyone else to the app (src/features/auth/routeGuard.ts).
  * Shell (F1.6): foreground notification handling, notification-tap routing, push token sync, deferred deep links.
+ * Ride (F2.1): locationTask is imported here so TaskManager.defineTask runs before the navigator loads.
  */
+// Register background GPS task before navigator initialises (F2.1)
+import '@/features/ride/locationTask';
 import '../global.css';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import * as Linking from 'expo-linking';
@@ -35,6 +38,7 @@ import { ToastProvider } from '@/design/components';
 import { startSession, useSession } from '@/features/auth/session';
 import { guardRedirect } from '@/features/auth/routeGuard';
 import { addInboxNotification } from '@/features/notifications/store';
+import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
 
 // SIMULATION badge + 3-finger dev gesture (F1.7/F1.6): required only outside production so the minifier strips them
 const SimBadge: () => ReactNode =
@@ -130,6 +134,7 @@ function AppShell() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
       </DevGesture>
       <AuthGate />
+      <RideLocationBridge />
       <SimBadge />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>

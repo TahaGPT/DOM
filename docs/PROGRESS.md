@@ -27,14 +27,14 @@ This is the **single source of truth** for what's done, what's in progress and w
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
-| 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
+| 2 — Ride & RideMode | 6 | 0 | 1 | 5 | 🚧 |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **6** | **45** | |
+| **Total** | **51** | **0** | **7** | **44** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -74,8 +74,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-28:** `bikes` migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`, storage buckets `avatars/` + `bikes/`, 47-model PK catalogue (`catalogue.ts`), `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, blur validation), `ProfileEdit` (avatar upload), screens (`/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`), `en`+`ur` i18n, 32 new unit tests (212/212 total), E2E `RG-05`. Open: hosted migration push, `supabase test db`, RG-05 on device.
 - [ ] 🚧 [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
   - **Built 2026-11-28:** `emergency_contacts` + `test_messages` migration (`20261128000004_emergency_contacts.sql`) with max-5 trigger, `help_circle`, owner-only RLS + `0006_contacts_rls.sql`, `contact-test-sms` Edge Function (3/day limit, Twilio + status callback, 4 tests), `normalize.ts` (PK + international E.164), encrypted `cache.ts` (`authStorage`), `ContactsList` (up/down reorder, SMS + Help Circle toggles, 5 s Undo + focus management), `SmsPreview`, `ContactPicker`, `/settings/contacts` screens, `en`+`ur` i18n, unit tests + `RG-06`.
+- [ ] 🚧 [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
+  - **Built 2026-11-28:** `@dom/engine` ride modules (`filter`, `autoPause`, `stats`, `polyline`, 13 new tests incl. `isb-murree-solo.json` ≤ 2% check), `rideStore` + SQLite/memory `rideStorage` with crash recovery, `locationTask` (`expo-task-manager` + `expo-location` foreground service), `RideLocationBridge` (`locationHub` + `expo-battery` < 15% warning), `PreRideSheet`, `/ride/pre-ride`, `/ride/recording` stub, `RIDE` tab recovery dialog, `activities` migration (`20261128000005_activities.sql`) + privacy trim + `0007_activities_rls.sql`, `en`+`ur` i18n, `rideStore.test.ts` (10 tests), E2E stub `RG-09`. Open: hosted `activities` migration push, `supabase test db`, RG-09 on device.
 
-**Next up:** [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md)
+**Next up:** [F2.2 RideMode HUD](phases/phase-2-ride-ridemode/F2.2-ridemode-hud.md)
 
 ## ⬜ To do
 
@@ -84,7 +86,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
-- [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
 - [ ] [F2.2 RideMode HUD](phases/phase-2-ride-ridemode/F2.2-ridemode-hud.md) — RG-10
 - [ ] [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md) — RG-11
 - [ ] [F2.4 Voice status & commands](phases/phase-2-ride-ridemode/F2.4-voice-status-commands.md) — RG-12
@@ -185,3 +186,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-28 | F1.3 Onboarding & permission primers built: 8-step flow (`welcome` → `profile` → `bike` → `contacts` → `permissions/[kind]` → `crash` → `tutorial` → `ready`) with kv resume persistence, unified `permissions.ts` (`realPermissions.ts` wrapper), Android-only auto-dial opt-in (default OFF), `user_safety_settings` migration + `0004_safety_settings_rls.sql`, Home "Finish setup" card, `en`+`ur` i18n, and E2E flows (`RG-04`). 180/180 tests (8 new). | Gemini (AI-assisted, disclosed) |
 | 2026-11-28 | F1.4 Profile & garage built: bikes migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`; storage buckets `avatars/` + `bikes/`; 47-model PK catalogue; `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, inline validation), `ProfileEdit` (avatar upload); screens `/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`; `en`+`ur` i18n (`garage.*`, `profile.*`); unit tests for validation, useActiveBike, BikeForm, ProfileEdit; E2E `RG-05`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-28 | F1.5 Emergency contacts built: `emergency_contacts` + `test_messages` migration (`20261128000004_emergency_contacts.sql`) + `0006_contacts_rls.sql`; `contact-test-sms` Edge Function (3/day limit, Twilio + callback, `handler.test.ts`); `normalize.ts`, encrypted `cache.ts`, `ContactsList`, `ContactForm`, `ContactPicker`, `SmsPreview`, `/settings/contacts/*` screens; `en`+`ur` i18n; unit tests + E2E `RG-06`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-28 | F2.1 Ride recording built: `@dom/engine` ride modules (`filter`, `autoPause`, `stats`, `polyline`), `rideStore` + SQLite/memory `rideStorage` + crash recovery, `locationTask` + `RideLocationBridge`, `PreRideSheet` + `/ride/pre-ride` + `/ride/recording` stub + `RIDE` tab recovery dialog, `activities` migration + privacy-trim trigger + `0007_activities_rls.sql`, `en`+`ur` i18n, engine + `rideStore` tests, E2E stub `RG-09`. | Gemini (AI-assisted, disclosed) |
