@@ -1,31 +1,39 @@
 /**
- * RideMode HUD screen (F2.2).
+ * RideMode HUD screen (F2.2 + F2.3 gestures).
  *
  * Full-screen, no tab bar, true-black background (OLED-friendly, distinct mode look).
  * 3-panel horizontal pager: Stats (default) · Convoy · Map (placeholder until F2.5/F4.5).
  * Keeps screen awake (expo-keep-awake) while mounted.
  * Sun mode toggle via long-press on status strip.
  * Rain lock: when enabled, non-designated areas use pointerEvents="none";
- *   only SOS hold and Stop hold accept presses (plus GestureDetector in F2.3).
- *
- * HCI: Mode clarity — no tab bar, black HUD, orange accent; glanceable in half a second (§3).
+ *   only GestureLayer (F2.3), SOS hold and Stop hold accept presses.
  */
-import { useCallback, useState } from 'react';
-import { Platform, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Linking, Platform, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTheme } from '@/design/theme';
+import { playSignature } from '@/design/haptics';
 import { AppText, SosButton } from '@/design/components';
+import { useRideStore } from '@/features/ride/rideStore';
+import { useActiveBike } from '@/features/garage/useActiveBike';
 import { StatusStrip } from '@/features/ridemode/StatusStrip';
 import { HudStats } from '@/features/ridemode/HudStats';
 import { ConvoyBar, type ConvoyViewModel } from '@/features/ridemode/ConvoyBar';
-import { AlertProvider } from '@/features/ridemode/AlertLayer';
+import { AlertProvider, useAlertLayer } from '@/features/ridemode/AlertLayer';
 import { HintChips } from '@/features/ridemode/HintChips';
 import { StopHold } from '@/features/ridemode/StopHold';
+import { GestureLayer } from '@/features/ridemode/gestures/GestureLayer';
+import { createQuickFindController, defaultPlacesNearby } from '@/features/ridemode/gestures/QuickFind';
+import { createRegroupController } from '@/features/ridemode/gestures/Regroup';
+import { UndoBar } from '@/features/ridemode/gestures/UndoBar';
+import { speakConfirmation } from '@/features/ridemode/gestures/speech';
+import type { GestureContext } from '@/features/ridemode/gestures/actions';
 
-/** Thin placeholder for the map panel (MapLibre introduced in F2.5). */
+const PANEL_COUNT = 3;
+
 function MapPanel() {
   const { t } = useTranslation('common');
   return (
@@ -35,20 +43,76 @@ function MapPanel() {
   );
 }
 
-/** Solo convoy placeholder. Real data injected in F4.5. */
 const SOLO_CONVOY: ConvoyViewModel = { mode: 'solo' };
 
 export type RideModeHudProps = {
   initialRainLock?: boolean;
 };
 
-export function RideModeHud({ initialRainLock = false }: RideModeHudProps) {
+function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   const { colors: c, setRideSun, name: themeName } = useTheme();
   const { t } = useTranslation('common');
+  const { showAlert } = useAlertLayer();
+  const activeBike = useActiveBike();
+
+  const stats = useRideStore((s) => s.stats);
+  const lastFix = useRideStore((s) => s.lastFix);
 
   const [activePanel, setActivePanel] = useState(0);
   const [rainLock] = useState(initialRainLock);
   const [touchSeq, setTouchSeq] = useState(0);
+  const [undoVisible, setUndoVisible] = useState(false);
+
+  const fuelType = activeBike?.fuelType;
+
+  const quickFind = useMemo(
+    () =>
+      createQuickFindController({
+        placesNearby: defaultPlacesNearby,
+        getFuelType: () => fuelType,
+        speak: speakConfirmation,
+        playConfirmHaptic: () => playSignature('confirm'),
+        onNavigate: (poi) => {
+          const url = `https://maps.google.com/?daddr=${poi.lat},${poi.lng}`;
+          Linking.openURL(url).catch(() => {});
+        },
+        onStateChange: (pending) => {
+          if (pending) {
+            showAlert({
+              level: 'info',
+              text: t('gestures.quickFindBanner', { name: pending.name, dist: pending.distanceKm.toFixed(1) }),
+              speak: false,
+              haptic: false,
+              ttl: 5000,
+            });
+          }
+        },
+        t: (k, o) => String(t(k as never, o as never)),
+      }),
+    [fuelType, showAlert, t],
+  );
+
+  const regroup = useMemo(
+    () =>
+      createRegroupController({
+        isGroupRide: () => useRideStore.getState().mode === 'group',
+        sendBroadcast: () => {
+          // Wired to Realtime channel in F4.5
+        },
+        playGroupPingHaptic: () => playSignature('groupPing'),
+        speak: speakConfirmation,
+        onUndoStateChange: setUndoVisible,
+        t,
+      }),
+    [t],
+  );
+
+  useEffect(() => {
+    return () => {
+      quickFind.dispose();
+      regroup.dispose();
+    };
+  }, [quickFind, regroup]);
 
   const handleTouch = useCallback(() => {
     setTouchSeq((n) => n + 1);
@@ -59,33 +123,54 @@ export function RideModeHud({ initialRainLock = false }: RideModeHudProps) {
   }, [setRideSun, themeName]);
 
   const handleSosSend = useCallback(() => {
-    // F3.3 will own the full SOS flow; stub: navigate to emergency screen
     router.push('/(tabs)/sos' as never);
   }, []);
 
+  const gestureCtx = useMemo<GestureContext>(
+    () => ({
+      speak: speakConfirmation,
+      t: (k, o) => String(t(k as never, o as never)),
+      switchPanel: (delta) => {
+        setActivePanel((p) => (p + delta + PANEL_COUNT) % PANEL_COUNT);
+      },
+      triggerQuickFind: () => {
+        void quickFind.trigger();
+      },
+      triggerRegroup: () => {
+        regroup.send();
+      },
+      speakStatus: () => {
+        const speedKmh = Math.round((lastFix?.speed ?? 0) * 3.6);
+        const distKm = (stats.distanceM / 1000).toFixed(1);
+        speakConfirmation(t('gestures.statusSpoken', { speed: speedKmh, km: distKm }));
+      },
+    }),
+    [lastFix?.speed, quickFind, regroup, stats.distanceM, t],
+  );
+
   return (
-    <AlertProvider>
-      <TouchableWithoutFeedback onPress={handleTouch}>
-        <View
-          style={[styles.root, { backgroundColor: c.bg }]}
+    <TouchableWithoutFeedback onPress={handleTouch}>
+      <View
+        style={[styles.root, { backgroundColor: c.bg }]}
+        pointerEvents={rainLock ? 'box-none' : 'auto'}
+        testID="ridemode-screen"
+      >
+        <SafeAreaView
+          style={styles.safe}
+          edges={['top', 'bottom']}
           pointerEvents={rainLock ? 'box-none' : 'auto'}
-          testID="ridemode-screen"
         >
-          <SafeAreaView
-            style={styles.safe}
-            edges={['top', 'bottom']}
-            pointerEvents={rainLock ? 'box-none' : 'auto'}
-          >
+          <UndoBar visible={undoVisible} onUndo={() => regroup.undo()} />
+
+          <GestureLayer ctx={gestureCtx}>
             {/* Non-designated top/middle content — disabled when rainLock is active */}
             <View
               style={styles.flex}
               pointerEvents={rainLock ? 'none' : 'auto'}
               testID="hud-non-designated"
             >
-              {/* Status strip (top) */}
               <StatusStrip onLongPress={handleSunToggle} />
 
-              {/* Panel tabs */}
               <View style={[styles.tabRow, { borderBottomColor: c.border }]}>
                 {(['ridemode.panelStats', 'ridemode.panelConvoy', 'ridemode.panelMap'] as const).map(
                   (key, i) => (
@@ -109,7 +194,6 @@ export function RideModeHud({ initialRainLock = false }: RideModeHudProps) {
                 )}
               </View>
 
-              {/* Panels */}
               <View style={styles.panelArea}>
                 {activePanel === 0 && (
                   <View style={styles.panel} testID="stats-panel">
@@ -125,22 +209,29 @@ export function RideModeHud({ initialRainLock = false }: RideModeHudProps) {
                 {activePanel === 2 && <MapPanel />}
               </View>
 
-              {/* Hint chips */}
               <HintChips touchSeq={touchSeq} />
             </View>
+          </GestureLayer>
 
-            {/* Bottom action row: SOS | (spacer) | Stop — always interactive even in rainLock */}
-            <View
-              style={[styles.bottomRow, { paddingHorizontal: 24, paddingBottom: 8 }]}
-              pointerEvents="box-none"
-            >
-              <SosButton variant="ride" onHoldComplete={handleSosSend} testID="sos-button" />
-              <View style={styles.flex} pointerEvents="none" />
-              <StopHold />
-            </View>
-          </SafeAreaView>
-        </View>
-      </TouchableWithoutFeedback>
+          {/* Bottom action row: SOS | (spacer) | Stop — always interactive even in rainLock */}
+          <View
+            style={[styles.bottomRow, { paddingHorizontal: 24, paddingBottom: 8 }]}
+            pointerEvents="box-none"
+          >
+            <SosButton variant="ride" onHoldComplete={handleSosSend} testID="sos-button" />
+            <View style={styles.flex} pointerEvents="none" />
+            <StopHold />
+          </View>
+        </SafeAreaView>
+      </View>
+    </TouchableWithoutFeedback>
+  );
+}
+
+export function RideModeHud(props: RideModeHudProps) {
+  return (
+    <AlertProvider>
+      <RideModeHudInner {...props} />
     </AlertProvider>
   );
 }

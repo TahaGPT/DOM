@@ -14,6 +14,19 @@ import { RideModeHud } from '@/app/ride/ridemode';
 
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
+jest.mock('@/features/garage/useActiveBike', () => ({ useActiveBike: () => null }));
+jest.mock('@/features/ride/rideStore', () => ({
+  useRideStore: (sel: (s: object) => unknown) =>
+    sel({
+      mode: 'solo',
+      stats: { distanceM: 0, movingMs: 0, elapsedMs: 0, avgKmh: 0, maxKmh: 0, elevGainM: 0, pointCount: 0, autoPauseStatus: 'moving' },
+      lastFix: null,
+    }),
+}));
+jest.mock('@/features/ridemode/gestures/GestureLayer', () => ({
+  GestureLayer: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+jest.mock('@/features/ridemode/gestures/speech', () => ({ speakConfirmation: jest.fn() }));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -48,6 +61,7 @@ jest.mock('@/features/ridemode/ConvoyBar', () => {
 
 jest.mock('@/features/ridemode/AlertLayer', () => ({
   AlertProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useAlertLayer: () => ({ showAlert: jest.fn(), dismissAlert: jest.fn() }),
 }));
 
 jest.mock('@/features/ridemode/HintChips', () => {

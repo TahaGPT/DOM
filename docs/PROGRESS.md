@@ -27,7 +27,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
-| 2 — Ride & RideMode | 6 | 0 | 2 | 4 | 🚧 |
+| 2 — Ride & RideMode | 6 | 0 | 3 | 3 | 🚧 |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
@@ -78,8 +78,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-28:** `@dom/engine` ride modules (`filter`, `autoPause`, `stats`, `polyline`), 13 new tests incl. `isb-murree-solo.json` ≤ 2% check), `rideStore` + SQLite/memory `rideStorage` with crash recovery, `locationTask` (`expo-task-manager` + `expo-location` foreground service), `RideLocationBridge` (`locationHub` + `expo-battery` < 15% warning), `PreRideSheet`, `/ride/pre-ride`, `/ride/recording` stub, `RIDE` tab recovery dialog, `activities` migration (`20261128000005_activities.sql`) + privacy trim + `0007_activities_rls.sql`, `en`+`ur` i18n, `rideStore.test.ts` (10 tests), E2E stub `RG-09`. Open: hosted `activities` migration push, `supabase test db`, RG-09 on device.
 - [ ] 🚧 [F2.2 RideMode HUD](phases/phase-2-ride-ridemode/F2.2-ridemode-hud.md) — RG-10
   - **Built 2026-11-28:** `/ride/ridemode` HUD (`RideModeHud` + `expo-keep-awake`), `HudStats` (140pt speed + 1 Hz throttle + single a11y summary), `StatusStrip` (REC, GPS colour+icon+label, battery, SIM badge, long-press Sun mode toggle), `ConvoyBar` (solo chip + group view model with caution icon+text), `AlertLayer` (`AlertProvider` + priority queue + TTL auto-dismiss), `HintChips` (5s auto-fade), `StopHold` (1s `HoldButton`), `lockout.tsx` (`useSpeedLockout` 10/5 km/h 3s hysteresis + `LockoutGuard`), `rainLock` (`pointerEvents="box-none"`/`none`), `en`+`ur` i18n, 6 unit test suites (19 new tests, 252/252 total), E2E stub `RG-10`. Open: MapLibre map panel (F2.5), gesture detector (F2.3), voice chip (F2.4), RG-10 on device.
+- [ ] 🚧 [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md) — RG-11
+  - **Built 2026-11-29:** `gestures/thresholds.ts` (40%/800 px/s standard, 35%/600 px/s gloves, 30° off-axis, 24 dp edge guard), `gestures/actions.ts` (5-action registry + Pro-gated override + left-handed mirror + analytics), `gestures/QuickFind.ts` (2-step 5 s confirm + EV bike support), `gestures/Regroup.ts` + `UndoBar.tsx` (72 dp, 5 s cancel window, solo guard), `gestures/GestureLayer.tsx` (`Gesture.Exclusive(doubleTap, pan)` + `ButtonTwins` for TalkBack/settings), `gestures/Tutorial.tsx` (upgraded onboarding step 6 + replayable), `/settings/gestures` (sensitivity, show buttons, mirror, Pro remap), `en`+`ur` i18n, 6 unit test suites (25 new tests, 277/277 total), E2E stubs `RG-11` + `gesture-fuzz`. Open: F2.4 voice status hook, F4.5 Realtime channel broadcast, glove field test.
 
-**Next up:** [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md)
+**Next up:** [F2.4 Voice status & commands](phases/phase-2-ride-ridemode/F2.4-voice-status-commands.md)
 
 ## ⬜ To do
 
@@ -88,7 +90,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
-- [ ] [F2.3 RideMode gestures](phases/phase-2-ride-ridemode/F2.3-ridemode-gestures.md) — RG-11
 - [ ] [F2.4 Voice status & commands](phases/phase-2-ride-ridemode/F2.4-voice-status-commands.md) — RG-12
 - [ ] [F2.5 Ride summary, history & share](phases/phase-2-ride-ridemode/F2.5-ride-summary-history-share.md) — RG-13
 - [ ] [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md) — RG-41 · *new 2026-11-28*
@@ -189,3 +190,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-28 | F1.5 Emergency contacts built: `emergency_contacts` + `test_messages` migration (`20261128000004_emergency_contacts.sql`) + `0006_contacts_rls.sql`; `contact-test-sms` Edge Function (3/day limit, Twilio + callback, `handler.test.ts`); `normalize.ts`, encrypted `cache.ts`, `ContactsList`, `ContactForm`, `ContactPicker`, `SmsPreview`, `/settings/contacts/*` screens; `en`+`ur` i18n; unit tests + E2E `RG-06`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-28 | F2.1 Ride recording built: `@dom/engine` ride modules (`filter`, `autoPause`, `stats`, `polyline`), `rideStore` + SQLite/memory `rideStorage` + crash recovery, `locationTask` + `RideLocationBridge`, `PreRideSheet` + `/ride/pre-ride` + `/ride/recording` stub + `RIDE` tab recovery dialog, `activities` migration + privacy-trim trigger + `0007_activities_rls.sql`, `en`+`ur` i18n, engine + `rideStore` tests, E2E stub `RG-09`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-28 | F2.2 RideMode HUD built: `/ride/ridemode` HUD (`expo-keep-awake`), `HudStats` (140pt speed, 1 Hz throttle, single a11y summary), `StatusStrip` (REC, GPS colour+icon+label, battery, SIM badge, long-press Sun mode), `ConvoyBar` (solo + group view model), `AlertLayer` (priority queue + TTL), `HintChips` (5 s fade), `StopHold`, `lockout.tsx` (`useSpeedLockout` 10/5 km/h 3 s hysteresis + `LockoutGuard`), `rainLock`, `en`+`ur` i18n, 6 unit test suites (19 new tests, 252/252 total), E2E stub `RG-10`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-29 | F2.3 RideMode gestures built: `thresholds.ts` (40%/800 px/s standard, 35%/600 px/s gloves, 30° off-axis, 24 dp edge margin), `actions.ts` (registry + Pro remap + left-handed mirror), `QuickFind.ts` (2-step 5 s confirm + EV category), `Regroup.ts` + `UndoBar.tsx` (72 dp, 5 s undo, solo guard), `GestureLayer.tsx` (`Gesture.Exclusive` + `ButtonTwins`), `Tutorial.tsx` (upgraded onboarding step 6 + replayable), `/settings/gestures`, `en`+`ur` i18n, 6 unit test suites (25 new tests, 277/277 total), E2E stubs `RG-11` + `gesture-fuzz`. | Gemini (AI-assisted, disclosed) |

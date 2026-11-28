@@ -31,6 +31,15 @@ export default function SettingsScreen() {
             <ThemeToggle />
           </View>
         </Card>
+        <Card>
+          <ListItem
+            testID="settings-open-gestures"
+            title={t('gestures.settings.title')}
+            subtitle={t('gestures.settings.subtitle')}
+            left={<Icon name="route" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/gestures')}
+          />
+        </Card>
 
         <SectionHeader title={t('shell.accountSection')} />
         <Card>
