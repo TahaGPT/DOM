@@ -1,0 +1,13 @@
+# F3.4 — Emergency number settings & non-prod TEST guard
+appId: com.dom.app
+---
+- launchApp
+- tapOn:
+    id: "you-tab"
+- tapOn:
+    id: "you-open-safety"
+- assertVisible:
+    id: "safety-settings-screen"
+- assertVisible:
+    id: "safety-test-call"
+

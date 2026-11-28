@@ -11,6 +11,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { config, emergencyNumber } from '@/lib/env';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { readContactsCache, type CachedEmergencyContact } from '@/features/contacts/cache';
+import { emergencyCall } from './emergencyCall';
 import { buildMapLink, buildSosSmsText, type MessageLanguage } from './messages';
 
 export type DispatchActionStatus =
@@ -192,6 +193,24 @@ export async function dispatchIncident(
     await triggerNativeSmsFallback();
   }
 
+  // Attempt F3.4 emergency call in parallel (Android opt-in auto-dial or iOS/UI fallback)
+  const callPromise = emergencyCall({ lat: input.lat, lng: input.lng })
+    .then((outcome): IncidentActionItem | null => {
+      if (!outcome.resolved.number) return null;
+      return {
+        id: `local_call_${deps.now()}`,
+        incidentId: input.incidentId,
+        kind: 'call',
+        targetLabel: outcome.resolved.isTest
+          ? `${outcome.resolved.number} (TEST)`
+          : outcome.resolved.number,
+        status: outcome.status,
+        detail: outcome.detail,
+        createdAt: new Date(deps.now()).toISOString(),
+      };
+    })
+    .catch(() => null);
+
   const payload = {
     incident_id: input.incidentId,
     type: input.type,
@@ -204,7 +223,12 @@ export async function dispatchIncident(
     try {
       const res = await deps.postSosDispatch(payload);
       if (res.ok) {
-        const merged = [...res.actions, ...actions.filter((a) => a.kind === 'sms_native')];
+        const callAct = await callPromise;
+        const merged = [
+          ...res.actions,
+          ...(callAct ? [callAct] : []),
+          ...actions.filter((a) => a.kind === 'sms_native'),
+        ];
         deps.onActionsUpdate?.(merged);
         return {
           ok: true,
@@ -225,11 +249,13 @@ export async function dispatchIncident(
       if (!offlineFallbackOpened) {
         await triggerNativeSmsFallback();
       }
+      const callAct = await callPromise;
+      const finalActions = callAct ? [...actions, callAct] : actions;
       return {
         ok: false,
         offlineFallbackOpened,
         liveTrackToken: null,
-        actions,
+        actions: finalActions,
       };
     }
     await deps.sleep(RETRY_INTERVAL_MS);

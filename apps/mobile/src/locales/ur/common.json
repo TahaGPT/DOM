@@ -80,7 +80,9 @@
         "composer_opened": "ایس ایم ایس کھل گیا",
         "active": "میں محفوظ ہوں دبانے تک لائیو شیئرنگ جاری",
         "stopped": "بند"
-      }
+      },
+      "motorwayNotice": "آپ {{name}} موٹروے پر ہیں — 130 موٹروے پولیس کا نمبر ہے۔",
+      "call1122Instead": "اس کے بجائے 1122 پر کال کریں"
     },
     "safety": {
       "title": "سیفٹی اور کریش ڈیٹیکشن",
@@ -106,7 +108,15 @@
         "resolved": "محفوظ مارک",
         "cancelled": "منسوخ"
       },
-      "assistType": "مدد کی درخواست"
+      "assistType": "مدد کی درخواست",
+      "emergencySection": "ایمرجنسی نمبر",
+      "autoDialOptIn": "ایمرجنسی نمبر خودکار ڈائل کریں (Android)",
+      "numberModeLabel": "نمبر کا انتخاب",
+      "modeAuto": "خودکار (1122 / 130)",
+      "modeCustom": "اپنا نمبر",
+      "customNumberLabel": "اپنا ایمرجنسی نمبر",
+      "customInvalid": "درست فون نمبر درج کریں (3 سے 15 ہندسے)۔",
+      "testCall": "ٹیسٹ کال (TEST نمبر ڈائل ہوگا)"
     },
     "help": {
       "emergencyHeader": "ایمرجنسی (گروپ، رابطوں اور ایمرجنسی نمبر کو اطلاع)",

@@ -80,7 +80,9 @@
         "composer_opened": "SMS composer opened",
         "active": "Live sharing on until you tap I'm safe",
         "stopped": "Stopped"
-      }
+      },
+      "motorwayNotice": "You're on the {{name}} motorway — 130 is Motorway Police.",
+      "call1122Instead": "Call 1122 instead"
     },
     "safety": {
       "title": "Safety & Crash Detection",
@@ -106,7 +108,15 @@
         "resolved": "Marked safe",
         "cancelled": "Cancelled"
       },
-      "assistType": "Assist"
+      "assistType": "Assist",
+      "emergencySection": "Emergency number",
+      "autoDialOptIn": "Auto-dial emergency number (Android)",
+      "numberModeLabel": "Number selection",
+      "modeAuto": "Automatic (1122 / 130)",
+      "modeCustom": "Custom",
+      "customNumberLabel": "Custom emergency number",
+      "customInvalid": "Enter a valid phone number (3-15 digits).",
+      "testCall": "Test call (dials TEST number)"
     },
     "help": {
       "emergencyHeader": "Emergency (alerts group, contacts & emergency number)",
