@@ -7,9 +7,15 @@ insert into auth.users (id, instance_id, aud, role, phone, created_at, updated_a
 values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000091', now(), now()),
        ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000092', now(), now());
 
--- ─── 1–3. Alice can insert 5 contacts; 6th is rejected; invalid phone rejected ─
+-- ─── 1–3. Invalid E.164 rejected; Alice can insert 5; 6th is rejected ────────
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+
+-- Test CHECK constraint while Alice has < 5 contacts (trigger runs before CHECK)
+select throws_ok($$
+  insert into public.emergency_contacts (user_id, name, phone_e164)
+  values ('11111111-1111-1111-1111-111111111111', 'Bad', '03001234567')
+$$, '23514', null, 'non-E.164 phone is rejected');
 
 select lives_ok($$
   insert into public.emergency_contacts (user_id, name, phone_e164, relationship, sort_order)
@@ -25,11 +31,6 @@ select throws_like($$
   insert into public.emergency_contacts (user_id, name, phone_e164, sort_order)
   values ('11111111-1111-1111-1111-111111111111', 'Contact 6', '+923001112206', 5)
 $$, '%MAX_EMERGENCY_CONTACTS%', '6th active contact is rejected');
-
-select throws_ok($$
-  insert into public.emergency_contacts (user_id, name, phone_e164)
-  values ('11111111-1111-1111-1111-111111111111', 'Bad', '03001234567')
-$$, '23514', null, 'non-E.164 phone is rejected');
 
 -- ─── 4–5. Soft-deleting frees a slot; help_circle defaults to true ────────────
 update public.emergency_contacts
@@ -47,7 +48,12 @@ select is(
   'help_circle defaults to true'
 );
 
--- ─── 6–8. Bob cannot see, insert for, or update Alice's contacts ──────────────
+-- Soft-delete Contact 6 so Alice has 4 active contacts (tests RLS 42501 before limit trigger)
+update public.emergency_contacts
+set deleted_at = now()
+where user_id = '11111111-1111-1111-1111-111111111111' and name = 'Contact 6';
+
+-- ─── 6–8. Bob cannot see or insert for Alice; Bob can insert his own ─────────
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
@@ -93,4 +99,3 @@ select is(
 
 select * from finish();
 rollback;
-

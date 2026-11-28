@@ -83,6 +83,9 @@ create policy "emergency_contacts: owner delete"
   on public.emergency_contacts for delete
   using (auth.uid() = user_id);
 
+revoke all on public.emergency_contacts from anon, authenticated;
+grant select, insert, update, delete on public.emergency_contacts to authenticated;
+
 -- 4. test_messages table (F1.5 test SMS rate-limit & delivery status)
 create table public.test_messages (
   id            uuid primary key default gen_random_uuid(),
@@ -103,6 +106,9 @@ alter table public.test_messages enable row level security;
 create policy "test_messages: owner select"
   on public.test_messages for select
   using (auth.uid() = user_id);
+
+revoke all on public.test_messages from anon, authenticated;
+grant select on public.test_messages to authenticated;
 
 -- 5. Extend delete_user_data(target uuid) cleanly
 create or replace function public.delete_user_data(target uuid)
