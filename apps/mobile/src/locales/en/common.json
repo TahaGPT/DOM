@@ -26,7 +26,10 @@
     "close": "Close",
     "undo": "Undo",
     "retry": "Try again",
-    "loading": "Loading"
+    "loading": "Loading",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "hold": {
     "hint": "Press and hold for {{seconds}} seconds",
@@ -249,5 +252,266 @@
     "deleted": "Your account was deleted",
     "deleteFailed": "Couldn't delete your account. Check your connection and try again.",
     "cancel": "Keep my account"
+  },
+  "onboarding": {
+    "back": "Back",
+    "stepOf": "Step {{step}} of {{total}}",
+    "continue": "Continue",
+    "skipForNow": "Skip for now",
+    "welcome": {
+      "headline": "Get ride-ready",
+      "getStarted": "Get started",
+      "signIn": "Sign in",
+      "slides": {
+        "record": {
+          "title": "Record every ride",
+          "body": "Track your route, speed and distance automatically — even when signal drops."
+        },
+        "group": {
+          "title": "Never lose your group",
+          "body": "See your convoy live on the map and signal stops or hazards with one swipe."
+        },
+        "safety": {
+          "title": "Help when it matters",
+          "body": "Crash detection and a 3-second SOS alert your group and emergency contacts fast."
+        }
+      }
+    },
+    "profile": {
+      "title": "Your rider profile",
+      "body": "Your group sees your name and photo on shared rides. Your phone number stays private.",
+      "addPhoto": "Add photo (optional)",
+      "changePhoto": "Change photo",
+      "nameLabel": "Display name",
+      "namePlaceholder": "e.g. Ayesha Khan",
+      "nameRequired": "Enter your name to continue.",
+      "cityLabel": "City (optional)",
+      "cityPlaceholder": "e.g. Islamabad"
+    },
+    "bike": {
+      "title": "Your bike",
+      "body": "Helps DOM estimate fuel range and match nearby mechanics or EV chargers.",
+      "quickPick": "Popular bikes",
+      "makeLabel": "Make",
+      "modelLabel": "Model",
+      "yearLabel": "Year",
+      "fuelLabel": "Fuel type",
+      "petrol": "Petrol",
+      "ev": "EV",
+      "tankLabel": "Tank size (L)",
+      "rangeLabel": "Range (km)",
+      "makeModelRequired": "Enter your bike make and model, or tap Skip for now.",
+      "yearError": "Year must be between 1970 and 2027."
+    },
+    "contacts": {
+      "title": "Emergency contacts",
+      "body": "Add at least one person DOM can alert if you crash or trigger SOS.",
+      "pickFromBook": "Pick from phone book",
+      "nameLabel": "Contact name",
+      "namePlaceholder": "e.g. Ali Raza",
+      "add": "Add contact",
+      "remove": "Remove contact",
+      "nameRequired": "Enter the contact's name.",
+      "duplicate": "This number is already added.",
+      "permissionDenied": "Contacts permission was denied. You can still type a number below.",
+      "pickerUnavailable": "Could not open phone book. Type the number below.",
+      "needOne": "Add at least one contact or choose I'll add later.",
+      "addLater": "I'll add later",
+      "skipTitle": "Skip emergency contacts?",
+      "skipBody": "Without a contact, SOS can only call emergency services.",
+      "skipStay": "Add contact",
+      "skipAnyway": "Skip anyway"
+    },
+    "permissions": {
+      "allow": "Allow",
+      "notNow": "Not now",
+      "openSettings": "Open Settings",
+      "continueAnyway": "Continue anyway",
+      "status": {
+        "granted": "Allowed",
+        "denied": "Off",
+        "undetermined": "Not asked yet",
+        "unavailable": "Not needed here"
+      },
+      "locationForeground": {
+        "title": "Let DOM see your location",
+        "usedFor": "Used for: recording your ride route and finding nearby petrol pumps, mechanics and hospitals.",
+        "notUsedFor": "Not used for: advertising or selling your location data.",
+        "deniedConsequence": "Location is off — ride recording and nearby help won't work."
+      },
+      "locationBackground": {
+        "title": "Let DOM see your location during rides",
+        "usedFor": "Used for: recording your ride with the screen off, and keeping your group together.",
+        "notUsedFor": "Not used for: tracking you when you're not riding. DOM never sells location data.",
+        "hintAndroid": "On the next screen, choose \"Allow all the time\".",
+        "hintIos": "On the next screen, choose \"Always\" when asked.",
+        "deniedConsequence": "Background location is off — crash detection and group alerts stop when the screen locks."
+      },
+      "motion": {
+        "title": "Motion & fitness access",
+        "usedFor": "Used for: detecting sudden bike impacts and stillness during crash detection.",
+        "notUsedFor": "Not used for: tracking steps or activity outside your rides.",
+        "deniedConsequence": "Motion access is off — automatic crash detection won't work."
+      },
+      "notifications": {
+        "title": "Turn on notifications",
+        "usedFor": "Used for: convoy regroup alerts, SOS confirmations and crash countdown warnings.",
+        "notUsedFor": "Not used for: marketing spam.",
+        "deniedConsequence": "Notifications are off — you may miss group alerts and SOS updates."
+      },
+      "callPhone": {
+        "title": "Phone call permission (optional)",
+        "usedFor": "Used for: auto-calling emergency services if a crash is detected and you don't respond.",
+        "notUsedFor": "Not used for: calling anyone without crash detection or SOS.",
+        "deniedConsequence": "Phone call access is off — DOM will open the dialler instead of auto-calling."
+      },
+      "contacts": {
+        "title": "Contacts access",
+        "usedFor": "Used for: picking your emergency contact from your phone book.",
+        "notUsedFor": "Not used for: uploading your address book.",
+        "deniedConsequence": "Contacts access is off — you can still type numbers manually."
+      }
+    },
+    "crash": {
+      "title": "Crash detection",
+      "howItWorksTitle": "How it works",
+      "howItWorksBody": "Impact → sudden speed drop → stillness → 30-second countdown → alerts your group and contacts.",
+      "limitNote": "DOM can't contact hospitals directly.",
+      "toggleLabel": "Crash detection",
+      "toggleDesc": "Watches ride sensors and warns your group if you don't cancel the 30 s countdown.",
+      "sensitivityLabel": "Sensitivity",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "autoDialLabel": "Auto-call {{number}} if I don't respond",
+      "autoDialDesc": "Off by default. Turn on only if you want DOM to dial automatically after the countdown.",
+      "iosAutoDialNote": "Auto-dial is Android-only. On iPhone, SOS opens the dialler so you can tap Call."
+    },
+    "tutorial": {
+      "title": "Practise riding gestures",
+      "body": "Big, glove-friendly actions for RideMode. Tap each card to try it.",
+      "tryIt": "Tap to practise",
+      "practicedAgain": "Practised ✓",
+      "finish": "Finish",
+      "skip": "Skip tutorial",
+      "items": {
+        "regroup": {
+          "title": "Regroup",
+          "hint": "Swipe down anywhere on RideMode to tell your group to wait up.",
+          "confirmed": "Nice — that's Regroup"
+        },
+        "hazard": {
+          "title": "Hazard ahead",
+          "hint": "Swipe up to warn riders behind you about gravel, water or traffic.",
+          "confirmed": "Nice — that's Hazard"
+        },
+        "help": {
+          "title": "Quick help",
+          "hint": "Double-tap to send a non-urgent stop alert (puncture or fuel).",
+          "confirmed": "Nice — that's Quick help"
+        },
+        "voice": {
+          "title": "Voice / Mute",
+          "hint": "Swipe sideways to toggle spoken group updates.",
+          "confirmed": "Nice — that's Voice"
+        },
+        "sos": {
+          "title": "SOS",
+          "hint": "Press and hold SOS for 3 seconds to send an emergency alert.",
+          "confirmed": "Nice — that's SOS"
+        }
+      }
+    },
+    "ready": {
+      "title": "You're ready",
+      "body": "Here is your safety setup. You can adjust anything later in Settings.",
+      "profileItem": "Rider profile",
+      "bikeItem": "Bike",
+      "contactItem": "Emergency contact",
+      "locationItem": "Location",
+      "notificationsItem": "Notifications",
+      "missing": "Not set yet",
+      "doneTag": "Ready",
+      "missingTag": "Missing",
+      "laterTag": "Later",
+      "skippedSub": "Skipped — add anytime",
+      "noContactSub": "No emergency contact yet",
+      "contactOk": "Emergency contact set",
+      "locationOk": "Location is on",
+      "locationOff": "Location is off",
+      "turnOn": "Turn on",
+      "turnOnLocation": "Turn on location",
+      "goHome": "Go to Home"
+    }
+  },
+  "garage": {
+    "title": "Garage",
+    "addBike": "Add bike",
+    "editBike": "Edit bike",
+    "noBike": "No bike added yet",
+    "emptyShort": "Tap to add your first bike",
+    "emptyTitle": "No bikes yet",
+    "emptyBody": "Add your bike so DOM can find the right fuel and track maintenance.",
+    "ridingThis": "Riding this",
+    "activeBikeSub": "{{make}} {{model}}",
+    "setAsPrimary": "Ride this",
+    "primarySet": "{{name}} is now your active bike",
+    "bikeRemoved": "Bike removed · Undo",
+    "bikeNotFound": "Bike not found.",
+    "odometer": "{{km}} km",
+    "range": "range",
+    "deleteBike": "Delete bike",
+    "saveError": "Couldn't save. Please try again.",
+    "proLimitError": "Upgrade to Pro to add more than one bike.",
+    "proSheet": {
+      "title": "Unlimited bikes with Pro",
+      "body": "The free plan includes one bike. Upgrade to Pro to add all your motorcycles and switch between them.",
+      "notNow": "Not now"
+    },
+    "form": {
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "fuelType": "Fuel type",
+      "petrol": "Petrol",
+      "ev": "Electric",
+      "tankLitres": "Tank size (L)",
+      "rangeKm": "Range (km)",
+      "odometer": "Odometer (km)",
+      "engineCc": "Engine size (cc)",
+      "nickname": "Nickname (optional)",
+      "nicknamePlaceholder": "e.g. Blue Thunder",
+      "regNumber": "Registration number",
+      "regPrivate": "Only you can see this.",
+      "colour": "Colour",
+      "colourPlaceholder": "e.g. Black",
+      "moreDetails": "More details",
+      "hideDetails": "Hide details",
+      "otherMake": "Other",
+      "save": "Add bike",
+      "saveChanges": "Save changes"
+    }
+  },
+  "profile": {
+    "anonymous": "Rider",
+    "edit": {
+      "title": "Edit profile",
+      "editProfile": "Edit your profile",
+      "name": "Display name",
+      "nameRequired": "Name is required.",
+      "city": "City",
+      "cityPlaceholder": "e.g. Islamabad",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell other riders about yourself…",
+      "units": "Distance units",
+      "km": "km",
+      "mi": "mi",
+      "publicLabel": "Public profile",
+      "publicDesc": "Other riders can see your name and city on shared rides.",
+      "changeAvatar": "Change photo",
+      "avatarAlt": "Profile photo",
+      "save": "Save",
+      "saveError": "Couldn't save your profile. Your changes are still here — try again."
+    }
   }
 }

@@ -1,0 +1,63 @@
+appId: app.dom.rider.local
+tags:
+  - regression
+  - RG-04
+---
+# RG-04: Fresh account -> onboarding -> permissions granted -> Ready -> Home
+- launchApp
+- assertVisible:
+    id: onboarding-welcome
+- tapOn:
+    id: welcome-get-started
+- assertVisible:
+    id: onboarding-profile
+- tapOn:
+    id: profile-name-input
+- inputText: "Ayesha Khan"
+- tapOn:
+    id: profile-continue
+- assertVisible:
+    id: onboarding-bike
+- tapOn:
+    id: bike-preset-Honda-CG-125
+- tapOn:
+    id: bike-continue
+- assertVisible:
+    id: onboarding-contacts
+- tapOn:
+    id: contact-name-input
+- inputText: "Ali Raza"
+- tapOn:
+    id: contact-phone-input
+- inputText: "300 1112233"
+- tapOn:
+    id: contact-add-btn
+- tapOn:
+    id: contacts-continue
+- assertVisible:
+    id: permission-primer-locationForeground
+- tapOn:
+    id: permission-not-now
+- tapOn:
+    id: permission-not-now
+- tapOn:
+    id: permission-not-now
+- assertVisible:
+    id: onboarding-crash
+- tapOn:
+    id: crash-continue
+- assertVisible:
+    id: onboarding-tutorial
+- tapOn:
+    id: gesture-practice-regroup
+- assertVisible:
+    id: gesture-done-regroup
+- tapOn:
+    id: tutorial-finish
+- assertVisible:
+    id: onboarding-ready
+- tapOn:
+    id: ready-go-home
+- assertVisible:
+    id: home-screen
+
