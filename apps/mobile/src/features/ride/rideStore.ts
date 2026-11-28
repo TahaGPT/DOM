@@ -42,6 +42,7 @@ export type RideStoreState = {
   lastFix: GpsFix | null;
   lastSavedActivity: LocalActivitySummary | null;
   lowBatteryWarning: boolean;
+  rainLockPreferred: boolean;
   recoverableRide: { rideLocalId: string; startedAt: string; pointCount: number } | null;
 
   startRide: (opts: StartRideOptions) => boolean;
@@ -52,6 +53,7 @@ export type RideStoreState = {
   discardRide: () => void;
   pushFix: (fix: GpsFix) => void;
   setLowBatteryWarning: (low: boolean) => void;
+  setRainLockPreferred: (preferred: boolean) => void;
   checkRecoverableRide: () => boolean;
   recoverAndResume: () => boolean;
   resetForTests: () => void;
@@ -89,6 +91,7 @@ export const useRideStore = create<RideStoreState>((set, get) => ({
   lastFix: null,
   lastSavedActivity: null,
   lowBatteryWarning: false,
+  rainLockPreferred: false,
   recoverableRide: null,
 
   startRide(opts) {
@@ -242,6 +245,10 @@ export const useRideStore = create<RideStoreState>((set, get) => ({
 
   setLowBatteryWarning(low) {
     if (get().lowBatteryWarning !== low) set({ lowBatteryWarning: low });
+  },
+
+  setRainLockPreferred(preferred) {
+    if (get().rainLockPreferred !== preferred) set({ rainLockPreferred: preferred });
   },
 
   checkRecoverableRide() {

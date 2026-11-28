@@ -27,7 +27,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
-| 2 — Ride & RideMode | 6 | 0 | 5 | 1 | 🚧 |
+| 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
@@ -84,8 +84,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-29:** `voice/tts.ts` (priority queue `critical > high > normal`, critical interruption, caption emitter into `AlertLayer`), `voice/statusComposer.ts` (≤ 4 chunks / ≤ 18 words, `en`+`ur` templates), `voice/grammar.ts` (en + Roman-Urdu synonyms, `clarify` fallback), `voice/confirmations.ts` (5 s spoken confirmation for `sos`/`stop_ride`), `voice/recognizer.ts` (`expo-speech-recognition` wrapper + `dom://dev/voice?say=` injector), `voice/VoiceSheet.tsx` (listening/processing/clarifying/error + 5 suggestion chips) + 72 dp Mic chip on `RideModeHud`, `/settings/voice`, `en`+`ur` i18n, 5 unit test suites (64 new tests, 341/341 total), E2E stub `RG-12`. Open: EAS native STT build + helmet audibility field check.
 - [ ] 🚧 [F2.5 Ride summary, history & share](phases/phase-2-ride-ridemode/F2.5-ride-summary-history-share.md) — RG-13
   - **Built 2026-11-29:** `/ride/summary/[localId]` (stat grid, auto-title via Photon reverse-geocode with ~1 km cache & offline fallback, notes, visibility picker, Save sync status, Discard confirm + 5 s undo), `ShareCard.tsx` (3 templates `route_art`/`map`/`minimal` × 2 aspects `9:16`/`1:1` + 200 m client-side `trimPolyline`), `/(tabs)/rides` history (month/week totals in `Asia/Karachi` via `useRideHistory`), `/activity/[id]` detail (soft-delete + 5 s undo, Pro-gated GPX 1.1 export), `StopHold` wired to summary, `20261129000001_activities_v2.sql` + `0008_activities_visibility.sql`, `en`+`ur` i18n, 5 unit test suites (43 new tests, 384/384 total), E2E stub `RG-13`. Open: MapLibre route render, photos, `supabase test db`, RG-13 on device.
+- [ ] 🚧 [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md) — RG-41
+  - **Built 2026-11-29:** `weather` Edge Function (`handler.ts`, `index.ts`, 5 `handler.test.ts` tests via `node:test`: 30-min ~1 km grid cache, 400 validation, 502 error), `riskChips.ts` (rain ≥ 60%, gusts ≥ 40 km/h, heat ≥ 40 °C, visibility < 1 km, `shouldSuggestRainLock`, `voiceWeatherAlert`), `weatherApi.ts` (`useWeather` + `kv` offline fallback), `WeatherLine.tsx` (summary + expandable 6-hr strip + rain-lock suggestion) wired into `PreRideSheet`, `rideStore.rainLockPreferred` → `RideModeHud`, `statusComposer.ts` (`weatherAlert`), `en`+`ur` i18n, 2 new mobile test suites (14 new tests, 398/398 total), E2E stub `RG-41`. Open: event-page forecast (F4.2), Edge Function deploy, RG-41 on device.
 
-**Next up:** [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md)
+**Next up:** [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md)
 
 ## ⬜ To do
 
@@ -94,7 +96,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
-- [ ] [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md) — RG-41 · *new 2026-11-28*
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 - [ ] [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md) — RG-14
@@ -195,3 +196,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | F2.3 RideMode gestures built: `thresholds.ts` (40%/800 px/s standard, 35%/600 px/s gloves, 30° off-axis, 24 dp edge margin), `actions.ts` (registry + Pro remap + left-handed mirror), `QuickFind.ts` (2-step 5 s confirm + EV category), `Regroup.ts` + `UndoBar.tsx` (72 dp, 5 s undo, solo guard), `GestureLayer.tsx` (`Gesture.Exclusive` + `ButtonTwins`), `Tutorial.tsx` (upgraded onboarding step 6 + replayable), `/settings/gestures`, `en`+`ur` i18n, 6 unit test suites (25 new tests, 277/277 total), E2E stubs `RG-11` + `gesture-fuzz`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F2.4 Voice status & commands built: `tts.ts` (priority queue + critical interrupt + caption emitter into `AlertLayer`), `statusComposer.ts` (≤ 4 chunks / ≤ 18 words, `en`+`ur`), `grammar.ts` (en + Roman-Urdu synonyms, `clarify` path), `confirmations.ts` (5 s confirm for `sos`/`stop_ride`), `recognizer.ts` + `dom://dev/voice?say=` injector, `VoiceSheet.tsx` + 72 dp Mic chip on `RideModeHud`, `/settings/voice`, `en`+`ur` i18n, 5 unit test suites (64 new tests, 341/341 total), E2E stub `RG-12`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F2.5 Ride summary, history & share built: `/ride/summary/[localId]` (stat grid, auto-title via Photon reverse-geocode + offline fallback, notes, visibility picker, Save sync status, Discard confirm + 5 s undo), `ShareCard.tsx` (3 templates × 2 aspect ratios + 200 m `trimPolyline`), `/(tabs)/rides` history (month/week totals in `Asia/Karachi`), `/activity/[id]` detail (soft-delete + 5 s undo, Pro-gated GPX 1.1), `StopHold` wired to summary, `20261129000001_activities_v2.sql` + `0008_activities_visibility.sql`, `en`+`ur` i18n, 5 unit test suites (43 new tests, 384/384 total), E2E stub `RG-13`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-29 | F2.6 Weather check built: `weather` Edge Function (`handler.ts` + 5 `handler.test.ts` tests, 30-min ~1 km grid cache, 400/502 handling), `riskChips.ts` (rain ≥ 60%, gusts ≥ 40 km/h, heat ≥ 40 °C, visibility < 1 km), `weatherApi.ts` (`useWeather` + `kv` offline cache), `WeatherLine.tsx` in `PreRideSheet` (expandable 6-hr strip + rain-lock suggestion → `rideStore.rainLockPreferred`), `statusComposer.ts` weather alert, `en`+`ur` i18n, 2 mobile test suites (14 new tests, 398/398 total), E2E stub `RG-41`. | Gemini (AI-assisted, disclosed) |

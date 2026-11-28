@@ -37,6 +37,8 @@ import { createConfirmationController } from '@/features/voice/confirmations';
 import { useVoiceSettings } from '@/features/voice/settingsStore';
 import { VoiceSheet } from '@/features/voice/VoiceSheet';
 import type { VoiceIntent } from '@/features/voice/grammar';
+import { readCachedForecast } from '@/features/weather/weatherApi';
+import { voiceWeatherAlert } from '@/features/weather/riskChips';
 
 const PANEL_COUNT = 3;
 
@@ -66,9 +68,10 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   const lastFix = useRideStore((s) => s.lastFix);
   const mode = useRideStore((s) => s.mode);
   const stopRide = useRideStore((s) => s.stopRide);
+  const rainLockPreferred = useRideStore((s) => s.rainLockPreferred);
 
   const [activePanel, setActivePanel] = useState(0);
-  const [rainLock] = useState(initialRainLock);
+  const [rainLock] = useState(() => initialRainLock || Boolean(rainLockPreferred));
   const [touchSeq, setTouchSeq] = useState(0);
   const [undoVisible, setUndoVisible] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -164,10 +167,12 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   }, [setRideSun, themeName]);
 
   const speakStatus = useCallback(() => {
+    const weatherAlert = voiceWeatherAlert(readCachedForecast(), voiceSettings.language);
     const statusText = composeSpokenStatus({
       speedKmh: (lastFix?.speed ?? 0) * 3.6,
       distanceKm: stats.distanceM / 1000,
       mode,
+      weatherAlert,
       language: voiceSettings.language,
     });
     speakWithPrefs(statusText, 'high');

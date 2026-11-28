@@ -10,6 +10,8 @@ import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
 import { AppText, Button, Sheet, SegmentedControl } from '@/design/components';
 import { useTheme } from '@/design/theme';
+import { WeatherLine } from '@/features/weather/WeatherLine';
+import { useWeather } from '@/features/weather/weatherApi';
 import { useRideStore } from './rideStore';
 import type { RideMode } from './rideStorage';
 
@@ -27,11 +29,15 @@ export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
   const { t } = useTranslation('common');
   const { colors: c } = useTheme();
   const lowBatteryWarning = useRideStore((s) => s.lowBatteryWarning);
+  const rainLockPreferred = useRideStore((s) => s.rainLockPreferred);
+  const setRainLockPreferred = useRideStore((s) => s.setRainLockPreferred);
 
   const [mode, setMode] = useState<RideMode>('solo');
   const [checksOpen, setChecksOpen] = useState(false);
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [gpsReady, setGpsReady] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const weather = useWeather(coords?.lat ?? null, coords?.lng ?? null);
 
   // GPS accuracy polling (foreground only — intentional bypass of sensor hub)
   useEffect(() => {
@@ -49,6 +55,7 @@ export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
           const acc = loc.coords.accuracy ?? 999;
           setGpsAccuracy(Math.round(acc));
           setGpsReady(acc < 30);
+          setCoords({ lat: loc.coords.latitude, lng: loc.coords.longitude });
         },
       );
     })();
@@ -150,7 +157,15 @@ export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
         </AppText>
       </View>
 
-      {/* F2.6 weather line slot — renders nothing until F2.6 exists */}
+      {/* F2.6 weather line */}
+      <WeatherLine
+        forecast={weather.forecast}
+        fromCache={weather.fromCache}
+        loading={weather.loading}
+        error={weather.error}
+        rainLockEnabled={rainLockPreferred}
+        onEnableRainLock={() => setRainLockPreferred(true)}
+      />
       {/* F6.5 originals item slot — renders nothing until F6.5 exists */}
 
       {/* Start button */}
