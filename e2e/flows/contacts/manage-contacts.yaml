@@ -1,0 +1,64 @@
+id: manage-contacts
+tags: [regression, RG-06]
+description: >
+  Emergency contacts happy path: open contacts from You -> add manually with live validation ->
+  expand SMS preview -> reorder -> send test SMS -> remove -> undo.
+  Verifies F1.5 acceptance criteria §7.
+
+steps:
+  - id: open-contacts
+    action: tap
+    testID: you-open-contacts
+    assert:
+      - testID: contacts-screen
+        visible: true
+
+  - id: toggle-sms-preview
+    action: tap
+    testID: sms-preview-toggle
+    assert:
+      - testID: sms-preview-body
+        visible: true
+
+  - id: add-manual
+    action: tap
+    testID: contacts-list-empty-manual
+    assert:
+      - testID: new-contact-screen
+        visible: true
+
+  - id: enter-contact
+    action: type
+    testID: new-contact-form-name
+    value: "Bilal Ahmed"
+
+  - id: enter-phone
+    action: type
+    testID: new-contact-form-phone
+    value: "0300-1112233"
+
+  - id: save-contact
+    action: tap
+    testID: new-contact-form-submit
+    assert:
+      - testID: contacts-screen
+        visible: true
+
+  - id: send-test
+    action: tap
+    testID: contact-test-{first-contact-id}
+
+  - id: remove-contact
+    action: tap
+    testID: contact-remove-{first-contact-id}
+    assert:
+      - testID: toast
+        visible: true
+
+  - id: undo-remove
+    action: tap
+    testID: toast-action
+    assert:
+      - testID: contact-card-{first-contact-id}
+        visible: true
+

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Dialog, SectionHeader, ThemeToggle, useToast } from '@/design/components';
+import { AppText, Button, Card, Dialog, Icon, ListItem, SectionHeader, ThemeToggle, useToast } from '@/design/components';
 import { deleteAccount, signOut } from '@/features/auth/authApi';
 import { maskE164 } from '@/features/auth/phone';
 import { useSession } from '@/features/auth/session';
@@ -33,6 +33,15 @@ export default function SettingsScreen() {
         </Card>
 
         <SectionHeader title={t('shell.accountSection')} />
+        <Card>
+          <ListItem
+            testID="settings-open-contacts"
+            title={t('contacts.title')}
+            subtitle={t('contacts.youSub')}
+            left={<Icon name="convoy" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/contacts')}
+          />
+        </Card>
         <Card>
           <View style={{ gap: space[3] }}>
             <AppText variant="body" tone="text2" testID="settings-signed-in-as">

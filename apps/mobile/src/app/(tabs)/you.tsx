@@ -43,7 +43,7 @@ export default function YouTab() {
           </View>
         </Card>
 
-        {/* Garage */}
+        {/* Garage & Emergency contacts */}
         <Card>
           <ListItem
             testID="you-open-garage"
@@ -53,6 +53,14 @@ export default function YouTab() {
               : t('garage.emptyShort')}
             left={<Icon name="route" size={20} color={c.text2} />}
             onPress={() => router.push('/garage')}
+          />
+          <Divider />
+          <ListItem
+            testID="you-open-contacts"
+            title={t('contacts.title')}
+            subtitle={t('contacts.youSub')}
+            left={<Icon name="convoy" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/contacts')}
           />
         </Card>
 
