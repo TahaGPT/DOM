@@ -1,0 +1,39 @@
+appId: app.dom.rider.local
+---
+# Denied permissions -> consequence shown -> finish -> "Finish setup" card visible on Home
+- launchApp
+- assertVisible:
+    id: onboarding-welcome
+- tapOn:
+    id: welcome-get-started
+- tapOn:
+    id: profile-name-input
+- inputText: "Bilal"
+- tapOn:
+    id: profile-continue
+- tapOn:
+    id: bike-skip
+- tapOn:
+    id: contacts-skip-trigger
+- tapOn: "Skip anyway"
+- assertVisible:
+    id: permission-primer-locationForeground
+- tapOn:
+    id: permission-not-now
+- tapOn:
+    id: permission-not-now
+- tapOn:
+    id: permission-not-now
+- tapOn:
+    id: crash-continue
+- tapOn:
+    id: tutorial-skip
+- assertVisible:
+    id: onboarding-ready
+- tapOn:
+    id: ready-go-home
+- assertVisible:
+    id: home-screen
+- assertVisible:
+    id: finish-setup-card
+
