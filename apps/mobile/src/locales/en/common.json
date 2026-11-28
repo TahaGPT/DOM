@@ -1000,5 +1000,35 @@
       "scopeEveryone": "Everyone",
       "gapScopeDesc": "Controls which riders trigger spoken gap alerts."
     }
+  },
+  "helpCircle": {
+    "whoShouldKnow": "Who should know?",
+    "whatHappened": "What happened?",
+    "everyone": "Everyone in my circle",
+    "everyoneCaption": "{{count}} people",
+    "emptyTitle": "Your Help Circle is empty",
+    "emptyBody": "Pick someone from your phone book or text someone directly.",
+    "textSomeone": "Text someone instead",
+    "smsDefault": "I've stopped and need help.",
+    "selectAtLeastOne": "Select at least one person.",
+    "offlineBanner": "No internet. Nothing was sent yet.",
+    "sendingIn": "Sending your location and '{{problem}}' to {{names}} in {{countdown}}…",
+    "sentTo": "Sent to {{names}}",
+    "statusSending": "Sending…",
+    "composerNote": "SMS ready — tap Send in Messages to deliver it.",
+    "openSmsComposer": "Open SMS composer",
+    "callContact": "Call {{name}}",
+    "sorted": "Sorted, cancel",
+    "imMoving": "I'm moving",
+    "closedTitle": "Live location sharing stopped.",
+    "closedBody": "Your contacts were told you're back on the road.",
+    "problems": {
+      "puncture": "Puncture",
+      "fuel": "Out of fuel",
+      "wont_start": "Won't start",
+      "battery": "Battery / charge",
+      "lost": "Lost",
+      "other": "Other"
+    }
   }
 }

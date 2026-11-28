@@ -97,8 +97,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 
 - [ ] 🚧 [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md) — RG-17, RG-18
   - **Built 2026-11-29:** `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 `handler.test.ts` tests); `apps/live` (`index.html`, `staleness.ts`, 2 `node:test` suites); `livePublisher.ts` (10 s moving / 30 s stationary, 60 s DB upsert); `SharingPill.tsx` on `StatusScreen`; `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`; `en`+`ur` i18n; 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. Open: `apps/live` static deploy, `supabase test db` (0010), hosted migration/function deploy, RG-17/RG-18 on device. (AI-assisted, disclosed)
+- [ ] 🚧 [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42
+  - **Built 2026-11-29:** `20261129000004_help_requests.sql` + `0011_help_requests_rls.sql` + `delete_user_data()` update; `help-dispatch` Edge Function (`handler.ts`, `index.ts`, 6 `handler.test.ts` tests: idempotent `clientId`, push/sms/composer routing, `?action=close`, Twilio callback); `statusLadder.ts` (monotonic ladder with timestamps), `problemToCategory.ts`, `useHelpRequest.ts` (5 s countdown, Realtime recipient status), `HelpCircleFlow.tsx` (screens 1–5 + empty/offline states) replacing `/sos/help-circle` placeholder; `en`+`ur` i18n; 3 new mobile test suites + E2E stub `RG-42`. Open: `supabase test db` (0011), hosted migration/function deploy, F5.2 open-now nearby integration, app shortcut + Android notification action, RG-42 on device. (AI-assisted, disclosed)
 
-**Next up:** [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md)
+**Next up:** [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md)
 
 ## ⬜ To do
 
@@ -109,7 +111,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
-- [ ] [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42 · *new 2026-11-28*
 - [ ] [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md) — RG-43 · *new 2026-11-28*
 - [ ] [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44 · *new 2026-11-28*
 

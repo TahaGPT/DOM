@@ -1000,5 +1000,35 @@
       "scopeEveryone": "سب",
       "gapScopeDesc": "طے کرتا ہے کہ کن سواروں کے لیے گیپ الرٹس بولے جائیں۔"
     }
+  },
+  "helpCircle": {
+    "whoShouldKnow": "کسے پتا ہونا چاہیے؟",
+    "whatHappened": "کیا ہوا؟",
+    "everyone": "میرے پورے حلقے کو",
+    "everyoneCaption": "{{count}} لوگ",
+    "emptyTitle": "آپ کا ہیلپ حلقہ خالی ہے",
+    "emptyBody": "فون بک سے کوئی چنیں یا براہ راست ٹیکسٹ کریں۔",
+    "textSomeone": "کسی کو ٹیکسٹ کریں",
+    "smsDefault": "میں رک گیا ہوں اور مدد چاہیے۔",
+    "selectAtLeastOne": "کم از کم ایک شخص منتخب کریں۔",
+    "offlineBanner": "انٹرنیٹ نہیں ہے۔ ابھی تک کچھ نہیں بھیجا گیا۔",
+    "sendingIn": "{{names}} کو آپ کی لوکیشن اور '{{problem}}' {{countdown}} سیکنڈ میں بھیجی جا رہی ہے…",
+    "sentTo": "{{names}} کو بھیجا گیا",
+    "statusSending": "بھیج رہے ہیں…",
+    "composerNote": "SMS تیار ہے — پہنچانے کے لیے Messages میں Send دبائیں۔",
+    "openSmsComposer": "SMS کمپوزر کھولیں",
+    "callContact": "{{name}} کو کال کریں",
+    "sorted": "ٹھیک ہو گیا، منسوخ کریں",
+    "imMoving": "میں چل رہا ہوں",
+    "closedTitle": "لائیو لوکیشن شیئرنگ بند ہو گئی۔",
+    "closedBody": "آپ کے رابطوں کو بتا دیا گیا کہ آپ واپس سڑک پر ہیں۔",
+    "problems": {
+      "puncture": "پنکچر",
+      "fuel": "ایندھن ختم",
+      "wont_start": "اسٹارٹ نہیں ہو رہا",
+      "battery": "بیٹری / چارج",
+      "lost": "راستہ گم",
+      "other": "دیگر"
+    }
   }
 }
