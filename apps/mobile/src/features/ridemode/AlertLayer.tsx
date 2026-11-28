@@ -16,6 +16,7 @@ import { colors as tokenColors } from '@dom/tokens';
 import { useTheme } from '@/design/theme';
 import { AppText, Icon } from '@/design/components';
 import { haptic } from '@/design/haptics';
+import { subscribeCaptions } from '@/features/voice/tts';
 
 export type AlertLevel = 'crash' | 'sos' | 'gap' | 'hazard' | 'info';
 
@@ -94,6 +95,14 @@ export function AlertProvider({ children }: { children: ReactNode }) {
   }, [dismissAlert]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Multimodal redundancy (F2.4): mirror every spoken TTS message as an info caption when no higher alert is active
+  useEffect(() => {
+    return subscribeCaptions(({ text, priority }) => {
+      const level: AlertLevel = priority === 'critical' ? 'sos' : 'info';
+      showAlert({ level, text, speak: false, haptic: false, ttl: 4000 });
+    });
+  }, [showAlert]);
 
   return (
     <AlertContext.Provider value={{ showAlert, dismissAlert }}>

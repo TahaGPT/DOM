@@ -1,23 +1,24 @@
 /**
- * RideMode HUD screen (F2.2 + F2.3 gestures).
+ * RideMode HUD screen (F2.2 + F2.3 gestures + F2.4 voice).
  *
  * Full-screen, no tab bar, true-black background (OLED-friendly, distinct mode look).
  * 3-panel horizontal pager: Stats (default) · Convoy · Map (placeholder until F2.5/F4.5).
  * Keeps screen awake (expo-keep-awake) while mounted.
  * Sun mode toggle via long-press on status strip.
  * Rain lock: when enabled, non-designated areas use pointerEvents="none";
- *   only GestureLayer (F2.3), SOS hold and Stop hold accept presses.
+ *   only GestureLayer (F2.3), Mic chip (F2.4), SOS hold and Stop hold accept presses.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTheme } from '@/design/theme';
-import { playSignature } from '@/design/haptics';
-import { AppText, SosButton } from '@/design/components';
+import { haptic, playSignature } from '@/design/haptics';
+import { AppText, Icon, SosButton } from '@/design/components';
 import { useRideStore } from '@/features/ride/rideStore';
+import { stopLocationTask } from '@/features/ride/locationTask';
 import { useActiveBike } from '@/features/garage/useActiveBike';
 import { StatusStrip } from '@/features/ridemode/StatusStrip';
 import { HudStats } from '@/features/ridemode/HudStats';
@@ -29,8 +30,13 @@ import { GestureLayer } from '@/features/ridemode/gestures/GestureLayer';
 import { createQuickFindController, defaultPlacesNearby } from '@/features/ridemode/gestures/QuickFind';
 import { createRegroupController } from '@/features/ridemode/gestures/Regroup';
 import { UndoBar } from '@/features/ridemode/gestures/UndoBar';
-import { speakConfirmation } from '@/features/ridemode/gestures/speech';
 import type { GestureContext } from '@/features/ridemode/gestures/actions';
+import { speak } from '@/features/voice/tts';
+import { composeSpokenStatus } from '@/features/voice/statusComposer';
+import { createConfirmationController } from '@/features/voice/confirmations';
+import { useVoiceSettings } from '@/features/voice/settingsStore';
+import { VoiceSheet } from '@/features/voice/VoiceSheet';
+import type { VoiceIntent } from '@/features/voice/grammar';
 
 const PANEL_COUNT = 3;
 
@@ -54,23 +60,35 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   const { t } = useTranslation('common');
   const { showAlert } = useAlertLayer();
   const activeBike = useActiveBike();
+  const voiceSettings = useVoiceSettings();
 
   const stats = useRideStore((s) => s.stats);
   const lastFix = useRideStore((s) => s.lastFix);
+  const mode = useRideStore((s) => s.mode);
+  const stopRide = useRideStore((s) => s.stopRide);
 
   const [activePanel, setActivePanel] = useState(0);
   const [rainLock] = useState(initialRainLock);
   const [touchSeq, setTouchSeq] = useState(0);
   const [undoVisible, setUndoVisible] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   const fuelType = activeBike?.fuelType;
+
+  const speakWithPrefs = useCallback(
+    (text: string, priority: 'critical' | 'high' | 'normal' = 'normal') => {
+      if (!voiceSettings.enabled && priority !== 'critical') return;
+      speak(text, { priority, language: voiceSettings.language, rate: voiceSettings.rate });
+    },
+    [voiceSettings.enabled, voiceSettings.language, voiceSettings.rate],
+  );
 
   const quickFind = useMemo(
     () =>
       createQuickFindController({
         placesNearby: defaultPlacesNearby,
         getFuelType: () => fuelType,
-        speak: speakConfirmation,
+        speak: (text) => speakWithPrefs(text, 'high'),
         playConfirmHaptic: () => playSignature('confirm'),
         onNavigate: (poi) => {
           const url = `https://maps.google.com/?daddr=${poi.lat},${poi.lng}`;
@@ -89,7 +107,7 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
         },
         t: (k, o) => String(t(k as never, o as never)),
       }),
-    [fuelType, showAlert, t],
+    [fuelType, showAlert, speakWithPrefs, t],
   );
 
   const regroup = useMemo(
@@ -100,19 +118,42 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
           // Wired to Realtime channel in F4.5
         },
         playGroupPingHaptic: () => playSignature('groupPing'),
-        speak: speakConfirmation,
+        speak: (text) => speakWithPrefs(text, 'high'),
         onUndoStateChange: setUndoVisible,
         t,
       }),
-    [t],
+    [speakWithPrefs, t],
+  );
+
+  const handleSosSend = useCallback(() => {
+    router.push('/(tabs)/sos' as never);
+  }, []);
+
+  const confirmations = useMemo(
+    () =>
+      createConfirmationController({
+        speak: (text) => speakWithPrefs(text, 'critical'),
+        onConfirm: async (action) => {
+          if (action === 'sos') {
+            handleSosSend();
+          } else if (action === 'stop_ride') {
+            await stopLocationTask();
+            stopRide();
+            router.replace('/(tabs)/ride');
+          }
+        },
+        t: (k) => String(t(k as never)),
+      }),
+    [handleSosSend, speakWithPrefs, stopRide, t],
   );
 
   useEffect(() => {
     return () => {
       quickFind.dispose();
       regroup.dispose();
+      confirmations.dispose();
     };
-  }, [quickFind, regroup]);
+  }, [confirmations, quickFind, regroup]);
 
   const handleTouch = useCallback(() => {
     setTouchSeq((n) => n + 1);
@@ -122,13 +163,19 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
     setRideSun(themeName !== 'sun');
   }, [setRideSun, themeName]);
 
-  const handleSosSend = useCallback(() => {
-    router.push('/(tabs)/sos' as never);
-  }, []);
+  const speakStatus = useCallback(() => {
+    const statusText = composeSpokenStatus({
+      speedKmh: (lastFix?.speed ?? 0) * 3.6,
+      distanceKm: stats.distanceM / 1000,
+      mode,
+      language: voiceSettings.language,
+    });
+    speakWithPrefs(statusText, 'high');
+  }, [lastFix?.speed, mode, speakWithPrefs, stats.distanceM, voiceSettings.language]);
 
   const gestureCtx = useMemo<GestureContext>(
     () => ({
-      speak: speakConfirmation,
+      speak: (text) => speakWithPrefs(text),
       t: (k, o) => String(t(k as never, o as never)),
       switchPanel: (delta) => {
         setActivePanel((p) => (p + delta + PANEL_COUNT) % PANEL_COUNT);
@@ -139,13 +186,44 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
       triggerRegroup: () => {
         regroup.send();
       },
-      speakStatus: () => {
-        const speedKmh = Math.round((lastFix?.speed ?? 0) * 3.6);
-        const distKm = (stats.distanceM / 1000).toFixed(1);
-        speakConfirmation(t('gestures.statusSpoken', { speed: speedKmh, km: distKm }));
-      },
+      speakStatus,
     }),
-    [lastFix?.speed, quickFind, regroup, stats.distanceM, t],
+    [quickFind, regroup, speakStatus, speakWithPrefs, t],
+  );
+
+  const handleVoiceIntent = useCallback(
+    (intent: VoiceIntent) => {
+      switch (intent.intent) {
+        case 'status':
+          speakStatus();
+          setVoiceOpen(false);
+          break;
+        case 'find':
+          void quickFind.trigger();
+          setVoiceOpen(false);
+          break;
+        case 'regroup':
+          regroup.send();
+          setVoiceOpen(false);
+          break;
+        case 'im_ok':
+          speakWithPrefs(t('voice.imOkAck'), 'high');
+          setVoiceOpen(false);
+          break;
+        case 'sos':
+          confirmations.request('sos');
+          break;
+        case 'stop_ride':
+          confirmations.request('stop_ride');
+          break;
+        case 'cancel':
+          setVoiceOpen(false);
+          break;
+        default:
+          break;
+      }
+    },
+    [confirmations, quickFind, regroup, speakStatus, speakWithPrefs, t],
   );
 
   return (
@@ -163,7 +241,6 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
           <UndoBar visible={undoVisible} onUndo={() => regroup.undo()} />
 
           <GestureLayer ctx={gestureCtx}>
-            {/* Non-designated top/middle content — disabled when rainLock is active */}
             <View
               style={styles.flex}
               pointerEvents={rainLock ? 'none' : 'auto'}
@@ -213,15 +290,41 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
             </View>
           </GestureLayer>
 
-          {/* Bottom action row: SOS | (spacer) | Stop — always interactive even in rainLock */}
+          {/* Bottom action row: SOS | Mic (72 dp) | Stop */}
           <View
             style={[styles.bottomRow, { paddingHorizontal: 24, paddingBottom: 8 }]}
             pointerEvents="box-none"
           >
             <SosButton variant="ride" onHoldComplete={handleSosSend} testID="sos-button" />
             <View style={styles.flex} pointerEvents="none" />
+            <Pressable
+              onPress={() => {
+                haptic.light();
+                setVoiceOpen(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('voice.micButton')}
+              testID="mic-chip"
+              style={[
+                styles.micChip,
+                { backgroundColor: c.surface2, borderColor: c.borderStrong },
+              ]}
+            >
+              <Icon name="live" size={24} color={c.brandInk} />
+              <AppText variant="caption" tone="text1">
+                {t('voice.micShort')}
+              </AppText>
+            </Pressable>
+            <View style={styles.flex} pointerEvents="none" />
             <StopHold />
           </View>
+
+          <VoiceSheet
+            visible={voiceOpen}
+            onClose={() => setVoiceOpen(false)}
+            onIntent={handleVoiceIntent}
+            onRawUtterance={(phrase) => confirmations.handleUtterance(phrase)}
+          />
         </SafeAreaView>
       </View>
     </TouchableWithoutFeedback>
@@ -263,6 +366,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingTop: 8,
+  },
+  micChip: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
   },
   flex: { flex: 1 },
 });

@@ -40,6 +40,15 @@ export default function SettingsScreen() {
             onPress={() => router.push('/settings/gestures')}
           />
         </Card>
+        <Card>
+          <ListItem
+            testID="settings-open-voice"
+            title={t('voice.settings.title')}
+            subtitle={t('voice.settings.subtitle')}
+            left={<Icon name="live" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/voice')}
+          />
+        </Card>
 
         <SectionHeader title={t('shell.accountSection')} />
         <Card>
