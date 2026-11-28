@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
-| 1 — Foundation | 7 | 0 | 5 | 2 | 🚧 |
+| 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
@@ -72,15 +72,16 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-28:** 8-step onboarding flow (`welcome`, `profile`, `bike`, `contacts`, `permissions/[kind]`, `crash`, `tutorial`, `ready`) with kv resume-from-step persistence, `permissions.ts` (`locationForeground`, `locationBackground`, `motion`, `notifications`, `callPhone`, `contacts`), Android-only auto-dial opt-in (default OFF), `user_safety_settings` migration + pgTAP test, Home "Finish setup" card reading permissions + contacts, and E2E flows (`RG-04`, `denied-permissions`). 180/180 tests (8 new). Open: hosted `user_safety_settings` migration push, RG-04 on device, J1 ≤ 3 min timing.
 - [ ] 🚧 [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
   - **Built 2026-11-28:** `bikes` migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`, storage buckets `avatars/` + `bikes/`, 47-model PK catalogue (`catalogue.ts`), `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, blur validation), `ProfileEdit` (avatar upload), screens (`/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`), `en`+`ur` i18n, 32 new unit tests (212/212 total), E2E `RG-05`. Open: hosted migration push, `supabase test db`, RG-05 on device.
+- [ ] 🚧 [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
+  - **Built 2026-11-28:** `emergency_contacts` + `test_messages` migration (`20261128000004_emergency_contacts.sql`) with max-5 trigger, `help_circle`, owner-only RLS + `0006_contacts_rls.sql`, `contact-test-sms` Edge Function (3/day limit, Twilio + status callback, 4 tests), `normalize.ts` (PK + international E.164), encrypted `cache.ts` (`authStorage`), `ContactsList` (up/down reorder, SMS + Help Circle toggles, 5 s Undo + focus management), `SmsPreview`, `ContactPicker`, `/settings/contacts` screens, `en`+`ur` i18n, unit tests + `RG-06`.
 
-**Next up:** [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md)
+**Next up:** [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md)
 
 ## ⬜ To do
 
 ### Phase 0 — Brand & Design System · [README](phases/phase-0-brand-design-system/README.md)
 
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
-- [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 - [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
@@ -183,3 +184,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-28 | F1.6 Navigation shell & SOS pill built: 5-tab shell with custom blurred TabBar, global SosPill (→ /sos/manual, never dispatches), deep link resolver (dom:// + https://dom.app), push token registration with dedup, Android notification channels (default/ride_alerts/sos_critical MAX+bypassDnd), foreground notification handler + tap routing, deferred link queue, DevGesture (dev only). DB migration: push_tokens + owner-only RLS. Universal link stubs. i18n: tabs/shell/sos/notifications/event in en+ur. 172/172 tests (14 new). Fixed: ESM-only expo-router blocked Jest (lazy-require in openResolvedLink); AndroidImportance needed direct import; ListHeaderComponent null→undefined. PR open. | Claude (AI-assisted, disclosed) |
 | 2026-11-28 | F1.3 Onboarding & permission primers built: 8-step flow (`welcome` → `profile` → `bike` → `contacts` → `permissions/[kind]` → `crash` → `tutorial` → `ready`) with kv resume persistence, unified `permissions.ts` (`realPermissions.ts` wrapper), Android-only auto-dial opt-in (default OFF), `user_safety_settings` migration + `0004_safety_settings_rls.sql`, Home "Finish setup" card, `en`+`ur` i18n, and E2E flows (`RG-04`). 180/180 tests (8 new). | Gemini (AI-assisted, disclosed) |
 | 2026-11-28 | F1.4 Profile & garage built: bikes migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`; storage buckets `avatars/` + `bikes/`; 47-model PK catalogue; `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, inline validation), `ProfileEdit` (avatar upload); screens `/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`; `en`+`ur` i18n (`garage.*`, `profile.*`); unit tests for validation, useActiveBike, BikeForm, ProfileEdit; E2E `RG-05`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-28 | F1.5 Emergency contacts built: `emergency_contacts` + `test_messages` migration (`20261128000004_emergency_contacts.sql`) + `0006_contacts_rls.sql`; `contact-test-sms` Edge Function (3/day limit, Twilio + callback, `handler.test.ts`); `normalize.ts`, encrypted `cache.ts`, `ContactsList`, `ContactForm`, `ContactPicker`, `SmsPreview`, `/settings/contacts/*` screens; `en`+`ur` i18n; unit tests + E2E `RG-06`. | Gemini (AI-assisted, disclosed) |

@@ -513,5 +513,64 @@
       "save": "Save",
       "saveError": "Couldn't save your profile. Your changes are still here — try again."
     }
+  },
+  "contacts": {
+    "title": "Emergency contacts",
+    "youSub": "People DOM alerts on crash or SOS",
+    "emptyTitle": "No emergency contacts yet",
+    "emptyBody": "Add at least one person DOM can alert if something happens.",
+    "chooseFromContacts": "Choose from contacts",
+    "enterManually": "Enter manually",
+    "addContact": "Add contact",
+    "editContact": "Edit contact",
+    "notFound": "Contact not found.",
+    "remove": "Remove",
+    "sendTest": "Send test message",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "removedToast": "{{name}} removed · Undo",
+    "addedToast": "{{name}} added to emergency contacts",
+    "permissionDenied": "Contacts access is off — enter the number manually.",
+    "maxLimitError": "You can add up to 5 emergency contacts.",
+    "maxLimitNote": "Maximum of {{max}} contacts reached.",
+    "addSheet": {
+      "title": "Add emergency contact"
+    },
+    "smsPreview": {
+      "title": "What your contacts receive (SMS preview)",
+      "defaultName": "Ali",
+      "localEmergency": "1122",
+      "sample": "DOM ALERT: {{name}} may have crashed near Murree Rd. Live location: dom.app/l/abc123 . Call him: +92 3xx… If you can't reach him, call {{number}}."
+    },
+    "testSms": {
+      "sending": "Sending…",
+      "delivered": "Delivered ✓",
+      "failed": "Couldn't deliver — check the number"
+    },
+    "relationships": {
+      "family": "Family",
+      "spouse": "Spouse",
+      "friend": "Friend",
+      "buddy": "Riding buddy"
+    },
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Bilal Ahmed",
+      "nameRequired": "Enter a name.",
+      "phoneLabel": "Mobile number",
+      "phoneHelper": "Pakistani (0300 1112233) or international (+44…)",
+      "phoneRequired": "Enter a mobile number.",
+      "phoneInvalid": "Enter a valid mobile number.",
+      "relationshipLabel": "Relationship (optional)",
+      "relationshipCustom": "Custom label",
+      "relationshipPlaceholder": "e.g. Brother",
+      "smsLabel": "Emergency SMS (SOS & crash)",
+      "smsDesc": "Sends your live location if you crash or trigger SOS.",
+      "helpCircleLabel": "Help Circle (\"I've stopped\")",
+      "helpCircleDesc": "Told about non-urgent stops like a puncture or low fuel.",
+      "save": "Save contact",
+      "saveChanges": "Save changes",
+      "saveError": "Couldn't save contact. Please try again."
+    }
   }
 }
