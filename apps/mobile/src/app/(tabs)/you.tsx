@@ -62,6 +62,14 @@ export default function YouTab() {
             left={<Icon name="convoy" size={20} color={c.text2} />}
             onPress={() => router.push('/settings/contacts')}
           />
+          <Divider />
+          <ListItem
+            testID="you-open-safety"
+            title={t('sos.safety.title')}
+            subtitle={t('sos.safety.subtitle')}
+            left={<Icon name="safe" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/safety')}
+          />
         </Card>
 
         {/* Notifications + Settings */}

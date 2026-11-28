@@ -39,12 +39,17 @@ import { startSession, useSession } from '@/features/auth/session';
 import { guardRedirect } from '@/features/auth/routeGuard';
 import { addInboxNotification } from '@/features/notifications/store';
 import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
+import { useRideStore } from '@/features/ride/rideStore';
+import { crashService, startCrashServiceBinding } from '@/features/safety/crashService';
+import { useIncidentStore } from '@/features/safety/incidentStore';
 
-// SIMULATION badge + 3-finger dev gesture (F1.7/F1.6): required only outside production so the minifier strips them
+// SIMULATION badge + 3-finger dev gesture (F1.7/F1.6/F3.1): required only outside production so the minifier strips them
 const SimBadge: () => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimBadge').SimBadge : () => null;
 const DevGesture: ({ children }: { children: ReactNode }) => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevGesture').DevGesture : ({ children }) => children;
+const DevCrashOverlay: () => ReactNode =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevCrashOverlay').DevCrashOverlay : () => null;
 
 void SplashScreen.preventAutoHideAsync();
 // Synchronous boot work runs once at module load (i18n resources are bundled, so init is immediate).
@@ -60,10 +65,31 @@ export default function RootLayout() {
     const stopNet = startNetInfo();
     const stopQueue = startQueueWorker();
     const stopSession = startSession();
+    const stopCrash = startCrashServiceBinding();
+    const unsubCrashTrigger = crashService.subscribeEvents((ev) => {
+      if (ev.type !== 'TRIGGER') return;
+      const sess = useSession.getState();
+      const ride = useRideStore.getState();
+      const lastPt = ride.lastFix;
+      const startedId = useIncidentStore.getState().startCountdown({
+        type: 'crash',
+        userId: sess.userId ?? 'anonymous',
+        riderName: sess.phone ?? 'DOM Rider',
+        riderPhone: sess.phone ?? '',
+        language: 'en',
+        lat: lastPt?.lat ?? null,
+        lng: lastPt?.lng ?? null,
+      });
+      if (startedId) {
+        router.push('/sos/countdown' as never);
+      }
+    });
     return () => {
       stopNet();
       stopQueue();
       stopSession();
+      stopCrash();
+      unsubCrashTrigger();
     };
   }, []);
 
@@ -136,6 +162,7 @@ function AppShell() {
       <AuthGate />
       <RideLocationBridge />
       <SimBadge />
+      <DevCrashOverlay />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>
   );

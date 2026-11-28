@@ -39,6 +39,7 @@ import { VoiceSheet } from '@/features/voice/VoiceSheet';
 import type { VoiceIntent } from '@/features/voice/grammar';
 import { readCachedForecast } from '@/features/weather/weatherApi';
 import { voiceWeatherAlert } from '@/features/weather/riskChips';
+import { crashService } from '@/features/safety/crashService';
 
 const PANEL_COUNT = 3;
 
@@ -160,6 +161,7 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
 
   const handleTouch = useCallback(() => {
     setTouchSeq((n) => n + 1);
+    crashService.recordScreenTouch();
   }, []);
 
   const handleSunToggle = useCallback(() => {

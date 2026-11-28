@@ -47,7 +47,66 @@
     "testNumberNote": "Test build: dials {{number}} instead of real emergency services.",
     "previewDispatch": "Emergency dispatch arrives in F3.2. In a real emergency right now, call {{number}} directly.",
     "previewDispatchNoNumber": "Emergency dispatch arrives in F3.2. Call your local emergency number directly in a real emergency.",
-    "released": "Released early — nothing was sent."
+    "released": "Released early — nothing was sent.",
+    "countdown": {
+      "detected": "CRASH DETECTED",
+      "caption": "Alerting your group and contacts in {{seconds}} seconds",
+      "voicePrompt": "Crash detected. Alerting your group in {{seconds}} seconds. Tap I'm OK if you're fine.",
+      "cancelledVoice": "Glad you're OK. Nothing was sent.",
+      "imOk": "I'M OK",
+      "imOkHint": "Tap or hold anywhere for 1 s to cancel",
+      "sendNow": "Send help now"
+    },
+    "status": {
+      "header": "Help is being requested",
+      "subheader": "DOM is notifying your group and emergency contacts. Emergency services are not automatically dispatched.",
+      "offlineBanner": "No internet. Tap Send to text your contacts from your phone.",
+      "actionsTitle": "What DOM did",
+      "dispatching": "Sending alerts...",
+      "hospitalsTitle": "Nearest hospitals",
+      "noHospitals": "No hospital directory data cached offline.",
+      "call": "Call",
+      "imSafe": "I'm safe",
+      "safeToast": "Marked safe. Follow-up sent.",
+      "callEmergency": "Call {{number}}",
+      "callEmergencyTest": "Call {{number}} (TEST NUMBER)",
+      "noTestNumber": "No test emergency number configured in this build.",
+      "shareAgain": "Share location again",
+      "shareMessage": "SOS: My live location: {{link}}",
+      "actionState": {
+        "sending": "Sending",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "composer_opened": "SMS composer opened",
+        "active": "Live sharing on until you tap I'm safe",
+        "stopped": "Stopped"
+      }
+    },
+    "safety": {
+      "title": "Safety & Crash Detection",
+      "subtitle": "Sensitivity, how it works, incident history",
+      "crashSection": "Crash detection (Free)",
+      "enableCrash": "Detect crashes during rides",
+      "sensitivityLabel": "Sensitivity",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "howItWorksTitle": "How crash detection works",
+      "howItWorksBody": "DOM watches your phone's motion sensors above 20 km/h for a sudden impact, rapid stop, and stillness, then starts a 30-second countdown before alerting your contacts.",
+      "howItWorksLimits": "Limits: requires GPS and motion permissions, phone battery, and cellular signal for automatic SMS/push. False alarms can be cancelled within 30 seconds.",
+      "historyTitle": "Incident history",
+      "historyEmpty": "No incidents recorded.",
+      "crashType": "Crash alert",
+      "manualType": "Manual SOS",
+      "phase": {
+        "idle": "Idle",
+        "countdown": "Countdown",
+        "dispatching": "Dispatching",
+        "dispatched": "Dispatched",
+        "resolved": "Marked safe",
+        "cancelled": "Cancelled"
+      }
+    }
   },
   "tabs": {
     "home": "Home",

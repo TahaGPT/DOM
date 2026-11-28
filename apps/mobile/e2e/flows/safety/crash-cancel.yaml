@@ -1,0 +1,17 @@
+# F3.2 — Crash countdown cancel (RG-14)
+appId: com.dom.app
+tags:
+  - regression
+  - RG-14
+---
+- launchApp
+- openLink: "dom://dev/crash?trace=simulated-lowside"
+- assertVisible:
+    id: "sos-countdown-screen"
+- assertVisible:
+    id: "sos-im-ok"
+- tapOn:
+    id: "sos-im-ok"
+- assertNotVisible:
+    id: "sos-countdown-screen"
+
