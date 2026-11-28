@@ -24,8 +24,8 @@ export default function PreRideScreen() {
       const ok = startRide({ bikeId: null, mode });
       if (!ok) return;
       await startLocationTask('moving');
-      // Navigate to recording HUD (F2.2 will own this screen; stub for now)
-      router.replace('/ride/recording');
+      // Navigate to RideMode HUD (F2.2)
+      router.replace('/ride/ridemode');
     },
     [startRide],
   );

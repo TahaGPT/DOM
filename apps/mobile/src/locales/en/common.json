@@ -606,5 +606,33 @@
     "recoverDiscard": "Discard",
     "distanceKm": "{{km}} km",
     "durationMin": "{{min}} min"
+  },
+  "ridemode": {
+    "speed": "km/h",
+    "distance": "Distance",
+    "movingTime": "Moving time",
+    "lockoutTitle": "Paused while you're moving.",
+    "lockoutBody": "Pull over to continue — or use voice.",
+    "lockoutAction": "Use voice",
+    "rainLock": "Rain lock",
+    "sunMode": "Sun mode",
+    "sunModeHint": "Long-press to toggle Sun mode (high-contrast for sunlight)",
+    "soloRide": "Solo ride",
+    "convoyLabel": "Convoy",
+    "behindLabel": "{{dist}} km behind",
+    "stopHold": "Hold to stop",
+    "alertDismiss": "Dismiss",
+    "panelStats": "Stats",
+    "panelConvoy": "Convoy",
+    "panelMap": "Map",
+    "mapComingSoon": "Map coming soon",
+    "hintPanels": "◁ Panels ▷",
+    "hintRegroup": "↓ Regroup",
+    "hintFuel": "↑ Fuel",
+    "speedSummary": "Speed {{speed}} kilometres per hour",
+    "distanceSummary": "distance {{km}} kilometres",
+    "timeSummary": "time {{time}}",
+    "you": "YOU",
+    "simBadge": "SIM"
   }
 }
