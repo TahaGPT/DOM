@@ -28,7 +28,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
-| 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
+| 3 — Safety | 8 | 0 | 1 | 7 | 🚧 |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
@@ -86,8 +86,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-29:** `/ride/summary/[localId]` (stat grid, auto-title via Photon reverse-geocode with ~1 km cache & offline fallback, notes, visibility picker, Save sync status, Discard confirm + 5 s undo), `ShareCard.tsx` (3 templates `route_art`/`map`/`minimal` × 2 aspects `9:16`/`1:1` + 200 m client-side `trimPolyline`), `/(tabs)/rides` history (month/week totals in `Asia/Karachi` via `useRideHistory`), `/activity/[id]` detail (soft-delete + 5 s undo, Pro-gated GPX 1.1 export), `StopHold` wired to summary, `20261129000001_activities_v2.sql` + `0008_activities_visibility.sql`, `en`+`ur` i18n, 5 unit test suites (43 new tests, 384/384 total), E2E stub `RG-13`. Open: MapLibre route render, photos, `supabase test db`, RG-13 on device.
 - [ ] 🚧 [F2.6 Weather check](phases/phase-2-ride-ridemode/F2.6-weather-check.md) — RG-41
   - **Built 2026-11-29:** `weather` Edge Function (`handler.ts`, `index.ts`, 5 `handler.test.ts` tests via `node:test`: 30-min ~1 km grid cache, 400 validation, 502 error), `riskChips.ts` (rain ≥ 60%, gusts ≥ 40 km/h, heat ≥ 40 °C, visibility < 1 km, `shouldSuggestRainLock`, `voiceWeatherAlert`), `weatherApi.ts` (`useWeather` + `kv` offline fallback), `WeatherLine.tsx` (summary + expandable 6-hr strip + rain-lock suggestion) wired into `PreRideSheet`, `rideStore.rainLockPreferred` → `RideModeHud`, `statusComposer.ts` (`weatherAlert`), `en`+`ur` i18n, 2 new mobile test suites (14 new tests, 398/398 total), E2E stub `RG-41`. Open: event-page forecast (F4.2), Edge Function deploy, RG-41 on device.
+- [ ] 🚧 [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md) — RG-14
+  - **Built 2026-11-29:** `@dom/engine/crash` (`filters.ts`: 1st-order high-pass gravity filter α=0.98, 3-sample median `PeakWindow`, `StillnessVarianceTracker`; `crashDetector.ts`: `IDLE → DISARMED → ARMED (>20 km/h) → IMPACT → DECEL (<5 km/h) → TRIGGER/COOLDOWN` with Low/Medium/High profiles, 2 s screen-touch & >10 km/h movement suppression, 6 `node:test` suites covering state transitions, arming, positive/negative fixtures, suppression, filters), app `safety/crashService.ts` (adaptive 10/50 Hz sampling, `motionHub`+`locationHub` wiring, near-trigger ring buffer `nearTriggerLog.ts`, `crashSettings.ts` with remote kill-switch), `DevCrashOverlay.tsx` (dev-only), `crashService.test.ts` (401/401 app tests). Open: F3.2 countdown & SOS dispatch, real-mount field fixtures, RG-14 on device.
 
-**Next up:** [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md)
+**Next up:** [F3.2 Crash countdown & SOS dispatch](phases/phase-3-safety/F3.2-crash-countdown-sos-dispatch.md)
 
 ## ⬜ To do
 
@@ -98,7 +100,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
-- [ ] [F3.1 Crash detection engine](phases/phase-3-safety/F3.1-crash-detection-engine.md) — RG-14
 - [ ] [F3.2 Crash countdown & SOS dispatch](phases/phase-3-safety/F3.2-crash-countdown-sos-dispatch.md) — RG-14, RG-15
 - [ ] [F3.3 Manual SOS & help menu](phases/phase-3-safety/F3.3-manual-sos.md) — RG-16
 - [ ] [F3.4 Emergency auto-dial & call fallback](phases/phase-3-safety/F3.4-emergency-auto-dial.md) — RG-15
@@ -197,3 +198,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | F2.4 Voice status & commands built: `tts.ts` (priority queue + critical interrupt + caption emitter into `AlertLayer`), `statusComposer.ts` (≤ 4 chunks / ≤ 18 words, `en`+`ur`), `grammar.ts` (en + Roman-Urdu synonyms, `clarify` path), `confirmations.ts` (5 s confirm for `sos`/`stop_ride`), `recognizer.ts` + `dom://dev/voice?say=` injector, `VoiceSheet.tsx` + 72 dp Mic chip on `RideModeHud`, `/settings/voice`, `en`+`ur` i18n, 5 unit test suites (64 new tests, 341/341 total), E2E stub `RG-12`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F2.5 Ride summary, history & share built: `/ride/summary/[localId]` (stat grid, auto-title via Photon reverse-geocode + offline fallback, notes, visibility picker, Save sync status, Discard confirm + 5 s undo), `ShareCard.tsx` (3 templates × 2 aspect ratios + 200 m `trimPolyline`), `/(tabs)/rides` history (month/week totals in `Asia/Karachi`), `/activity/[id]` detail (soft-delete + 5 s undo, Pro-gated GPX 1.1), `StopHold` wired to summary, `20261129000001_activities_v2.sql` + `0008_activities_visibility.sql`, `en`+`ur` i18n, 5 unit test suites (43 new tests, 384/384 total), E2E stub `RG-13`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F2.6 Weather check built: `weather` Edge Function (`handler.ts` + 5 `handler.test.ts` tests, 30-min ~1 km grid cache, 400/502 handling), `riskChips.ts` (rain ≥ 60%, gusts ≥ 40 km/h, heat ≥ 40 °C, visibility < 1 km), `weatherApi.ts` (`useWeather` + `kv` offline cache), `WeatherLine.tsx` in `PreRideSheet` (expandable 6-hr strip + rain-lock suggestion → `rideStore.rainLockPreferred`), `statusComposer.ts` weather alert, `en`+`ur` i18n, 2 mobile test suites (14 new tests, 398/398 total), E2E stub `RG-41`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-29 | F3.1 Crash detection engine built: `@dom/engine/crash` (`filters.ts` high-pass α=0.98 + 3-sample `PeakWindow` + `StillnessVarianceTracker`, `crashDetector.ts` pure state machine with Low/Med/High profiles, 2 s touch & >10 km/h motion suppression, 6 `node:test` suites = 47 total engine tests), `safety/crashService.ts` (adaptive 10/50 Hz sampling, `nearTriggerLog.ts`, `crashSettings.ts` with remote kill-switch), `DevCrashOverlay.tsx` (dev-only), `crashService.test.ts` (401/401 app tests). | Gemini (AI-assisted, disclosed) |

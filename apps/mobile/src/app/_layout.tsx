@@ -39,12 +39,15 @@ import { startSession, useSession } from '@/features/auth/session';
 import { guardRedirect } from '@/features/auth/routeGuard';
 import { addInboxNotification } from '@/features/notifications/store';
 import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
+import { startCrashServiceBinding } from '@/features/safety/crashService';
 
-// SIMULATION badge + 3-finger dev gesture (F1.7/F1.6): required only outside production so the minifier strips them
+// SIMULATION badge + 3-finger dev gesture (F1.7/F1.6/F3.1): required only outside production so the minifier strips them
 const SimBadge: () => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimBadge').SimBadge : () => null;
 const DevGesture: ({ children }: { children: ReactNode }) => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevGesture').DevGesture : ({ children }) => children;
+const DevCrashOverlay: () => ReactNode =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevCrashOverlay').DevCrashOverlay : () => null;
 
 void SplashScreen.preventAutoHideAsync();
 // Synchronous boot work runs once at module load (i18n resources are bundled, so init is immediate).
@@ -60,10 +63,12 @@ export default function RootLayout() {
     const stopNet = startNetInfo();
     const stopQueue = startQueueWorker();
     const stopSession = startSession();
+    const stopCrash = startCrashServiceBinding();
     return () => {
       stopNet();
       stopQueue();
       stopSession();
+      stopCrash();
     };
   }, []);
 
@@ -136,6 +141,7 @@ function AppShell() {
       <AuthGate />
       <RideLocationBridge />
       <SimBadge />
+      <DevCrashOverlay />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>
   );
