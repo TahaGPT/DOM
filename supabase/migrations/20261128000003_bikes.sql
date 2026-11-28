@@ -148,13 +148,20 @@ create policy "bikes: owner delete"
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 5. Add bikes to delete_user_data()
 -- ─────────────────────────────────────────────────────────────────────────────
-create or replace function public.delete_user_data(p_user_id uuid)
-returns void language plpgsql security definer as $$
+create or replace function public.delete_user_data(target uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
 begin
-  -- bikes (hard delete — includes soft-deleted rows)
-  delete from public.bikes where user_id = p_user_id;
-  -- safety settings (from F1.3 migration)
-  delete from public.user_safety_settings where user_id = p_user_id;
-  -- profile row is cascade-deleted by auth.users FK
-end; $$;
+  delete from public.bikes where user_id = target;
+  delete from public.user_safety_settings where user_id = target;
+  delete from public.push_tokens where user_id = target;
+  delete from public.profiles where id = target;
+end;
+$$;
+
+revoke execute on function public.delete_user_data(uuid) from public, anon, authenticated;
+grant execute on function public.delete_user_data(uuid) to service_role;
 
