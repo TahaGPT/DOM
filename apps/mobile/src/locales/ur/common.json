@@ -634,5 +634,49 @@
     "timeSummary": "وقت {{time}}",
     "you": "آپ",
     "simBadge": "SIM"
+  },
+  "gestures": {
+    "undo": "واپس لیں",
+    "cancelled": "منسوخ کر دیا گیا",
+    "notInGroup": "آپ گروپ رائیڈ میں نہیں ہیں",
+    "regroupSent": "ری گروپ پیغام بھیجا گیا",
+    "regroupCancelled": "ری گروپ منسوخ کر دیا گیا",
+    "statusSpoken": "رفتار {{speed}} کلومیٹر فی گھنٹہ، فاصلہ {{km}} کلومیٹر۔",
+    "quickFindNearestFuel": "قریب ترین پیٹرول پمپ: {{name}}، {{dist}} کلومیٹر آگے۔ جانے کے لیے دوبارہ اوپر سوائپ کریں۔",
+    "quickFindNearestEv": "قریب ترین ای وی چارجر: {{name}}، {{dist}} کلومیٹر آگے۔ جانے کے لیے دوبارہ اوپر سوائپ کریں۔",
+    "quickFindBanner": "{{name}} ({{dist}} کلومیٹر) — جانے کے لیے دوبارہ اوپر سوائپ کریں",
+    "quickFindNavigating": "{{name}} کی طرف نیویگیشن شروع ہو رہی ہے۔",
+    "quickFindNone": "قریب کوئی اسٹیشن نہیں ملا۔",
+    "names": {
+      "doubleTap": "ڈبل ٹیپ",
+      "swipeUp": "اوپر سوائپ",
+      "swipeDown": "نیچے سوائپ",
+      "swipeLeft": "بائیں سوائپ",
+      "swipeRight": "دائیں سوائپ"
+    },
+    "actions": {
+      "speakStatus": "اسٹیٹس سنیں",
+      "quickFind": "فیول / ای وی تلاش",
+      "regroup": "ری گروپ",
+      "panelPrev": "پچھلا پینل",
+      "panelNext": "اگلا پینل"
+    },
+    "settings": {
+      "title": "رائیڈ موڈ اشارے",
+      "subtitle": "حساسیت، بٹن اور ٹیوٹوریل",
+      "sensitivityTitle": "اشاروں کی حساسیت",
+      "standard": "عام",
+      "gloves": "دستانے",
+      "sensitivityDesc": "دستانے موڈ موٹے دستانوں کے لیے سوائپ کی حد کم کر دیتا ہے۔",
+      "accessibilityTitle": "کنٹرول اور لے آؤٹ",
+      "showButtons": "ایکشن بٹن دکھائیں",
+      "showButtonsDesc": "رائیڈ موڈ میں ہر اشارے کے لیے بٹن دکھائیں۔",
+      "leftMirror": "بائیں ہاتھ کا آئینہ",
+      "leftMirrorDesc": "بائیں اور دائیں پینل سوائپ کو الٹ دیتا ہے۔",
+      "remapTitle": "اشاروں کی تبدیلی",
+      "proOnly": "پرو فیچر — اشارے بدلنے کے لیے اپ گریڈ کریں۔",
+      "resetMappings": "ڈیفالٹ پر بحال کریں",
+      "replayTutorial": "اشاروں کا ٹیوٹوریل دوبارہ دیکھیں"
+    }
   }
 }

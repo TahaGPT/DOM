@@ -1,0 +1,19 @@
+name: gesture-fuzz
+tags: [ridemode, gestures, fuzz]
+description: |
+  100 random short taps and sub-threshold swipes on RideMode HUD -> 0 actions fired.
+
+steps:
+  - action: navigate
+    target: /ride/ridemode
+    description: Open RideMode HUD
+
+  - action: fuzz_gestures
+    testID: gesture-layer
+    count: 100
+    maxDistanceRatio: 0.25
+    description: Dispatch 100 random short taps/swipes
+
+  - action: assert_no_actions_fired
+    description: Zero gesture actions triggered
+

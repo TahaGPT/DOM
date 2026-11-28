@@ -1,0 +1,61 @@
+name: gestures
+id: RG-11
+tags: [regression, ridemode, gestures]
+description: |
+  RG-11 — RideMode whole-screen gestures:
+  double-tap status, two-step quick-find, regroup + undo, panel swipes, and SOS hold.
+
+steps:
+  - action: navigate
+    target: /ride/pre-ride
+    description: Open pre-ride sheet
+
+  - action: tap
+    testID: pre-ride-start-btn
+    description: Start a simulated group ride
+
+  - action: assert
+    testID: ridemode-screen
+    description: RideMode HUD is visible
+
+  - action: double_tap
+    testID: gesture-layer
+    description: Double-tap speaks status
+
+  - action: swipe_up
+    testID: gesture-layer
+    description: First swipe up shows quick-find banner
+
+  - action: assert
+    testID: alert-banner
+    description: Nearest fuel/EV banner shown
+
+  - action: swipe_up
+    testID: gesture-layer
+    description: Second swipe up within 5 s triggers navigation intent
+
+  - action: swipe_down
+    testID: gesture-layer
+    description: Swipe down sends regroup and shows UNDO bar
+
+  - action: assert
+    testID: regroup-undo-bar
+    description: 72 dp UNDO bar is visible
+
+  - action: tap
+    testID: regroup-undo-button
+    description: Tap UNDO cancels regroup
+
+  - action: swipe_left
+    testID: gesture-layer
+    description: Swipe left switches to Convoy panel
+
+  - action: assert
+    testID: convoy-panel
+    description: Convoy panel is visible
+
+  - action: hold
+    testID: sos-button
+    durationMs: 1000
+    description: Release SOS before 3 s — nothing sent
+

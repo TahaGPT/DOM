@@ -634,5 +634,49 @@
     "timeSummary": "time {{time}}",
     "you": "YOU",
     "simBadge": "SIM"
+  },
+  "gestures": {
+    "undo": "UNDO",
+    "cancelled": "Cancelled",
+    "notInGroup": "Not in a group ride",
+    "regroupSent": "Regroup sent",
+    "regroupCancelled": "Regroup cancelled",
+    "statusSpoken": "Speed {{speed}} kilometres per hour, distance {{km}} kilometres.",
+    "quickFindNearestFuel": "Nearest petrol pump: {{name}}, {{dist}} km ahead on your route. Swipe up again to go.",
+    "quickFindNearestEv": "Nearest EV charger: {{name}}, {{dist}} km ahead on your route. Swipe up again to go.",
+    "quickFindBanner": "{{name}} ({{dist}} km) — swipe up again to go",
+    "quickFindNavigating": "Starting navigation to {{name}}.",
+    "quickFindNone": "No nearby stations found.",
+    "names": {
+      "doubleTap": "Double-tap",
+      "swipeUp": "Swipe up",
+      "swipeDown": "Swipe down",
+      "swipeLeft": "Swipe left",
+      "swipeRight": "Swipe right"
+    },
+    "actions": {
+      "speakStatus": "Speak status",
+      "quickFind": "Find fuel / EV",
+      "regroup": "Regroup",
+      "panelPrev": "Previous panel",
+      "panelNext": "Next panel"
+    },
+    "settings": {
+      "title": "RideMode gestures",
+      "subtitle": "Sensitivity, action buttons, and tutorial",
+      "sensitivityTitle": "Gesture sensitivity",
+      "standard": "Standard",
+      "gloves": "Gloves",
+      "sensitivityDesc": "Gloves mode lowers swipe distance and speed thresholds for winter gloves.",
+      "accessibilityTitle": "Controls & layout",
+      "showButtons": "Show action buttons",
+      "showButtonsDesc": "Show tappable buttons on RideMode for every gesture.",
+      "leftMirror": "Left-handed mirror",
+      "leftMirrorDesc": "Mirrors left and right panel swipes.",
+      "remapTitle": "Custom gesture mapping",
+      "proOnly": "Pro feature — upgrade to re-map gestures.",
+      "resetMappings": "Reset to defaults",
+      "replayTutorial": "Replay gesture tutorial"
+    }
   }
 }
