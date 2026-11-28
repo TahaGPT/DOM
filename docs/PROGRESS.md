@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
-| 1 — Foundation | 7 | 0 | 4 | 3 | 🚧 |
+| 1 — Foundation | 7 | 0 | 5 | 2 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
@@ -70,15 +70,16 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-28:** 5-tab shell (custom blurred TabBar), global SosPill in Header (→ /sos/manual, never dispatches), deep link resolver (dom:// + https://dom.app universal links), push token registration with dedup, Android notification channels (default/ride_alerts/sos_critical), foreground notification handler + tap routing, deferred link queue, DevGesture (dev only). DB migration: `push_tokens` table + RLS + `delete_user_data` (applied to hosted Supabase ✅). Universal link stubs (AASA + assetlinks.json). 172/172 tests (14 new). PR #1 merged ✅. Open: RG-07 on a device; Android fingerprint in assetlinks.json (needs EAS build).
 - [ ] 🚧 [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) — RG-04
   - **Built 2026-11-28:** 8-step onboarding flow (`welcome`, `profile`, `bike`, `contacts`, `permissions/[kind]`, `crash`, `tutorial`, `ready`) with kv resume-from-step persistence, `permissions.ts` (`locationForeground`, `locationBackground`, `motion`, `notifications`, `callPhone`, `contacts`), Android-only auto-dial opt-in (default OFF), `user_safety_settings` migration + pgTAP test, Home "Finish setup" card reading permissions + contacts, and E2E flows (`RG-04`, `denied-permissions`). 180/180 tests (8 new). Open: hosted `user_safety_settings` migration push, RG-04 on device, J1 ≤ 3 min timing.
+- [ ] 🚧 [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
+  - **Built 2026-11-28:** `bikes` migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`, storage buckets `avatars/` + `bikes/`, 47-model PK catalogue (`catalogue.ts`), `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, blur validation), `ProfileEdit` (avatar upload), screens (`/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`), `en`+`ur` i18n, 32 new unit tests (212/212 total), E2E `RG-05`. Open: hosted migration push, `supabase test db`, RG-05 on device.
 
-**Next up:** [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) → [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md)
+**Next up:** [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md)
 
 ## ⬜ To do
 
 ### Phase 0 — Brand & Design System · [README](phases/phase-0-brand-design-system/README.md)
 
 ### Phase 1 — Foundation · [README](phases/phase-1-foundation/README.md)
-- [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
 - [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
@@ -181,3 +182,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-28 | Plan extended from the team's RideMate research (D1A, D3, D4, D5): 7 new features (F2.6 weather, F3.6 Help Circle, F3.7 roadside beacon, F3.8 rescue tag, F4.6 quick messages, F6.5 documents wallet, F6.6 official dues tracker) and additions to F1.5, F2.1, F3.3, F3.5, F5.2, F5.3 and F5.4 (Seen status and replies, confirmed-open check-ins, "used by a rider you know", automatic Last parked). New requirements R9, R10. Skipped by team decision: shared-bike passport, Bluetooth tether, nearby-rider rescue. 51 features, 47 regression flows. | Team decision + Claude (AI-assisted, disclosed) |
 | 2026-11-28 | F1.6 Navigation shell & SOS pill built: 5-tab shell with custom blurred TabBar, global SosPill (→ /sos/manual, never dispatches), deep link resolver (dom:// + https://dom.app), push token registration with dedup, Android notification channels (default/ride_alerts/sos_critical MAX+bypassDnd), foreground notification handler + tap routing, deferred link queue, DevGesture (dev only). DB migration: push_tokens + owner-only RLS. Universal link stubs. i18n: tabs/shell/sos/notifications/event in en+ur. 172/172 tests (14 new). Fixed: ESM-only expo-router blocked Jest (lazy-require in openResolvedLink); AndroidImportance needed direct import; ListHeaderComponent null→undefined. PR open. | Claude (AI-assisted, disclosed) |
 | 2026-11-28 | F1.3 Onboarding & permission primers built: 8-step flow (`welcome` → `profile` → `bike` → `contacts` → `permissions/[kind]` → `crash` → `tutorial` → `ready`) with kv resume persistence, unified `permissions.ts` (`realPermissions.ts` wrapper), Android-only auto-dial opt-in (default OFF), `user_safety_settings` migration + `0004_safety_settings_rls.sql`, Home "Finish setup" card, `en`+`ur` i18n, and E2E flows (`RG-04`). 180/180 tests (8 new). | Gemini (AI-assisted, disclosed) |
+| 2026-11-28 | F1.4 Profile & garage built: bikes migration (`20261128000003_bikes.sql`) with Pro-gate trigger + RLS + `0005_bikes_rls.sql`; storage buckets `avatars/` + `bikes/`; 47-model PK catalogue; `useBikes`, `useActiveBike`, `BikeForm` (progressive disclosure, autocomplete, inline validation), `ProfileEdit` (avatar upload); screens `/you`, `/you/profile`, `/garage`, `/garage/new`, `/garage/[id]`; `en`+`ur` i18n (`garage.*`, `profile.*`); unit tests for validation, useActiveBike, BikeForm, ProfileEdit; E2E `RG-05`. | Gemini (AI-assisted, disclosed) |

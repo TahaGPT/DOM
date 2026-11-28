@@ -1,0 +1,117 @@
+id: add-edit-bike
+tags: [regression, RG-05]
+description: >
+  Garage happy path: add bike via autocomplete → validation error on bad year →
+  fix and save → edit odometer → set as primary → delete with undo.
+  Verifies F1.4 acceptance criteria §7.
+
+steps:
+  - id: open-garage
+    action: tap
+    testID: you-open-garage
+    assert:
+      - testID: garage-screen
+        visible: true
+
+  - id: tap-add-bike
+    action: tap
+    testID: garage-add-btn
+    assert:
+      - testID: new-bike-screen
+        visible: true
+
+  - id: pick-make-honda
+    action: tap
+    testID: new-bike-form-make-Honda
+    assert:
+      - testID: new-bike-form-model-CG 125
+        visible: true
+
+  - id: pick-model-cg125
+    action: tap
+    testID: "new-bike-form-model-CG 125"
+
+  - id: type-invalid-year
+    action: type
+    testID: new-bike-form-year
+    value: "1900"
+
+  - id: blur-year
+    action: blur
+    testID: new-bike-form-year
+    assert:
+      - testID: new-bike-form-year-error
+        visible: true
+        text: "Year must be between 1970 and 2027"
+
+  - id: fix-year
+    action: type
+    testID: new-bike-form-year
+    value: "2021"
+
+  - id: blur-year-valid
+    action: blur
+    testID: new-bike-form-year
+    assert:
+      - testID: new-bike-form-year-error
+        visible: false
+
+  - id: type-odometer
+    action: type
+    testID: new-bike-form-odometer
+    value: "12843"
+
+  - id: submit-new-bike
+    action: tap
+    testID: new-bike-form-submit
+    assert:
+      - testID: garage-screen
+        visible: true
+      - testID: garage-empty
+        visible: false
+
+  - id: tap-edit-bike
+    action: tap
+    testID: garage-edit-{first-bike-id}
+
+  - id: type-higher-odometer
+    action: type
+    testID: edit-bike-form-odometer
+    value: "13000"
+
+  - id: blur-odometer
+    action: blur
+    testID: edit-bike-form-odometer
+    assert:
+      - testID: edit-bike-form-odometer-error
+        visible: false
+
+  - id: save-edit
+    action: tap
+    testID: edit-bike-form-submit
+    assert:
+      - testID: garage-screen
+        visible: true
+
+  - id: set-as-primary
+    action: tap
+    testID: garage-set-primary-{first-bike-id}
+    assert:
+      - testID: garage-primary-{first-bike-id}
+        visible: true
+
+  - id: delete-bike
+    action: tap
+    testID: garage-delete-{first-bike-id}
+    assert:
+      - testID: toast
+        visible: true
+        text: "Bike removed"
+
+  - id: undo-delete
+    action: tap
+    testID: toast-action
+    assert:
+      - testID: garage-bike-{first-bike-id}
+        visible: true
+

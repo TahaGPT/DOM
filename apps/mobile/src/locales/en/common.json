@@ -26,7 +26,10 @@
     "close": "Close",
     "undo": "Undo",
     "retry": "Try again",
-    "loading": "Loading"
+    "loading": "Loading",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "hold": {
     "hint": "Press and hold for {{seconds}} seconds",
@@ -439,6 +442,76 @@
       "turnOn": "Turn on",
       "turnOnLocation": "Turn on location",
       "goHome": "Go to Home"
+    }
+  },
+  "garage": {
+    "title": "Garage",
+    "addBike": "Add bike",
+    "editBike": "Edit bike",
+    "noBike": "No bike added yet",
+    "emptyShort": "Tap to add your first bike",
+    "emptyTitle": "No bikes yet",
+    "emptyBody": "Add your bike so DOM can find the right fuel and track maintenance.",
+    "ridingThis": "Riding this",
+    "activeBikeSub": "{{make}} {{model}}",
+    "setAsPrimary": "Ride this",
+    "primarySet": "{{name}} is now your active bike",
+    "bikeRemoved": "Bike removed · Undo",
+    "bikeNotFound": "Bike not found.",
+    "odometer": "{{km}} km",
+    "range": "range",
+    "deleteBike": "Delete bike",
+    "saveError": "Couldn't save. Please try again.",
+    "proLimitError": "Upgrade to Pro to add more than one bike.",
+    "proSheet": {
+      "title": "Unlimited bikes with Pro",
+      "body": "The free plan includes one bike. Upgrade to Pro to add all your motorcycles and switch between them.",
+      "notNow": "Not now"
+    },
+    "form": {
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "fuelType": "Fuel type",
+      "petrol": "Petrol",
+      "ev": "Electric",
+      "tankLitres": "Tank size (L)",
+      "rangeKm": "Range (km)",
+      "odometer": "Odometer (km)",
+      "engineCc": "Engine size (cc)",
+      "nickname": "Nickname (optional)",
+      "nicknamePlaceholder": "e.g. Blue Thunder",
+      "regNumber": "Registration number",
+      "regPrivate": "Only you can see this.",
+      "colour": "Colour",
+      "colourPlaceholder": "e.g. Black",
+      "moreDetails": "More details",
+      "hideDetails": "Hide details",
+      "otherMake": "Other",
+      "save": "Add bike",
+      "saveChanges": "Save changes"
+    }
+  },
+  "profile": {
+    "anonymous": "Rider",
+    "edit": {
+      "title": "Edit profile",
+      "editProfile": "Edit your profile",
+      "name": "Display name",
+      "nameRequired": "Name is required.",
+      "city": "City",
+      "cityPlaceholder": "e.g. Islamabad",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell other riders about yourself…",
+      "units": "Distance units",
+      "km": "km",
+      "mi": "mi",
+      "publicLabel": "Public profile",
+      "publicDesc": "Other riders can see your name and city on shared rides.",
+      "changeAvatar": "Change photo",
+      "avatarAlt": "Profile photo",
+      "save": "Save",
+      "saveError": "Couldn't save your profile. Your changes are still here — try again."
     }
   }
 }
