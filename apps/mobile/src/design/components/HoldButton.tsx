@@ -149,7 +149,7 @@ export function octagon(s: number, inset = 0): string {
 }
 
 export type SosButtonProps =
-  | { variant: 'pill'; onPress: () => void; testID?: string }
+  | { variant: 'pill'; onPress: () => void; testID?: string; accessibilityHint?: string }
   | { variant: 'ride'; onHoldComplete: () => void; onCancel?: () => void; testID?: string };
 
 /** pill: header shortcut that OPENS the hold screen (never sends directly). ride: 96 dp hold-to-send octagon. */
@@ -162,7 +162,7 @@ export function SosButton(props: SosButtonProps) {
         testID={props.testID}
         accessibilityRole="button"
         accessibilityLabel={t('sos.label')}
-        accessibilityHint={t('sos.pillHint')}
+        accessibilityHint={props.accessibilityHint ?? t('sos.pillHint')}
         onPress={() => {
           haptic.light();
           props.onPress();

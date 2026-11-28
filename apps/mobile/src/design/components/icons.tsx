@@ -7,16 +7,19 @@
 import type { ComponentType } from 'react';
 import Svg, { Circle, Line } from 'react-native-svg';
 import {
+  Bell,
   Bike,
   Check,
   ChevronRight,
   CircleAlert,
   Fuel,
   HardHat,
+  Home,
   Hospital,
   Info,
   ALargeSmall,
   Moon,
+  Settings,
   Sun,
   MapPin,
   Motorbike,
@@ -28,6 +31,7 @@ import {
   ShieldCheck,
   TriangleAlert,
   Undo2,
+  User,
   Users,
   WifiOff,
   Wrench,
@@ -50,6 +54,10 @@ export const ICONS = {
   location: MapPin,
   sos: Octagon,
   // ui / status
+  home: Home,
+  bell: Bell,
+  user: User,
+  settings: Settings,
   check: Check,
   close: X,
   alert: TriangleAlert,

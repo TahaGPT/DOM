@@ -33,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: id,
     supportsTablet: false,
     icon: `${BRAND}/icon-ios-1024.png`,
+    associatedDomains: ['applinks:dom.app'],
   },
   android: {
     package: id,
@@ -41,6 +42,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: `${BRAND}/adaptive-monochrome-1024.png`,
       backgroundColor: BLACK,
     },
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [
+          { scheme: 'https', host: 'dom.app', pathPrefix: '/r' },
+          { scheme: 'https', host: 'dom.app', pathPrefix: '/e' },
+          { scheme: 'https', host: 'dom.app', pathPrefix: '/l' },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
     predictiveBackGestureEnabled: false,
   },
   web: {
@@ -52,6 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-status-bar',
     ['expo-splash-screen', { image: `${BRAND}/splash-icon-1024.png`, imageWidth: 200, resizeMode: 'contain', backgroundColor: BLACK }],
+    ['expo-notifications', { icon: `${BRAND}/notification-icon-96.png`, color: BRAND_ORANGE }],
     'expo-sqlite',
     'expo-localization',
     'expo-secure-store',

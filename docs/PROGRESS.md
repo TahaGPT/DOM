@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
-| 1 — Foundation | 7 | 0 | 3 | 4 | 🚧 |
+| 1 — Foundation | 7 | 0 | 4 | 3 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
@@ -66,6 +66,7 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
   - **Built 2026-11-27:** GPS/motion hub (every feature reads sensors through it), replay 1–20×, 7 synthetic fixtures, GPX tool, bot convoy with commands, dev menu, `dom://dev/*` links, SIMULATION badge, lint rule, production-strip check (passing). Open: bots on a second device (F4.4), real recorded fixtures, RG-08 on a device.
 - [ ] 🚧 [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03 · code + tests done; migration + `delete-account` live on the hosted project; phone provider, Google/Apple (dashboard) and device run pending
+- [ ] 🚧 [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
 
 **Next up:** [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) → [F1.3 Onboarding](phases/phase-1-foundation/F1.3-onboarding-permissions.md)
 
@@ -77,7 +78,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) — RG-04
 - [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
 - [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
-- [ ] [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 - [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09

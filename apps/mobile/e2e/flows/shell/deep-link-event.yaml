@@ -1,0 +1,10 @@
+# Deep link dom://event/<id> opens the event screen (F1.6)
+appId: app.dom.rider.dev
+---
+- openLink: dom://event/seeded-ride-1
+- extendedWaitUntil:
+    visible:
+      id: event-screen
+    timeout: 8000
+- assertVisible: 'Ride ID: seeded-ride-1'
+
