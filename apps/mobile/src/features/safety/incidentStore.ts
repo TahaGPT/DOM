@@ -59,7 +59,7 @@ export type ActiveIncident = IncidentContext & {
 
 export type IncidentHistoryEntry = {
   id: string;
-  type: 'crash' | 'manual';
+  type: 'crash' | 'manual' | 'assist';
   phase: IncidentPhase;
   triggeredAt: string;
   dispatchedAt: string | null;
@@ -99,6 +99,8 @@ export type IncidentStore = {
   active: ActiveIncident | null;
   history: IncidentHistoryEntry[];
   startCountdown: (ctx: IncidentContext, dispatchDeps?: DispatchDeps) => string | null;
+  dispatchNow: (ctx: IncidentContext, dispatchDeps?: DispatchDeps) => Promise<string | null>;
+  recordAssistIncident: (helpType: string, place?: string | null) => void;
   tickCountdown: () => void;
   cancelCountdown: () => void;
   sendNow: (dispatchDeps?: DispatchDeps) => Promise<void>;
@@ -154,6 +156,51 @@ export const useIncidentStore = create<IncidentStore>((set, get) => ({
     }, 1000);
 
     return id;
+  },
+
+  async dispatchNow(ctx, dispatchDeps) {
+    const cur = get().active;
+    if (
+      cur &&
+      (cur.phase === 'countdown' || cur.phase === 'dispatching' || cur.phase === 'dispatched')
+    ) {
+      return null;
+    }
+
+    clearTimer();
+    const id = makeUuid();
+    const triggeredAt = new Date().toISOString();
+    const incident: ActiveIncident = {
+      ...ctx,
+      id,
+      phase: 'dispatching',
+      secondsRemaining: 0,
+      triggeredAt,
+      dispatchedAt: null,
+      resolvedAt: null,
+      liveTrackToken: null,
+      offlineFallbackOpened: false,
+      actions: [],
+    };
+    set({ active: incident });
+    await get().dispatchActive(dispatchDeps);
+    return id;
+  },
+
+  recordAssistIncident(helpType, place = null) {
+    const nowIso = new Date().toISOString();
+    const entry: IncidentHistoryEntry = {
+      id: makeUuid(),
+      type: 'assist',
+      phase: 'resolved',
+      triggeredAt: nowIso,
+      dispatchedAt: null,
+      resolvedAt: nowIso,
+      place: place ? `${helpType} · ${place}` : helpType,
+    };
+    const nextHistory = [entry, ...get().history];
+    saveHistory(nextHistory);
+    set({ history: nextHistory });
   },
 
   tickCountdown() {

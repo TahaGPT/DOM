@@ -79,7 +79,11 @@ export default function SafetySettingsScreen() {
                 {idx > 0 ? <Divider /> : null}
                 <View style={{ paddingVertical: space[2], gap: 2 }}>
                   <AppText variant="body">
-                    {item.type === 'manual' ? t('sos.safety.manualType') : t('sos.safety.crashType')}
+                    {item.type === 'manual'
+                      ? t('sos.safety.manualType')
+                      : item.type === 'assist'
+                        ? t('sos.safety.assistType')
+                        : t('sos.safety.crashType')}
                     {` · ${t(`sos.safety.phase.${item.phase}`)}`}
                   </AppText>
                   <AppText variant="caption" tone="text3">

@@ -1,0 +1,18 @@
+# F3.3 — Manual SOS hold & cancel (RG-16)
+appId: com.dom.app
+tags:
+  - regression
+  - RG-16
+---
+- launchApp
+- tapOn:
+    id: "sos-pill"
+- assertVisible:
+    id: "sos-manual-screen"
+- longPressOn:
+    id: "sos-hold-button"
+- assertVisible:
+    id: "sos-status-screen"
+- tapOn:
+    id: "sos-im-safe"
+
