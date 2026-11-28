@@ -1,103 +1,95 @@
--- pgTAP tests for F1.4 bikes RLS: owner-only access, one primary per owner, free limit
+-- F1.4: bikes RLS (owner-only), one primary per owner, free limit, and delete_user_data cleanup.  Run: pnpm test:db
 begin;
-select plan(10);
+create extension if not exists pgtap with schema extensions;
+select plan(11);
 
--- ─── helpers ──────────────────────────────────────────────────────────────────
--- create two test users
-select tests.create_supabase_user('alice', 'alice@test.com');
-select tests.create_supabase_user('bob',   'bob@test.com');
+insert into auth.users (id, instance_id, aud, role, phone, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000097', now(), now()),
+       ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000098', now(), now());
 
--- ─── 1. Alice can insert a bike ───────────────────────────────────────────────
-select tests.authenticate_as('alice');
-select lives_ok(
-  $$insert into public.bikes(user_id, make, model, year, fuel_type, odometer_km, is_primary)
-    values (tests.get_supabase_uid('alice'), 'Honda', 'CG 125', 2021, 'petrol', 0, true)$$,
-  'alice can insert first bike'
-);
+-- ─── 1–3. Alice inserts her first bike, hits free limit on 2nd, sees only hers ─
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 
--- ─── 2. Free limit: Alice cannot insert a second bike ─────────────────────────
-select throws_like(
-  $$insert into public.bikes(user_id, make, model, year, fuel_type, odometer_km, is_primary)
-    values (tests.get_supabase_uid('alice'), 'Yamaha', 'YBR 125', 2022, 'petrol', 0, false)$$,
-  '%PRO_LIMIT_BIKES%',
-  'alice cannot insert second bike on free tier'
-);
+select lives_ok($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  values ('11111111-1111-1111-1111-111111111111', 'Honda', 'CG 125', 2021, 'petrol', 0, true)
+$$, 'alice can insert first bike');
 
--- ─── 3. Alice can read her own bike ───────────────────────────────────────────
+select throws_like($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  values ('11111111-1111-1111-1111-111111111111', 'Yamaha', 'YBR 125', 2022, 'petrol', 0, false)
+$$, '%PRO_LIMIT_BIKES%', 'alice cannot insert second bike on free tier');
+
 select is(
-  (select count(*) from public.bikes where user_id = tests.get_supabase_uid('alice')),
-  1::bigint,
+  (select count(*)::int from public.bikes where user_id = '11111111-1111-1111-1111-111111111111'),
+  1,
   'alice sees exactly her 1 bike'
 );
 
--- ─── 4. Bob cannot see Alice's bike ───────────────────────────────────────────
-select tests.authenticate_as('bob');
+-- ─── 4–7. Bob cannot see Alice's bike; inserts his own; single primary check ──
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+
 select is(
-  (select count(*) from public.bikes where user_id = tests.get_supabase_uid('alice')),
-  0::bigint,
+  (select count(*)::int from public.bikes where user_id = '11111111-1111-1111-1111-111111111111'),
+  0,
   'bob cannot see alices bikes'
 );
 
--- ─── 5. Bob can insert his own bike ───────────────────────────────────────────
-select lives_ok(
-  $$insert into public.bikes(user_id, make, model, year, fuel_type, odometer_km, is_primary)
-    values (tests.get_supabase_uid('bob'), 'Suzuki', 'GS 150', 2020, 'petrol', 500, true)$$,
-  'bob can insert his first bike'
-);
+select lives_ok($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  values ('22222222-2222-2222-2222-222222222222', 'Suzuki', 'GS 150', 2020, 'petrol', 500, true)
+$$, 'bob can insert his first bike');
 
--- ─── 6. Only one primary per user ─────────────────────────────────────────────
--- Soft-delete Bob's first bike then insert a second
-select tests.authenticate_as('bob');
-update public.bikes set deleted_at = now() where user_id = tests.get_supabase_uid('bob');
+update public.bikes set deleted_at = now() where user_id = '22222222-2222-2222-2222-222222222222';
 
-select lives_ok(
-  $$insert into public.bikes(user_id, make, model, year, fuel_type, odometer_km, is_primary)
-    values (tests.get_supabase_uid('bob'), 'Jolta', 'JE-70L', 2023, 'ev', 0, true)$$,
-  'bob can insert second bike after soft-deleting first (unique index ignores deleted)'
-);
+select lives_ok($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  values ('22222222-2222-2222-2222-222222222222', 'Jolta', 'JE-70L', 2023, 'ev', 0, true)
+$$, 'bob can insert second bike after soft-deleting first');
 
--- Now restore first bike and try to set it as primary too — unique index should fire
-select throws_ok(
-  $$update public.bikes set deleted_at = null, is_primary = true
-    where user_id = tests.get_supabase_uid('bob') and make = 'Suzuki'$$,
-  '23505',
-  null,
-  'cannot have two primary bikes for same user'
-);
+select throws_ok($$
+  update public.bikes set deleted_at = null, is_primary = true
+  where user_id = '22222222-2222-2222-2222-222222222222' and make = 'Suzuki'
+$$, '23505', null, 'cannot have two primary bikes for same user');
 
--- ─── 7. Bob cannot update Alice's bike ────────────────────────────────────────
+-- ─── 8–10. Soft-delete, re-insert, and registration number privacy ────────────
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+
+select lives_ok($$
+  update public.bikes set deleted_at = now() where user_id = '11111111-1111-1111-1111-111111111111'
+$$, 'alice can soft-delete her bike');
+
+select lives_ok($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  values ('11111111-1111-1111-1111-111111111111', 'United', 'US 70', 2022, 'petrol', 100, true)
+$$, 'alice can add a new bike after soft-deleting the previous one');
+
+update public.bikes set reg_number = 'ABC-123'
+where user_id = '11111111-1111-1111-1111-111111111111' and deleted_at is null;
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+
 select is(
-  (select count(*) from public.bikes
-   where user_id = tests.get_supabase_uid('alice')),
-  0::bigint,
-  'bob cannot read alices bike to update it'
-);
-
--- ─── 8. Alice can soft-delete her own bike ────────────────────────────────────
-select tests.authenticate_as('alice');
-select lives_ok(
-  $$update public.bikes set deleted_at = now()
-    where user_id = tests.get_supabase_uid('alice')$$,
-  'alice can soft-delete her bike'
-);
-
--- ─── 9. After soft-delete Alice can insert again (limit counts only active) ───
-select lives_ok(
-  $$insert into public.bikes(user_id, make, model, year, fuel_type, odometer_km, is_primary)
-    values (tests.get_supabase_uid('alice'), 'United', 'US 70', 2022, 'petrol', 100, true)$$,
-  'alice can add a new bike after soft-deleting the previous one'
-);
-
--- ─── 10. reg_number is never visible to other users ──────────────────────────
--- Alice adds reg_number; Bob must not be able to read it
-update public.bikes set reg_number = 'ABC-123' where user_id = tests.get_supabase_uid('alice') and deleted_at is null;
-select tests.authenticate_as('bob');
-select is(
-  (select count(*) from public.bikes where user_id = tests.get_supabase_uid('alice') and reg_number is not null),
-  0::bigint,
+  (select count(*)::int from public.bikes where user_id = '11111111-1111-1111-1111-111111111111' and reg_number is not null),
+  0,
   'bob cannot read alices registration number'
+);
+
+-- ─── 11. delete_user_data removes bikes cleanly ───────────────────────────────
+reset role;
+select public.delete_user_data('11111111-1111-1111-1111-111111111111');
+select is(
+  (select count(*)::int from public.bikes where user_id = '11111111-1111-1111-1111-111111111111'),
+  0,
+  'delete_user_data removes the riders bikes'
 );
 
 select * from finish();
 rollback;
-
