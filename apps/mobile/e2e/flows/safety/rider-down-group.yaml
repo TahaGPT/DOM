@@ -1,0 +1,15 @@
+# F3.5 — Rider-down group alert & I'm going responder (RG-18)
+appId: com.dom.app
+tags:
+  - regression
+  - RG-18
+---
+- launchApp
+- openLink: "dom://dev/bot/1/crash"
+- assertVisible:
+    id: "rider-down-screen"
+- tapOn:
+    id: "rider-down-going"
+- assertVisible:
+    id: "rider-down-responders"
+

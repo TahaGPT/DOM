@@ -1,0 +1,43 @@
+name: RG-42 Help Circle flow
+description: >
+  Stopped rider uses Help Circle: selects person → problem → sees countdown
+  → cancels → re-selects → sent → simulated Seen + reply → I'm moving
+
+tags: [regression, RG-42]
+
+steps:
+  - action: navigate
+    to: /sos/help-circle
+  - action: assert
+    testID: help-circle-screen
+  - action: tap
+    testID: tile-c-bilal
+  - action: tap
+    testID: help-circle-next
+  - action: assert
+    testID: problem-screen
+  - action: tap
+    testID: problem-puncture
+  - action: assert
+    testID: countdown-screen
+  - action: tap
+    testID: cancel-button
+  - action: assert
+    testID: problem-screen
+    comment: cancel returns to problem without sending
+  - action: tap
+    testID: problem-fuel
+  - action: assert
+    testID: countdown-screen
+  - action: wait
+    ms: 6000
+    comment: let countdown reach 0 and auto-dispatch
+  - action: assert
+    testID: sent-screen
+  - action: assert
+    testID: status-chips
+  - action: tap
+    testID: im-moving-button
+  - action: assert
+    testID: closed-screen
+

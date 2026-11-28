@@ -24,6 +24,7 @@ import {
 import { resolveEmergencyNumber } from './emergencyNumber';
 import { useIncidentStore } from './incidentStore';
 import { buildMapLink } from './messages';
+import { SharingPill } from './SharingPill';
 
 export type StatusScreenProps = {
   incidentId: string;
@@ -58,6 +59,9 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
   const offlineFallback = active?.id === incidentId ? active.offlineFallbackOpened : false;
   const lat = active?.id === incidentId ? active.lat : null;
   const lng = active?.id === incidentId ? active.lng : null;
+  const liveTrackToken = active?.id === incidentId ? active.liveTrackToken : null;
+  const isResolved = active?.id === incidentId && active.phase === 'resolved';
+  const hasGroup = Boolean(active?.id === incidentId && active.eventId);
   const resolvedEmerg = resolveEmergencyNumber({ location: { lat, lng } });
 
   useEffect(() => {
@@ -162,6 +166,14 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
             </AppText>
           </View>
         </View>
+
+        {liveTrackToken && !isResolved ? (
+          <SharingPill
+            contactCount={actions.filter((a) => a.kind === 'sms' || a.kind === 'sms_native').length}
+            hasGroup={hasGroup}
+            onStop={() => void handleMarkSafe()}
+          />
+        ) : null}
 
         {resolvedEmerg.motorwayName ? (
           <Card testID="sos-motorway-notice">

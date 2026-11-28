@@ -28,7 +28,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
-| 3 — Safety | 8 | 0 | 4 | 4 | 🚧 |
+| 3 — Safety | 8 | 0 | 5 | 3 | 🚧 |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
@@ -95,7 +95,12 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F3.4 Emergency auto-dial & call fallback](phases/phase-3-safety/F3.4-emergency-auto-dial.md) — RG-15
   - **Built 2026-11-29:** Local `modules/auto-dial` Expo module (`AutoDialModule.kt` `ACTION_CALL` + speakerphone, `AutoDialModule.swift` stub, TS bindings + `bindings.test.ts`); `CALL_PHONE` permission in `app.config.ts`; `pk-motorways.geojson` / `pk-motorways.json` + `motorway.ts` ray-casting lookup (M-1..M-5, M-9); `emergencyNumber.ts` (`resolveEmergencyNumber` with non-prod TEST guard first, then prod custom > motorway 130 > 1122); `emergencyCall.ts` wired into `dispatch.ts` + motorway notice on `StatusScreen.tsx`; `/settings/safety` emergency number section (Android opt-in, Auto/Custom, labelled Test call); `en`+`ur` i18n, 4 new test suites (426/426 app tests, prod bundle clean), E2E stub `emergency-number-settings`. Open: EAS native build for `AutoDialModule` + RG-15 on device.
 
-**Next up:** [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md)
+- [ ] 🚧 [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md) — RG-17, RG-18
+  - **Built 2026-11-29:** `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 `handler.test.ts` tests); `apps/live` (`index.html`, `staleness.ts`, 2 `node:test` suites); `livePublisher.ts` (10 s moving / 30 s stationary, 60 s DB upsert); `SharingPill.tsx` on `StatusScreen`; `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`; `en`+`ur` i18n; 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. Open: `apps/live` static deploy, `supabase test db` (0010), hosted migration/function deploy, RG-17/RG-18 on device. (AI-assisted, disclosed)
+- [ ] 🚧 [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42
+  - **Built 2026-11-29:** `20261129000004_help_requests.sql` + `0011_help_requests_rls.sql` + `delete_user_data()` update; `help-dispatch` Edge Function (`handler.ts`, `index.ts`, 6 `handler.test.ts` tests: idempotent `clientId`, push/sms/composer routing, `?action=close`, Twilio callback); `statusLadder.ts` (monotonic ladder with timestamps), `problemToCategory.ts`, `useHelpRequest.ts` (5 s countdown, Realtime recipient status), `HelpCircleFlow.tsx` (screens 1–5 + empty/offline states) replacing `/sos/help-circle` placeholder; `en`+`ur` i18n; 3 new mobile test suites + E2E stub `RG-42`. Open: `supabase test db` (0011), hosted migration/function deploy, F5.2 open-now nearby integration, app shortcut + Android notification action, RG-42 on device. (AI-assisted, disclosed)
+
+**Next up:** [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md)
 
 ## ⬜ To do
 
@@ -106,8 +111,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
-- [ ] [F3.5 Live-tracking link & rider-down alerts](phases/phase-3-safety/F3.5-live-tracking-rider-down-alerts.md) — RG-17, RG-18
-- [ ] [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42 · *new 2026-11-28*
 - [ ] [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md) — RG-43 · *new 2026-11-28*
 - [ ] [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44 · *new 2026-11-28*
 
@@ -205,3 +208,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | F3.2 Crash countdown & SOS dispatch built: `20261129000002_incidents.sql` (`incidents`, `incident_actions`, `live_tracks`, RLS, Realtime, `delete_user_data`) + `0009_incidents_rls.sql`; `sos-dispatch` Edge Function (idempotent dispatch, 2 h live token, Twilio SMS + callback, Expo push, `?action=resolve` follow-up, 3 `handler.test.ts` tests); `incidentStore.ts`, `dispatch.ts` (3 s retry + 10 s/offline `expo-sms` fallback), `alarm.ts`, `messages.ts`, `CountdownScreen.tsx` (`/sos/countdown`), `StatusScreen.tsx` (`/sos/status/[incidentId]`), `/settings/safety`, `en`+`ur` i18n, 5 mobile test suites (413/413 app tests, 16/16 function tests, prod bundle clean), E2E stubs `RG-14`/`RG-15`/`crash-offline`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F3.3 Manual SOS & help menu built: `incidentStore.dispatchNow` + `recordAssistIncident`, `ManualSos.tsx` (`/sos/manual`), `HelpMenu.tsx` (stationary < 5 km/h, emergency → full SOS, non-urgent → `/sos/help-circle?problem=...` per §14), `nonEmergency.ts`, `LocationPreview.tsx`, `/sos/help-circle`, RideMode inline SOS wired to `dispatchNow`, `en`+`ur` i18n, 4 new mobile test suites (419/419 app tests, prod bundle clean), E2E stubs `RG-16` + `help-flat-tyre`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F3.4 Emergency auto-dial & call fallback built: local `modules/auto-dial` (`AutoDialModule.kt`/`swift`, TS bindings + `bindings.test.ts`), `CALL_PHONE` in `app.config.ts`, `pk-motorways.geojson` + `motorway.ts` point-in-polygon, `emergencyNumber.ts` (non-prod TEST guard first), `emergencyCall.ts` wired to `dispatch.ts` + `StatusScreen.tsx` motorway notice, `/settings/safety` emergency number controls, `en`+`ur` i18n, 4 new test suites (426/426 app tests, prod bundle clean), E2E stub `emergency-number-settings`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-29 | F3.5 Live-tracking link & rider-down alerts built: `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 tests); `apps/live` (`index.html`, `staleness.ts`, 2 test suites); `livePublisher.ts`, `SharingPill.tsx`, `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`, `sos-dispatch` payload update, `en`+`ur` i18n, 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. | Gemini (AI-assisted, disclosed) |

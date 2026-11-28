@@ -1,0 +1,18 @@
+# F3.5 — Live-tracking link & Seen/Reply (RG-17)
+appId: com.dom.app
+tags:
+  - regression
+  - RG-17
+---
+- launchApp
+- tapOn:
+    id: "sos-pill"
+- longPressOn:
+    id: "sos-hold-button"
+- assertVisible:
+    id: "sos-status-screen"
+- assertVisible:
+    id: "sharing-indicator-pill"
+- tapOn:
+    id: "sos-im-safe"
+
