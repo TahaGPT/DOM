@@ -1,0 +1,108 @@
+name: summary-history-share
+tags: [regression, RG-13]
+description: >
+  Finish a simulated ride → edit title → Save → "Ride saved ✓" → Share (card preview visible)
+  → History shows the ride + totals → open detail → delete → undo
+
+steps:
+  - id: start-sim-ride
+    action: inject-sim-event
+    event: { type: start_ride, mode: solo }
+
+  - id: inject-fixes
+    action: inject-sim-event
+    event: { type: gps_sequence, points: 20, speed_kmh: 40 }
+
+  - id: stop-ride
+    action: hold
+    testID: stop-hold-button
+    durationMs: 1200
+    expect:
+      screen: summary-screen
+
+  - id: title-visible
+    action: assert
+    testID: title-field
+    property: visible
+
+  - id: stat-grid-visible
+    action: assert
+    testID: stat-grid
+    property: visible
+
+  - id: edit-title
+    action: type
+    testID: title-field
+    text: 'Sunday morning run'
+
+  - id: save-ride
+    action: tap
+    testID: save-button
+    expect:
+      testID: saved-banner
+      property: visible
+      timeout: 2000
+
+  - id: saved-banner-text
+    action: assert
+    testID: saved-banner
+    containsText: 'Ride saved'
+
+  - id: tap-share
+    action: tap
+    testID: share-button
+    expect:
+      testID: share-dialog
+      property: visible
+
+  - id: share-card-visible
+    action: assert
+    testID: share-card
+    property: visible
+
+  - id: close-share
+    action: tap
+    testID: share-dialog-cancel
+
+  - id: tap-done
+    action: tap
+    testID: done-button
+    expect:
+      screen: rides-screen
+
+  - id: history-shows-ride
+    action: assert
+    testID: rides-screen
+    containsText: 'Sunday morning run'
+
+  - id: tap-ride-item
+    action: tap
+    testIDPattern: 'ride-item-.*'
+    expect:
+      screen: activity-detail
+
+  - id: detail-stats-visible
+    action: assert
+    testID: detail-stats
+    property: visible
+
+  - id: tap-delete
+    action: tap
+    testID: delete-button
+    expect:
+      testID: delete-dialog
+      property: visible
+
+  - id: confirm-delete
+    action: tap
+    testID: delete-dialog-confirm
+    expect:
+      toast: 'Ride deleted'
+      undoAvailable: true
+
+  - id: undo-delete
+    action: tap
+    toastUndo: true
+    expect:
+      screen: activity-detail
+

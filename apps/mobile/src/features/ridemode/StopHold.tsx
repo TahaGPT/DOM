@@ -22,8 +22,12 @@ export function StopHold() {
 
   const handleStop = useCallback(async () => {
     await stopLocationTask();
-    stopRide();
-    router.replace('/(tabs)/ride');
+    const activity = stopRide();
+    if (activity?.clientId) {
+      router.replace(`/ride/summary/${activity.clientId}`);
+    } else {
+      router.replace('/(tabs)/ride');
+    }
   }, [stopRide]);
 
   return (
