@@ -1,0 +1,20 @@
+# F3.2 — Crash countdown expiry & SOS dispatch (RG-15)
+appId: com.dom.app
+tags:
+  - regression
+  - RG-15
+---
+- launchApp
+- openLink: "dom://dev/crash?trace=simulated-lowside"
+- assertVisible:
+    id: "sos-countdown-screen"
+- waitForAnimationToEnd
+- tapOn:
+    id: "sos-send-now"
+- assertVisible:
+    id: "sos-status-screen"
+- assertVisible:
+    id: "sos-status-header"
+- tapOn:
+    id: "sos-im-safe"
+

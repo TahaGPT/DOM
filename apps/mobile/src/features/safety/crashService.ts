@@ -21,6 +21,7 @@ import {
 import { locationHub, motionHub } from '@/sim/sensors';
 import { useRideStore } from '@/features/ride/rideStore';
 import { useCrashSettings } from './crashSettings';
+import { registerCrashResetter } from './incidentStore';
 import { recordNearTrigger } from './nearTriggerLog';
 
 export type SamplingRateListener = (hz: 0 | 10 | 50) => void;
@@ -115,6 +116,7 @@ export const crashService = new CrashService(useCrashSettings.getState().sensiti
 
 /** Starts reactive binding to `useRideStore` + `useCrashSettings` (called once at app root). */
 export function startCrashServiceBinding(): () => void {
+  registerCrashResetter(() => crashService.resetAfterAlert());
   const sync = () => {
     const rideStatus = useRideStore.getState().status;
     const active = rideStatus === 'recording' || rideStatus === 'paused';

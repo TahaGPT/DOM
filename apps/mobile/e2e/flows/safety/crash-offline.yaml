@@ -1,0 +1,13 @@
+# F3.2 — Offline crash dispatch opens native SMS composer
+appId: com.dom.app
+---
+- launchApp
+- setAirplaneMode: true
+- openLink: "dom://dev/crash?trace=simulated-lowside"
+- assertVisible:
+    id: "sos-countdown-screen"
+- tapOn:
+    id: "sos-send-now"
+- assertVisible:
+    id: "sos-offline-banner"
+
