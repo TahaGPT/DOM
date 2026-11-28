@@ -1,0 +1,17 @@
+# F3.3 — Non-urgent flat tyre help flow
+appId: com.dom.app
+---
+- launchApp
+- tapOn:
+    id: "sos-pill"
+- assertVisible:
+    id: "help-tile-flat_tyre"
+- tapOn:
+    id: "help-tile-flat_tyre"
+- assertVisible:
+    id: "help-circle-screen"
+- assertVisible:
+    id: "location-preview-card"
+- tapOn:
+    id: "help-send-button"
+

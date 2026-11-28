@@ -1,0 +1,10 @@
+{
+  "platforms": ["android", "ios"],
+  "android": {
+    "modules": ["com.dom.autodial.AutoDialModule"]
+  },
+  "ios": {
+    "modules": ["AutoDialModule"]
+  }
+}
+

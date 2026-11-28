@@ -21,6 +21,7 @@ import {
   type IncidentActionItem,
   type NearestHospital,
 } from './dispatch';
+import { resolveEmergencyNumber } from './emergencyNumber';
 import { useIncidentStore } from './incidentStore';
 import { buildMapLink } from './messages';
 
@@ -57,6 +58,7 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
   const offlineFallback = active?.id === incidentId ? active.offlineFallbackOpened : false;
   const lat = active?.id === incidentId ? active.lat : null;
   const lng = active?.id === incidentId ? active.lng : null;
+  const resolvedEmerg = resolveEmergencyNumber({ location: { lat, lng } });
 
   useEffect(() => {
     let mounted = true;
@@ -160,6 +162,25 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
             </AppText>
           </View>
         </View>
+
+        {resolvedEmerg.motorwayName ? (
+          <Card testID="sos-motorway-notice">
+            <View style={{ gap: space[2] }}>
+              <AppText variant="body">
+                {t('sos.status.motorwayNotice', { name: resolvedEmerg.motorwayName })}
+              </AppText>
+              <Button
+                testID="sos-call-1122-instead"
+                label={t('sos.status.call1122Instead')}
+                variant="secondary"
+                onPress={() => {
+                  const num = emerg.isTest ? emerg.number : '1122';
+                  if (num) void Linking.openURL(`tel:${num}`);
+                }}
+              />
+            </View>
+          </Card>
+        ) : null}
 
         {offlineFallback ? (
           <Card testID="sos-offline-banner">

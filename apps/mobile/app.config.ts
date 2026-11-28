@@ -40,6 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: id,
+    permissions: ['android.permission.CALL_PHONE'],
     adaptiveIcon: {
       foregroundImage: `${BRAND}/adaptive-foreground-1024.png`,
       monochromeImage: `${BRAND}/adaptive-monochrome-1024.png`,
