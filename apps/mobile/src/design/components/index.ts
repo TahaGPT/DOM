@@ -10,3 +10,4 @@ export { ToastProvider, useToast, useOptionalToast, TOAST_MS, UNDO_TOAST_MS, typ
 export { Skeleton, EmptyState, ErrorState, OfflineBanner, HudNumber } from './States';
 export { Icon, ICONS, TyreIcon, type IconName } from './icons';
 export { ThemeToggle, TextSizeControl, Switch, type TextScale } from './Toggles';
+export { TabBar } from './TabBar';

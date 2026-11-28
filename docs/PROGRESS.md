@@ -26,7 +26,7 @@ This is the **single source of truth** for what's done, what's in progress and w
 | Phase | Features | ✅ Done | 🚧 In progress | ⬜ To do | Phase status |
 |---|---|---|---|---|---|
 | 0 — Brand & Design System | 3 | 0 | 3 | 0 | 🚧 |
-| 1 — Foundation | 7 | 0 | 3 | 4 | 🚧 |
+| 1 — Foundation | 7 | 0 | 4 | 3 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 0 | 6 | ⬜ |
 | 3 — Safety | 8 | 0 | 0 | 8 | ⬜ |
 | 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
@@ -66,8 +66,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F1.7 Simulation harness](phases/phase-1-foundation/F1.7-dev-simulation-harness.md) — RG-08
   - **Built 2026-11-27:** GPS/motion hub (every feature reads sensors through it), replay 1–20×, 7 synthetic fixtures, GPX tool, bot convoy with commands, dev menu, `dom://dev/*` links, SIMULATION badge, lint rule, production-strip check (passing). Open: bots on a second device (F4.4), real recorded fixtures, RG-08 on a device.
 - [ ] 🚧 [F1.2 Authentication](phases/phase-1-foundation/F1.2-authentication.md) — RG-03 · code + tests done; migration + `delete-account` live on the hosted project; phone provider, Google/Apple (dashboard) and device run pending
+- [ ] 🚧 [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
+  - **Built 2026-11-28:** 5-tab shell (custom blurred TabBar), global SosPill in Header (→ /sos/manual, never dispatches), deep link resolver (dom:// + https://dom.app universal links), push token registration with dedup, Android notification channels (default/ride_alerts/sos_critical), foreground notification handler + tap routing, deferred link queue, DevGesture (dev only). DB migration: push_tokens table + RLS + delete_user_data. Universal link stubs (AASA + assetlinks.json). 172/172 tests (14 new). PR open for review. Open: RG-07 on a device; push_tokens migration on hosted Supabase (pending team go-ahead); Android fingerprint in assetlinks.json (needs EAS build).
 
-**Next up:** [F1.6 Navigation shell](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) → [F1.3 Onboarding](phases/phase-1-foundation/F1.3-onboarding-permissions.md)
+**Next up:** [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) → [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md)
 
 ## ⬜ To do
 
@@ -77,7 +79,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] [F1.3 Onboarding & permission primers](phases/phase-1-foundation/F1.3-onboarding-permissions.md) — RG-04
 - [ ] [F1.4 Profile & garage](phases/phase-1-foundation/F1.4-profile-garage.md) — RG-05
 - [ ] [F1.5 Emergency contacts](phases/phase-1-foundation/F1.5-emergency-contacts.md) — RG-06
-- [ ] [F1.6 Navigation shell & SOS pill](phases/phase-1-foundation/F1.6-navigation-shell-sos-pill.md) — RG-07
 
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 - [ ] [F2.1 Ride recording](phases/phase-2-ride-ridemode/F2.1-ride-recording.md) — RG-09
@@ -177,3 +178,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-27 | F1.2 auth: phone OTP (+92, libphonenumber-js, 6-box code with SMS autofill, resend timer, actionable errors), Google/Apple OAuth (PKCE), session in Secure Store (chunked), route guard (sign-in → onboarding → Home), sign out (works offline) and delete account (Edge Function + `delete_user_data`). `profiles` migration with RLS, column grants and `public_profiles`. Verified end to end in Chrome against the local Supabase stack with a test number. App 151 tests, DB 21 pgTAP, functions 4. Hosted-project setup pending. | Claude (AI-assisted, disclosed) |
 | 2026-11-27 | F1.2 on the hosted project: profiles migration pushed, `delete-account` deployed; RLS and 401 checked from outside with the publishable key. Phone provider still off (dashboard). | Claude (AI-assisted, disclosed) |
 | 2026-11-28 | Plan extended from the team's RideMate research (D1A, D3, D4, D5): 7 new features (F2.6 weather, F3.6 Help Circle, F3.7 roadside beacon, F3.8 rescue tag, F4.6 quick messages, F6.5 documents wallet, F6.6 official dues tracker) and additions to F1.5, F2.1, F3.3, F3.5, F5.2, F5.3 and F5.4 (Seen status and replies, confirmed-open check-ins, "used by a rider you know", automatic Last parked). New requirements R9, R10. Skipped by team decision: shared-bike passport, Bluetooth tether, nearby-rider rescue. 51 features, 47 regression flows. | Team decision + Claude (AI-assisted, disclosed) |
+| 2026-11-28 | F1.6 Navigation shell & SOS pill built: 5-tab shell with custom blurred TabBar, global SosPill (→ /sos/manual, never dispatches), deep link resolver (dom:// + https://dom.app), push token registration with dedup, Android notification channels (default/ride_alerts/sos_critical MAX+bypassDnd), foreground notification handler + tap routing, deferred link queue, DevGesture (dev only). DB migration: push_tokens + owner-only RLS. Universal link stubs. i18n: tabs/shell/sos/notifications/event in en+ur. 172/172 tests (14 new). Fixed: ESM-only expo-router blocked Jest (lazy-require in openResolvedLink); AndroidImportance needed direct import; ListHeaderComponent null→undefined. PR open. | Claude (AI-assisted, disclosed) |

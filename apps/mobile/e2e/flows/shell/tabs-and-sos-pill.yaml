@@ -1,0 +1,56 @@
+# RG-07 — Visit all 5 tabs; SOS pill reachable from each; tap pill → hold-to-send screen → Back (F1.6)
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-07
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 10000
+- assertVisible:
+    id: sos-pill
+
+- tapOn:
+    id: tab-rides
+- assertVisible:
+    id: rides-screen
+- assertVisible:
+    id: sos-pill
+
+- tapOn:
+    id: tab-ride
+- assertVisible:
+    id: ride-screen
+- assertVisible:
+    id: sos-pill
+
+- tapOn:
+    id: tab-nearby
+- assertVisible:
+    id: nearby-screen
+- assertVisible:
+    id: sos-pill
+
+- tapOn:
+    id: tab-you
+- assertVisible:
+    id: you-screen
+- assertVisible:
+    id: sos-pill
+
+- tapOn:
+    id: sos-pill
+- extendedWaitUntil:
+    visible:
+      id: sos-manual-screen
+    timeout: 5000
+- assertVisible:
+    id: sos-hold-button
+- tapOn:
+    id: header-back
+- assertVisible:
+    id: you-screen
+

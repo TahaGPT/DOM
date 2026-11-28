@@ -6,9 +6,12 @@
  * ThemeRoot applies the theme's CSS variables so NativeWind classes and useTheme() agree.
  * Auth (F1.2): the Supabase session starts at mount; AuthGate sends signed-out riders to sign-in, new riders to
  * onboarding and everyone else to the app (src/features/auth/routeGuard.ts).
+ * Shell (F1.6): foreground notification handling, notification-tap routing, push token sync, deferred deep links.
  */
 import '../global.css';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import * as Linking from 'expo-linking';
+import * as Notifications from 'expo-notifications';
 import { Stack, router, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -23,22 +26,28 @@ import { initAnalytics } from '@/lib/analytics';
 import { startNetInfo } from '@/lib/netinfo';
 import { startQueueWorker } from '@/lib/queue';
 import { queryClient } from '@/lib/queryClient';
+import { consumePendingLink, savePendingLink } from '@/lib/linking';
+import { configureForegroundNotifications, handleNotificationTap, registerPushTokenForUser } from '@/lib/notifications';
 import { AnimatedSplash } from '@/design/AnimatedSplash';
 import { useAppFonts } from '@/design/fonts';
 import { ThemeProvider, ThemeRoot, useTheme } from '@/design/theme';
 import { ToastProvider } from '@/design/components';
 import { startSession, useSession } from '@/features/auth/session';
 import { guardRedirect } from '@/features/auth/routeGuard';
+import { addInboxNotification } from '@/features/notifications/store';
 
-// SIMULATION badge (F1.7): required only outside production so the minifier strips it from release bundles
+// SIMULATION badge + 3-finger dev gesture (F1.7/F1.6): required only outside production so the minifier strips them
 const SimBadge: () => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimBadge').SimBadge : () => null;
+const DevGesture: ({ children }: { children: ReactNode }) => ReactNode =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevGesture').DevGesture : ({ children }) => children;
 
 void SplashScreen.preventAutoHideAsync();
 // Synchronous boot work runs once at module load (i18n resources are bundled, so init is immediate).
 initSentry();
 initI18n();
 initAnalytics();
+configureForegroundNotifications();
 
 export default function RootLayout() {
   const [fontsReady] = useAppFonts();
@@ -77,10 +86,49 @@ function AppShell() {
   const [splashDone, setSplashDone] = useState(false);
   const hideNativeSplash = useCallback(() => SplashScreen.hide(), []);
   const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  useEffect(() => {
+    const onUrl = ({ url }: { url: string }) => {
+      const { status, onboarded } = useSession.getState();
+      if (status !== 'signedIn' || !onboarded) savePendingLink(url);
+    };
+    void Linking.getInitialURL().then((url) => {
+      if (url) onUrl({ url });
+    });
+    const linkSub = Linking.addEventListener('url', onUrl);
+
+    const last = Notifications.getLastNotificationResponse();
+    if (last) handleNotificationTap(last, (r) => router.push(r as never));
+
+    const rxSub = Notifications.addNotificationReceivedListener((notification) => {
+      const content = notification.request.content;
+      const route = typeof content.data?.route === 'string' ? content.data.route : undefined;
+      addInboxNotification({
+        id: notification.request.identifier,
+        title: content.title ?? '',
+        body: content.body ?? '',
+        route,
+        createdAt: new Date().toISOString(),
+      });
+    });
+
+    const tapSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      handleNotificationTap(response, (r) => router.push(r as never));
+    });
+
+    return () => {
+      linkSub.remove();
+      rxSub.remove();
+      tapSub.remove();
+    };
+  }, []);
+
   return (
     <ThemeRoot>
       <StatusBar style={name === 'sun' ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <DevGesture>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      </DevGesture>
       <AuthGate />
       <SimBadge />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
@@ -91,13 +139,29 @@ function AppShell() {
 /** Applies the route guard whenever the session or the current route changes; covers the app until auth is known. */
 function AuthGate() {
   const status = useSession((s) => s.status);
+  const userId = useSession((s) => s.userId);
   const onboarded = useSession((s) => s.onboarded);
   const segments = useSegments();
   const { colors: c } = useTheme();
   const target = guardRedirect({ status, onboarded }, segments, process.env.EXPO_PUBLIC_APP_ENV !== 'prod');
+
   useEffect(() => {
-    if (target) router.replace(target);
-  }, [target]);
+    if (target) {
+      router.replace(target);
+      return;
+    }
+    if (status === 'signedIn' && onboarded) {
+      const pending = consumePendingLink();
+      if (pending) router.push(pending as never);
+    }
+  }, [target, status, onboarded]);
+
+  useEffect(() => {
+    if (status === 'signedIn' && onboarded && userId) {
+      void registerPushTokenForUser(userId);
+    }
+  }, [status, onboarded, userId]);
+
   if (status !== 'loading') return null;
   return <View testID="auth-loading" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />;
 }

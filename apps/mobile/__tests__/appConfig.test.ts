@@ -16,8 +16,17 @@ describe('app.config.ts', () => {
   it('every referenced asset file exists', () => {
     const c = load('dev');
     const files = [c.icon, c.ios.icon, c.android.adaptiveIcon.foregroundImage, c.android.adaptiveIcon.monochromeImage, c.web.favicon,
-      c.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].image];
+      c.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].image,
+      c.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-notifications')[1].icon];
     for (const f of files) expect(fs.existsSync(path.resolve(__dirname, '..', f))).toBe(true);
+  });
+
+  it('configures universal and app links for dom.app', () => {
+    const c = load('dev');
+    expect(c.ios.associatedDomains).toContain('applinks:dom.app');
+    expect(c.android.intentFilters).toEqual(
+      expect.arrayContaining([expect.objectContaining({ action: 'VIEW', autoVerify: true })]),
+    );
   });
 
   it('non-prod builds get a distinct name and bundle id so they can sit next to the store app', () => {

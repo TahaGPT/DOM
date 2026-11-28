@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.app.dom.rider",
+          "TEAMID.app.dom.rider.dev"
+        ],
+        "components": [
+          { "/": "/r/*" },
+          { "/": "/e/*" },
+          { "/": "/l/*" }
+        ]
+      }
+    ]
+  }
+}
+

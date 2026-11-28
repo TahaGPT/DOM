@@ -52,7 +52,6 @@ tags:
     visible:
       id: home-screen
     timeout: 10000
-- assertVisible: 'Signed in as +92.300.•••.••01'
 # session survives an app restart
 - stopApp
 - launchApp
@@ -60,6 +59,11 @@ tags:
     visible:
       id: home-screen
     timeout: 8000
+- tapOn:
+    id: tab-you
+- assertVisible: 'Signed in as +92.300.•••.••01'
+- tapOn:
+    id: open-settings
 - tapOn:
     id: sign-out
 - extendedWaitUntil:
