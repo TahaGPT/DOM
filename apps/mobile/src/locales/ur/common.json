@@ -479,6 +479,22 @@
     "mAbbr": "{{value}} میٹر",
     "bikeLabel": "موٹرسائیکل"
   },
+  "weather": {
+    "loading": "موسم چیک ہو رہا ہے…",
+    "unavailable": "موسم کی معلومات فی الحال دستیاب نہیں",
+    "rainFrom": "{{time}} سے بارش کا امکان",
+    "noRain": "اگلے 6 گھنٹے خشک",
+    "gustsShort": "جھکڑ {{kmh}} کلومیٹر/گھنٹہ",
+    "updatedAgo": "{{min}} منٹ پہلے اپڈیٹ",
+    "cachedAt": "{{time}} کا موسم (آف لائن)",
+    "sourceOpenMeteo": "Open-Meteo",
+    "chipRain": "بارش {{value}}%",
+    "chipGusts": "جھکڑ {{value}} کلومیٹر/گھنٹہ",
+    "chipHeat": "گرمی {{value}} °C",
+    "chipFog": "دھند ({{value}} میٹر)",
+    "rainSuggestion": "سفر کے دوران بارش کا امکان ہے۔",
+    "turnOnRainLock": "بارش لاک آن کریں"
+  },
   "voice": {
           "title": "Ø¢ÙˆØ§Ø² / Ù…ÛŒÙˆÙ¹",
           "hint": "Ú¯Ø±ÙˆÙ¾ Ú©ÛŒ ØµÙˆØªÛŒ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø¢Ù† ÛŒØ§ Ø¨Ù†Ø¯ Ú©Ø±Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ø³Ø§Ø¦ÛŒÚˆ Ù¾Ø± Ø³ÙˆØ§Ø¦Ù¾ Ú©Ø±ÛŒÚºÛ”",
@@ -816,6 +832,22 @@
     "hm": "{{h}}گھنٹے {{m}}منٹ",
     "mAbbr": "{{value}} میٹر",
     "bikeLabel": "موٹرسائیکل"
+  },
+  "weather": {
+    "loading": "موسم چیک ہو رہا ہے…",
+    "unavailable": "موسم کی معلومات فی الحال دستیاب نہیں",
+    "rainFrom": "{{time}} سے بارش کا امکان",
+    "noRain": "اگلے 6 گھنٹے خشک",
+    "gustsShort": "جھکڑ {{kmh}} کلومیٹر/گھنٹہ",
+    "updatedAgo": "{{min}} منٹ پہلے اپڈیٹ",
+    "cachedAt": "{{time}} کا موسم (آف لائن)",
+    "sourceOpenMeteo": "Open-Meteo",
+    "chipRain": "بارش {{value}}%",
+    "chipGusts": "جھکڑ {{value}} کلومیٹر/گھنٹہ",
+    "chipHeat": "گرمی {{value}} °C",
+    "chipFog": "دھند ({{value}} میٹر)",
+    "rainSuggestion": "سفر کے دوران بارش کا امکان ہے۔",
+    "turnOnRainLock": "بارش لاک آن کریں"
   },
   "voice": {
     "micButton": "آواز کمانڈ",

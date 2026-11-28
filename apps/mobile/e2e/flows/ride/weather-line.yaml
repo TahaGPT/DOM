@@ -1,0 +1,35 @@
+name: weather-line
+tags: [regression, RG-41]
+description: >
+  Pre-ride sheet shows the weather forecast line (mocked provider), expands the
+  6-hour strip, and offers the rain-lock suggestion when rain >= 60%.
+
+steps:
+  - id: open-pre-ride
+    action: tap
+    testID: start-ride-tab
+    expect:
+      screen: pre-ride-screen
+
+  - id: weather-line-visible
+    action: assert
+    testID: weather-line
+    property: visible
+    timeout: 2000
+
+  - id: expand-hourly-strip
+    action: tap
+    testID: weather-line-toggle
+    expect:
+      testID: weather-hourly-strip
+      property: visible
+
+  - id: rain-lock-suggestion-visible
+    action: assert
+    testID: weather-rain-lock-suggestion
+    property: visible
+
+  - id: enable-rain-lock
+    action: tap
+    testID: weather-rain-lock-button
+

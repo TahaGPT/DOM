@@ -17,6 +17,7 @@ export type StatusComposerInput = {
   groupGapM?: number | null;
   hazardAhead?: boolean;
   lowFuel?: boolean;
+  weatherAlert?: string | null;
   language?: 'en' | 'ur';
 };
 
@@ -56,6 +57,8 @@ export function composeSpokenStatus(input: StatusComposerInput): string {
       chunks.push('آگے خطرہ ہے۔');
     } else if (input.lowFuel) {
       chunks.push('ایندھن کم ہے۔');
+    } else if (input.weatherAlert) {
+      chunks.push(input.weatherAlert);
     }
     const distChunk = `فاصلہ ${dist} کلومیٹر۔`;
     const currentWords = wordCount(chunks.join(' '));
@@ -73,6 +76,8 @@ export function composeSpokenStatus(input: StatusComposerInput): string {
     chunks.push('Hazard ahead.');
   } else if (input.lowFuel) {
     chunks.push('Low fuel.');
+  } else if (input.weatherAlert) {
+    chunks.push(input.weatherAlert);
   }
 
   const distChunk = `Distance ${dist} kilometres.`;

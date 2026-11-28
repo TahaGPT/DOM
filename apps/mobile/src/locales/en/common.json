@@ -479,6 +479,22 @@
     "mAbbr": "{{value}} m",
     "bikeLabel": "Bike"
   },
+  "weather": {
+    "loading": "Checking weather…",
+    "unavailable": "Weather unavailable right now",
+    "rainFrom": "Rain likely from {{time}}",
+    "noRain": "Dry next 6 hrs",
+    "gustsShort": "Gusts {{kmh}} km/h",
+    "updatedAgo": "Updated {{min}} min ago",
+    "cachedAt": "Weather from {{time}} (offline)",
+    "sourceOpenMeteo": "Open-Meteo",
+    "chipRain": "Rain {{value}}%",
+    "chipGusts": "Gusts {{value}} km/h",
+    "chipHeat": "Heat {{value}} °C",
+    "chipFog": "Fog ({{value}} m)",
+    "rainSuggestion": "Rain likely during your ride.",
+    "turnOnRainLock": "Turn on rain lock"
+  },
   "voice": {
           "title": "Voice / Mute",
           "hint": "Swipe sideways to toggle spoken group updates.",
@@ -816,6 +832,22 @@
     "hm": "{{h}}h {{m}}m",
     "mAbbr": "{{value}} m",
     "bikeLabel": "Bike"
+  },
+  "weather": {
+    "loading": "Checking weather…",
+    "unavailable": "Weather unavailable right now",
+    "rainFrom": "Rain likely from {{time}}",
+    "noRain": "Dry next 6 hrs",
+    "gustsShort": "Gusts {{kmh}} km/h",
+    "updatedAgo": "Updated {{min}} min ago",
+    "cachedAt": "Weather from {{time}} (offline)",
+    "sourceOpenMeteo": "Open-Meteo",
+    "chipRain": "Rain {{value}}%",
+    "chipGusts": "Gusts {{value}} km/h",
+    "chipHeat": "Heat {{value}} °C",
+    "chipFog": "Fog ({{value}} m)",
+    "rainSuggestion": "Rain likely during your ride.",
+    "turnOnRainLock": "Turn on rain lock"
   },
   "voice": {
     "micButton": "Voice command",
