@@ -678,5 +678,44 @@
       "resetMappings": "Reset to defaults",
       "replayTutorial": "Replay gesture tutorial"
     }
+  },
+  "voice": {
+    "micButton": "Voice command",
+    "micShort": "Voice",
+    "listening": "Listening…",
+    "processing": "Processing…",
+    "responding": "Done",
+    "clarifyPrompt": "I didn't catch that. Say 'fuel', 'mechanic', 'regroup' or 'status'.",
+    "micError": "Microphone unavailable. Tap a command below.",
+    "imOkAck": "Glad you're OK.",
+    "cancelled": "Cancelled.",
+    "confirmSosPrompt": "Send SOS? Say 'yes, send' or hold the SOS button.",
+    "confirmStopPrompt": "Stop ride? Say 'yes' to confirm.",
+    "chips": {
+      "status": "Status",
+      "fuel": "Fuel",
+      "mechanic": "Mechanic",
+      "regroup": "Regroup",
+      "imOk": "I'm OK"
+    },
+    "settings": {
+      "title": "Voice & spoken alerts",
+      "subtitle": "Language, speech rate, and gap alerts",
+      "general": "Spoken feedback",
+      "enabled": "Voice feedback",
+      "enabledDesc": "Speak status updates and ride alerts aloud.",
+      "announcePanels": "Announce panel names",
+      "announcePanelsDesc": "Speak panel names when swiping left or right.",
+      "languageTitle": "Voice language",
+      "rateTitle": "Speech speed",
+      "rateSlow": "Slow",
+      "rateNormal": "Normal",
+      "rateFast": "Fast",
+      "gapScopeTitle": "Speak convoy gap alerts for",
+      "scopeMe": "Me only",
+      "scopeLeadSweep": "Me + Lead/Sweep",
+      "scopeEveryone": "Everyone",
+      "gapScopeDesc": "Controls which riders trigger spoken gap alerts."
+    }
   }
 }

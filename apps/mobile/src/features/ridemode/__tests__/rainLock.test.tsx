@@ -15,13 +15,24 @@ import { RideModeHud } from '@/app/ride/ridemode';
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
 jest.mock('@/features/garage/useActiveBike', () => ({ useActiveBike: () => null }));
+jest.mock('@/features/ride/locationTask', () => ({ stopLocationTask: jest.fn() }));
 jest.mock('@/features/ride/rideStore', () => ({
   useRideStore: (sel: (s: object) => unknown) =>
     sel({
       mode: 'solo',
+      stopRide: jest.fn(),
       stats: { distanceM: 0, movingMs: 0, elapsedMs: 0, avgKmh: 0, maxKmh: 0, elevGainM: 0, pointCount: 0, autoPauseStatus: 'moving' },
       lastFix: null,
     }),
+}));
+jest.mock('@/features/voice/tts', () => ({ speak: jest.fn(), subscribeCaptions: () => () => {} }));
+jest.mock('@/features/voice/VoiceSheet', () => ({ VoiceSheet: () => null }));
+jest.mock('@/features/voice/settingsStore', () => ({
+  useVoiceSettings: () => ({ enabled: true, language: 'en', rate: 1 }),
+}));
+jest.mock('@/design/haptics', () => ({
+  haptic: { light: jest.fn() },
+  playSignature: jest.fn(),
 }));
 jest.mock('@/features/ridemode/gestures/GestureLayer', () => ({
   GestureLayer: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -80,6 +91,7 @@ jest.mock('@/design/components', () => {
     AppText: ({ children, testID }: { children: React.ReactNode; testID?: string }) => (
       <Text testID={testID}>{children}</Text>
     ),
+    Icon: ({ name }: { name: string }) => <View testID={`icon-${name}`} />,
     SosButton: ({ testID }: { testID?: string }) => <View testID={testID ?? 'sos-button'} />,
   };
 });

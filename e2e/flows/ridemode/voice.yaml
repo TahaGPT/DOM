@@ -1,0 +1,44 @@
+name: voice
+id: RG-12
+tags: [regression, ridemode, voice]
+description: |
+  RG-12 — Voice status & commands:
+  double-tap status, injected "find fuel" -> quick-find banner, injected gibberish -> clarification.
+
+steps:
+  - action: navigate
+    target: /ride/pre-ride
+    description: Open pre-ride sheet
+
+  - action: tap
+    testID: pre-ride-start-btn
+    description: Start simulated ride
+
+  - action: double_tap
+    testID: gesture-layer
+    description: Double-tap speaks status and shows caption
+
+  - action: tap
+    testID: mic-chip
+    description: Open VoiceSheet
+
+  - action: open_link
+    uri: "dom://dev/voice?say=find%20fuel"
+    description: Inject "find fuel"
+
+  - action: assert
+    testID: alert-banner
+    description: Quick-find banner shown
+
+  - action: tap
+    testID: mic-chip
+    description: Re-open VoiceSheet
+
+  - action: open_link
+    uri: "dom://dev/voice?say=blargle"
+    description: Inject unrecognised phrase
+
+  - action: assert
+    testID: voice-sheet-status
+    description: Clarification prompt shown
+

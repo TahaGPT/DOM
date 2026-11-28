@@ -22,6 +22,7 @@ export type DevCommand =
   | { type: 'crash'; trace: string }
   | { type: 'bots'; n: number; route: string }
   | { type: 'bot'; id: number; action: (typeof BOT_ACTIONS)[number]; metres: number }
+  | { type: 'voice'; say: string }
   | { type: 'reset' };
 
 export function parseDevLink(link: string, env: AppEnv): DevCommand | null {
@@ -66,6 +67,11 @@ export function parseDevLink(link: string, env: AppEnv): DevCommand | null {
       const action = parts[3] as (typeof BOT_ACTIONS)[number];
       if (!Number.isInteger(id) || id < 1 || !BOT_ACTIONS.includes(action)) return null;
       return { type: 'bot', id, action, metres: Math.abs(num('m', 1500)) };
+    }
+    case 'voice': {
+      const say = q.get('say')?.trim();
+      if (!say) return null;
+      return { type: 'voice', say };
     }
     default:
       return null;
