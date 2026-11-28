@@ -113,6 +113,10 @@ begin
     using public.help_requests hr
     where hrr.request_id = hr.id and hr.rider_id = target;
   delete from public.help_requests where rider_id = target;
+  delete from public.live_tracks where user_id = target;
+  delete from public.incident_actions where user_id = target;
+  delete from public.incidents where user_id = target;
+  delete from public.activities where user_id = target;
   delete from public.test_messages where user_id = target;
   delete from public.emergency_contacts where user_id = target;
   delete from public.bikes where user_id = target;
