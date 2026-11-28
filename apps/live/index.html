@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Intentionally no location or rider details in meta tags so SMS link previews never leak data -->
+    <title>DOM · Live location</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #000; color: #fff; }
+      header { padding: 12px 16px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+      .brand { font-weight: 700; letter-spacing: 0.04em; color: #FC6B05; }
+      #map { width: 100%; height: 48vh; background: #111; }
+      main { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+      .card { background: #121212; border: 1px solid #262626; border-radius: 14px; padding: 14px; }
+      .card.stale { opacity: 0.72; border-color: #665000; }
+      .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .reply-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      a.btn, button.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px; border-radius: 10px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; font-size: 14px; }
+      .primary { background: #FC6B05; color: #000; }
+      .sos { background: #FF3B30; color: #000; }
+      .secondary { background: #1f1f1f; color: #fff; border: 1px solid #333; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">DOM · Live location</span>
+      <button class="btn secondary" id="lang-btn" style="padding:6px 10px">اردو / EN</button>
+    </header>
+    <div id="map"></div>
+    <main>
+      <div class="card" id="status-card">Loading live location…</div>
+      <div class="btn-row" id="call-actions" style="display:none">
+        <a class="btn primary" id="call-rider" href="#">Call rider</a>
+        <a class="btn sos" id="call-1122" href="tel:1122">Call 1122</a>
+      </div>
+      <a class="btn secondary" id="open-maps" href="#" style="display:none" target="_blank" rel="noopener">Open in Google Maps</a>
+      <div class="reply-row" id="reply-actions" style="display:none">
+        <button class="btn secondary" data-reply="on_my_way">On my way</button>
+        <button class="btn secondary" data-reply="call_me">Call me</button>
+        <button class="btn secondary" data-reply="cant_come">Can't come</button>
+      </div>
+    </main>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </body>
+</html>
+

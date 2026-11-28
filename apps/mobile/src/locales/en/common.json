@@ -142,6 +142,24 @@
         "out_of_fuel": "I am out of fuel and need the nearest station.",
         "lost": "I need directions — sharing my location."
       }
+    },
+    "live": {
+      "sharingGroupAndContacts": "Sharing live location with {{count}} contacts + group",
+      "sharingContacts": "Sharing live location with {{count}} contacts",
+      "stop": "Stop"
+    },
+    "riderDown": {
+      "title": "{{name}} MAY HAVE CRASHED",
+      "behindYou": "behind you",
+      "aheadOfYou": "ahead of you",
+      "spokenOnce": "{{name}} may have crashed, {{distance}} {{direction}}.",
+      "navigate": "Navigate to {{name}}",
+      "call": "Call {{name}}",
+      "imGoing": "I'm going",
+      "goingSent": "You're marked as going",
+      "respondersTitle": "Responders",
+      "responderLine": "{{responder}} is going to {{name}}",
+      "noPhone": "Phone number not available"
     }
   },
   "tabs": {

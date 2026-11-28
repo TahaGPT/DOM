@@ -142,6 +142,24 @@
         "out_of_fuel": "میرا فیول ختم ہوگیا ہے، قریبی پمپ کی ضرورت ہے۔",
         "lost": "مجھے راستے کی رہنمائی چاہیے — اپنی لوکیشن شیئر کر رہا ہوں۔"
       }
+    },
+    "live": {
+      "sharingGroupAndContacts": "{{count}} رابطوں + گروپ کے ساتھ لائیو لوکیشن شیئر ہو رہی ہے",
+      "sharingContacts": "{{count}} رابطوں کے ساتھ لائیو لوکیشن شیئر ہو رہی ہے",
+      "stop": "بند کریں"
+    },
+    "riderDown": {
+      "title": "{{name}} کا حادثہ ہو سکتا ہے",
+      "behindYou": "آپ کے پیچھے",
+      "aheadOfYou": "آپ کے آگے",
+      "spokenOnce": "{{name}} کا حادثہ ہو سکتا ہے، {{distance}} {{direction}}۔",
+      "navigate": "{{name}} کی طرف نیویگیٹ کریں",
+      "call": "{{name}} کو کال کریں",
+      "imGoing": "میں جا رہا ہوں",
+      "goingSent": "آپ کو مدد کے لیے جاتے ہوئے مارک کر دیا گیا",
+      "respondersTitle": "مدد کے لیے جانے والے",
+      "responderLine": "{{responder}} {{name}} کی طرف جا رہا ہے",
+      "noPhone": "فون نمبر دستیاب نہیں"
     }
   },
   "tabs": {

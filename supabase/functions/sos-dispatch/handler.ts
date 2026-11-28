@@ -343,11 +343,15 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
           body: `${rider.name} needs help near ${placeLabel}.`,
           channelId: 'sos_critical',
           data: {
+            type: 'rider_down',
             incidentId,
+            riderId: uid,
+            riderName: rider.name,
+            riderPhone: rider.phone,
             liveToken: track.token,
             lat,
             lng,
-            route: `/sos/live/${track.token}`,
+            route: `/sos/rider-down/${incidentId}`,
           },
         });
         await deps.insertAction({
