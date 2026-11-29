@@ -137,7 +137,8 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - Rides tab Group rides / History; ride page + share-code lookup.
     - Migration `20261130000001_events.sql` (RLS, unlisted via RPC, host limit, host = lead) and `push-fanout` Edge Function.
     - Tests: 14 unit, 19 pgTAP, 2 function.
-  - **Still open:** hosted migration + function deploy; RG-19 on a device; R6 timing.
+  - **Hosted ✅ 2026-11-30:** migration `20261130000001_events.sql` applied and `push-fanout` deployed (JWT on). Checked from outside: signed-out visitors can't read events or call the lookup, `push-fanout` refuses calls without a login, `covers` bucket exists.
+  - **Still open:** RG-19 on a device; R6 timing; real sign-in needed to publish (Phone provider in the dashboard).
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
@@ -253,3 +254,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | Review fixes deployed to the hosted project: migration `20261129120000` + 6 Edge Functions (JWT settings from `config.jsonc`); verified from outside. | Claude (AI-assisted, disclosed) |
 | 2026-11-29 | Live page deployed on Cloudflare Workers (https://dom.activelang72.workers.dev): invalid-link and rescue pages checked from outside, security headers confirmed, `LIVE_BASE_URL` secret set on Supabase, preview URLs switched off. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.1 Create & manage rides built on `main` from the spec (the owner chose not to use `humna-dev`'s version): wizard, map/search/routing, covers, manage + updates + automatic change notices, `events` migration with RLS/host limit, `push-fanout`. Tests: unit 14, pgTAP 19, functions 2. Fixed on the way: Dialog gained a content slot, `blockedBy()` helper for disabled-with-reason buttons, minus/calendar/clock icons, unique cover gradient ids, and a pre-existing bug where the **web build crashed at start-up** (notification listeners on web, F1.6). Verified in Chrome: wizard → search → 55 km route → review. | Claude (AI-assisted, disclosed) |
+| 2026-11-30 | F4.1 deployed to the hosted project: events migration + `push-fanout`; access rules checked from outside. | Claude (AI-assisted, disclosed) |
