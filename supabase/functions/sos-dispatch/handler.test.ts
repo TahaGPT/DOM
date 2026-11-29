@@ -8,6 +8,10 @@ import {
   type SosDispatchDeps,
 } from './handler.ts';
 
+const INC1 = '11111111-1111-4111-8111-111111111111';
+const INC2 = '22222222-2222-4222-8222-222222222222';
+const INC3 = '33333333-3333-4333-8333-333333333333';
+
 function makeHarness() {
   const incidents = new Map<string, IncidentRecord>();
   const tracks = new Map<string, { token: string; expiresAt: string; stoppedAt?: string }>();
@@ -26,14 +30,40 @@ function makeHarness() {
     generateToken: () => 'live_tok_abc123',
     userIdFor: async (auth) => (auth === 'Bearer valid' ? 'user-1' : null),
     getRiderProfile: async () => ({ name: 'Ali', phone: '+923009999999', language: 'en' }),
+    liveBaseUrl: 'https://dom-live.pages.dev',
+    emergencyNumber: null,
+    smsPrefix: '[TEST] ',
     getIncident: async (uid, id) => {
       const inc = incidents.get(id);
       return inc && inc.userId === uid ? inc : null;
     },
-    upsertIncident: async (row) => {
-      const rec: IncidentRecord = { ...row, resolvedAt: null };
-      incidents.set(row.id, rec);
-      return rec;
+    claimIncident: async (row) => {
+      const inc = incidents.get(row.id);
+      if (!inc) {
+        incidents.set(row.id, {
+          id: row.id, userId: row.userId, type: row.type, status: 'dispatching', eventId: row.eventId,
+          lat: row.lat, lng: row.lng, place: row.place, dispatchedAt: row.at, resolvedAt: null,
+        });
+        return 'claimed';
+      }
+      if (inc.userId !== row.userId) return 'forbidden';
+      if (inc.status === 'dispatched' || inc.status === 'resolved') return 'done';
+      if (inc.status === 'dispatching') return 'busy';
+      inc.status = 'dispatching';
+      return 'claimed';
+    },
+    finishIncident: async (_uid, id, at) => {
+      const inc = incidents.get(id)!;
+      const done = { ...inc, status: 'dispatched' as const, dispatchedAt: at };
+      incidents.set(id, done);
+      return done;
+    },
+    verifyCallback: async (req) => {
+      if (req.headers.get('X-Twilio-Signature') !== 'valid-sig') return null;
+      const form = await req.formData();
+      const out: Record<string, string> = {};
+      form.forEach((v, k) => (out[k] = String(v)));
+      return out;
     },
     resolveIncident: async (uid, id, resolvedAt) => {
       const inc = incidents.get(id);
@@ -58,7 +88,7 @@ function makeHarness() {
       pushSent.push({ tokens, title: payload.title, channelId: payload.channelId });
       return { okCount: tokens.length };
     },
-    sendTwilioSms: async (to, body) => {
+    sendSms: async (to, body) => {
       smsSent.push({ to, body });
       return { sid: `SM_${smsSent.length}`, status: 'sending' };
     },
@@ -90,7 +120,7 @@ test('sos-dispatch is idempotent on incident_id, skips smsEnabled=false, and set
       method: 'POST',
       headers: { Authorization: 'Bearer valid', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        incident_id: 'inc-1',
+        incident_id: INC1,
         type: 'crash',
         event_id: 'evt-1',
         location: { lat: 33.6844, lng: 73.0479, place: 'Margalla Rd' },
@@ -121,7 +151,7 @@ test('sos-dispatch is idempotent on incident_id, skips smsEnabled=false, and set
   assert.equal(body2.liveTrackToken, 'live_tok_abc123');
   assert.equal(smsSent.length, 1);
   assert.equal(pushSent.length, 1);
-  assert.equal(tracks.get('inc-1')?.token, 'live_tok_abc123');
+  assert.equal(tracks.get(INC1)?.token, 'live_tok_abc123');
 });
 
 test('sos-dispatch ?action=resolve marks safe, stops live track, and sends follow-up', async () => {
@@ -132,7 +162,7 @@ test('sos-dispatch ?action=resolve marks safe, stops live track, and sends follo
       method: 'POST',
       headers: { Authorization: 'Bearer valid', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        incident_id: 'inc-2',
+        incident_id: INC2,
         type: 'crash',
         event_id: 'evt-1',
         location: { lat: 33.6, lng: 73.0 },
@@ -145,12 +175,12 @@ test('sos-dispatch ?action=resolve marks safe, stops live track, and sends follo
     new Request('https://example.supabase.co/functions/v1/sos-dispatch?action=resolve', {
       method: 'POST',
       headers: { Authorization: 'Bearer valid', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ incident_id: 'inc-2' }),
+      body: JSON.stringify({ incident_id: INC2 }),
     }),
     deps,
   );
   assert.equal(resolveRes.status, 200);
-  assert.ok(tracks.get('inc-2')?.stoppedAt, 'live track stopped');
+  assert.ok(tracks.get(INC2)?.stoppedAt, 'live track stopped');
   assert.equal(smsSent.length, 2, 'follow-up SMS sent');
   assert.match(smsSent[1].body, /marked themselves safe/i);
   assert.equal(pushSent.length, 2, 'follow-up push sent');
@@ -164,7 +194,7 @@ test('sos-dispatch ?callback=1 updates action status from Twilio webhook', async
       method: 'POST',
       headers: { Authorization: 'Bearer valid', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        incident_id: 'inc-3',
+        incident_id: INC3,
         type: 'manual',
         location: { lat: 33.6, lng: 73.0 },
       }),
@@ -179,7 +209,7 @@ test('sos-dispatch ?callback=1 updates action status from Twilio webhook', async
   const cbRes = await handle(
     new Request('https://example.supabase.co/functions/v1/sos-dispatch?callback=1', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Twilio-Signature': 'valid-sig' },
       body: form.toString(),
     }),
     deps,
@@ -188,3 +218,75 @@ test('sos-dispatch ?callback=1 updates action status from Twilio webhook', async
   assert.equal(smsAction?.status, 'delivered');
 });
 
+
+const post = (body: Record<string, unknown>, auth = 'Bearer valid', q = '') =>
+  new Request(`https://example.supabase.co/functions/v1/sos-dispatch${q}`, {
+    method: 'POST',
+    headers: { Authorization: auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+test('another user can never take over an incident id, and overlapping retries never double-send', async () => {
+  const { deps, incidents, smsSent } = makeHarness();
+  incidents.set(INC1, {
+    id: INC1, userId: 'someone-else', type: 'crash', status: 'dispatched', eventId: null,
+    lat: 1, lng: 1, place: null, dispatchedAt: null, resolvedAt: null,
+  });
+  const res = await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33.6, lng: 73 } }), deps);
+  assert.equal(res.status, 404);
+  assert.equal(incidents.get(INC1)?.userId, 'someone-else', 'the other rider’s incident is untouched');
+  assert.equal(smsSent.length, 0);
+
+  incidents.set(INC2, {
+    id: INC2, userId: 'user-1', type: 'crash', status: 'dispatching', eventId: null,
+    lat: 1, lng: 1, place: null, dispatchedAt: null, resolvedAt: null,
+  });
+  const busy = await handle(post({ incident_id: INC2, type: 'crash', location: { lat: 33.6, lng: 73 } }), deps);
+  assert.equal(busy.status, 409);
+  assert.equal(smsSent.length, 0);
+});
+
+test('TEST backend: SMS say [TEST], never name 1122, link the live page; without a live page they link a map pin', async () => {
+  const h = makeHarness();
+  await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33.68441, lng: 73.04792 } }), h.deps);
+  assert.match(h.smsSent[0]!.body, /^\[TEST\] DOM ALERT/);
+  assert.doesNotMatch(h.smsSent[0]!.body, /1122/);
+  assert.match(h.smsSent[0]!.body, /https:\/\/dom-live\.pages\.dev\/\?t=live_tok_abc123/);
+
+  const h2 = makeHarness();
+  h2.deps.liveBaseUrl = null;
+  h2.deps.emergencyNumber = '1122';
+  h2.deps.smsPrefix = '';
+  await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33.68441, lng: 73.04792 } }), h2.deps);
+  assert.match(h2.smsSent[0]!.body, /https:\/\/maps\.google\.com\/\?q=33\.68441,73\.04792/);
+  assert.match(h2.smsSent[0]!.body, /call 1122/);
+});
+
+test('"I\'m safe" time is Pakistan time; forged or unsigned delivery callbacks are rejected', async () => {
+  const h = makeHarness(); // fixedNow = 09:30 UTC = 14:30 PKT
+  await handle(post({ incident_id: INC2, type: 'crash', location: { lat: 33.6, lng: 73 } }), h.deps);
+  await handle(post({ incident_id: INC2 }, 'Bearer valid', '?action=resolve'), h.deps);
+  assert.match(h.smsSent.at(-1)!.body, /at 14:30/);
+
+  const sid = h.actions.find((a) => a.kind === 'sms')!.providerSid!;
+  const forged = await handle(
+    new Request('https://example.supabase.co/functions/v1/sos-dispatch?callback=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ MessageSid: sid, MessageStatus: 'delivered' }).toString(),
+    }),
+    h.deps,
+  );
+  assert.equal(forged.status, 403);
+  assert.equal(h.actions.find((a) => a.kind === 'sms')!.status, 'sending');
+});
+
+test('a failed SMS is recorded as failed, and bad ids or locations are refused', async () => {
+  const h = makeHarness();
+  h.deps.sendSms = async () => ({ sid: null, status: 'failed' });
+  await handle(post({ incident_id: INC3, type: 'manual', location: { lat: 33.6, lng: 73 } }), h.deps);
+  assert.equal(h.actions.find((a) => a.kind === 'sms')!.status, 'failed');
+  assert.equal((await handle(post({ incident_id: 'not-a-uuid', type: 'crash' }), h.deps)).status, 400);
+  assert.equal((await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 95, lng: 73 } }), h.deps)).status, 400);
+  assert.equal((await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33 } }), h.deps)).status, 400);
+});

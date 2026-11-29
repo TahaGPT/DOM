@@ -38,6 +38,16 @@ export class SensorHub<T> {
     this.start();
   }
 
+  /**
+   * Feeds a sample from OUTSIDE the active source (the background GPS task, which keeps running with the screen off
+   * while the foreground watch is paused). Ignored when nobody listens or while a simulated source is driving the hub.
+   */
+  inject = (sample: T, allowed: () => boolean = () => true) => {
+    if (this.subs.size === 0 || !allowed()) return;
+    this.set({ latest: sample, count: this.snap.count + 1, status: 'running' });
+    this.subs.forEach((s) => s(sample));
+  };
+
   snapshot = () => this.snap;
   /** For useSyncExternalStore: notified when the snapshot changes. */
   watch = (fn: () => void) => {

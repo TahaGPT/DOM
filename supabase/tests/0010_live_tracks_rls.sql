@@ -1,7 +1,7 @@
 -- F3.5: live_tracks is unreadable by anon and other riders; only owner or service_role (Edge Function).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(4);
+select plan(6);
 
 insert into auth.users (id, instance_id, aud, role, phone, created_at, updated_at)
 values ('11111111-1111-1111-1111-111111111191', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000091', now(), now()),
@@ -35,12 +35,18 @@ select is(
   'owner can read own live_track'
 );
 
--- 4. Seen & reply columns exist and can be updated
+-- 4. The owner may report position/battery, but seen/reply/expiry are server-owned (review fix 2026-11-29)
 select lives_ok($$
   update public.live_tracks
-  set seen_at = now(), reply_status = 'on_my_way', replied_at = now(), last_battery = 41
+  set last_lat = 33.7, last_lng = 73.1, last_battery = 41, last_seen_at = now()
   where token = 'tok_secret_22chars_001'
-$$, 'seen_at, reply_status, replied_at, last_battery columns work');
+$$, 'owner can update position and battery');
+select throws_ok($$
+  update public.live_tracks set seen_at = now(), reply_status = 'on_my_way' where token = 'tok_secret_22chars_001'
+$$, '42501', null, 'owner cannot fake seen/reply');
+select throws_ok($$
+  update public.live_tracks set expires_at = now() + interval '30 days' where token = 'tok_secret_22chars_001'
+$$, '42501', null, 'owner cannot extend the 2-hour expiry');
 
 select * from finish();
 rollback;

@@ -1,10 +1,12 @@
 // live-track Edge Function (F3.5): wires Supabase + HMAC JWT signing to handler.ts.
+// Public (verify_jwt = false): the 2-hour random token in the link is the only credential.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handle, type LiveTrackRow, type ReplyKind } from './handler.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const jwtSecret = Deno.env.get('SUPABASE_JWT_SECRET') ?? 'dev-live-track-secret';
+// Never fall back to a hard-coded secret: without SUPABASE_JWT_SECRET the page simply polls this function.
+const jwtSecret = Deno.env.get('SUPABASE_JWT_SECRET') ?? '';
 
 const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
@@ -95,6 +97,7 @@ Deno.serve((req) =>
     },
 
     async signRealtimeJwt(channel, expiresAtIso) {
+      if (!jwtSecret) return null;
       const exp = Math.floor(Date.parse(expiresAtIso) / 1000);
       return signHs256({ role: 'anon', live_channel: channel, exp }, jwtSecret);
     },

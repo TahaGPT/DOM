@@ -10,6 +10,8 @@ export type Deps = {
   deleteData: (uid: string) => Promise<void>;
   /** auth.admin.deleteUser; profiles cascade from it */
   deleteAuthUser: (uid: string) => Promise<'deleted' | 'not_found'>;
+  /** Removes the rider's files (avatar, bike photos) from Storage. Optional so older tests keep working. */
+  deleteFiles?: (uid: string) => Promise<void>;
 };
 
 const cors = {
@@ -30,6 +32,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (!uid) return json(401, { error: 'not_signed_in' });
   try {
     await deps.deleteData(uid);
+    await deps.deleteFiles?.(uid);
     const result = await deps.deleteAuthUser(uid);
     return json(200, { deleted: true, alreadyGone: result === 'not_found' });
   } catch (e) {

@@ -27,7 +27,17 @@ export const config = {
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
   posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
   maptilerKey: process.env.EXPO_PUBLIC_MAPTILER_KEY ?? '',
+  /**
+   * Public origin of the live-location / rescue-tag web pages (apps/live), e.g. https://dom-live.pages.dev.
+   * Must match the Edge Functions' LIVE_BASE_URL secret. Empty → the app shows no live link (never a dead one).
+   */
+  liveBaseUrl: (process.env.EXPO_PUBLIC_LIVE_BASE_URL ?? '').trim().replace(/\/+$/, ''),
 } as const;
+
+/** Live page for an SOS token (same URL scheme as supabase/functions/_shared/env.ts). */
+export const liveTrackUrl = (token: string) => (config.liveBaseUrl ? `${config.liveBaseUrl}/?t=${encodeURIComponent(token)}` : null);
+/** Public rescue-tag page for a tag token. */
+export const rescueTagUrl = (token: string) => (config.liveBaseUrl ? `${config.liveBaseUrl}/rescue.html?t=${encodeURIComponent(token)}` : null);
 
 /** Configured per developer / study device. `null` means "not configured" → callers must not dial anything. */
 export const TEST_EMERGENCY_NUMBER: string | null = normalizeTestNumber(process.env.EXPO_PUBLIC_TEST_EMERGENCY_NUMBER);

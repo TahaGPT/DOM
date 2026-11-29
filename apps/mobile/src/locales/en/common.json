@@ -29,7 +29,10 @@
     "loading": "Loading",
     "edit": "Edit",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "next": "Next",
+    "done": "Done",
+    "listSep": ", "
   },
   "hold": {
     "hint": "Press and hold for {{seconds}} seconds",
@@ -82,7 +85,9 @@
         "stopped": "Stopped"
       },
       "motorwayNotice": "You're on the {{name}} motorway — 130 is Motorway Police.",
-      "call1122Instead": "Call 1122 instead"
+      "call1122Instead": "Call 1122 instead",
+      "serverNotReached": "DOM's server couldn't be reached, so only your phone's own SMS app and dialer were used. Check that your message was sent.",
+      "resolvePending": "\"I'm safe\" will be sent to your contacts as soon as you're back online."
     },
     "safety": {
       "title": "Safety & Crash Detection",
@@ -159,7 +164,8 @@
       "goingSent": "You're marked as going",
       "respondersTitle": "Responders",
       "responderLine": "{{responder}} is going to {{name}}",
-      "noPhone": "Phone number not available"
+      "noPhone": "Phone number not available",
+      "awayFromYou": "away"
     }
   },
   "tabs": {
@@ -1029,6 +1035,17 @@
       "battery": "Battery / charge",
       "lost": "Lost",
       "other": "Other"
+    },
+    "smsReadyNotSent": "SMS ready, not sent yet. Tap Send in your Messages app.",
+    "offlineSent": "Couldn't reach DOM. Text them from your phone instead:",
+    "status": {
+      "sending": "Sending…",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "seen": "Seen",
+      "seenAt": "Seen {{time}}",
+      "replied": "Replied",
+      "failed": "Couldn't send"
     }
   },
   "beacon": {
@@ -1097,6 +1114,12 @@
     "revokedToast": "Tag revoked and rotated",
     "scanLogSection": "Scan log",
     "scanSummary": "Scanned {{count}} times · last {{date}}",
-    "noScans": "No scans yet"
+    "noScans": "No scans yet",
+    "notDeployed": "The rescue page isn't online yet, so a sticker would lead nowhere. Ask the team to deploy the live page (docs/DEPLOY_LIVE.md)."
+  },
+  "riderDown": {
+    "respondFailed": "Couldn't send your reply. Call them instead.",
+    "distanceUnknown": "Distance unknown",
+    "you": "You"
   }
 }

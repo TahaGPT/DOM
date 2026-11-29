@@ -40,7 +40,7 @@ export function SharingPill({ contactCount, hasGroup, onStop }: SharingPillProps
         onPress={onStop}
         style={[styles.stopBtn, { backgroundColor: c.sos }]}
       >
-        <AppText variant="label" style={{ color: c.bg }}>
+        <AppText variant="label" tone="onSos">
           {t('sos.live.stop')}
         </AppText>
       </Pressable>
@@ -57,10 +57,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
+  // ≥ 48 dp: this is the one-tap "stop sharing my location" control (HCI guide: targets ≥ 48 dp)
   stopBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    minHeight: 48,
+    minWidth: 72,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

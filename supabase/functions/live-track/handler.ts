@@ -39,7 +39,8 @@ export type LiveTrackDeps = {
     targetLabel: string;
     detail?: string | null;
   }) => Promise<void>;
-  signRealtimeJwt: (channel: string, expiresAtIso: string) => Promise<string>;
+  /** null when no signing secret is configured: the page then polls instead of subscribing. */
+  signRealtimeJwt: (channel: string, expiresAtIso: string) => Promise<string | null>;
 };
 
 const cors = {
@@ -51,7 +52,8 @@ const cors = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
+    // never cache: a stale "active"/"ended" state on a family member's phone would be dangerous
+    headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 
 const VALID_REPLIES = new Set<ReplyKind>(['on_my_way', 'call_me', 'cant_come']);
@@ -130,6 +132,9 @@ export async function handle(req: Request, deps: LiveTrackDeps): Promise<Respons
     if (!VALID_REPLIES.has(reply)) {
       return json(400, { error: 'invalid_reply' });
     }
+
+    // Same reply again (double tap, page reload): acknowledge without adding another row to the rider's screen.
+    if (track.replyStatus === reply) return json(200, { ok: true, reply, repliedAt: nowIso, duplicate: true });
 
     await deps.recordReply(token, reply, nowIso);
     await deps.insertIncidentAction({

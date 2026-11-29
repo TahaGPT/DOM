@@ -14,7 +14,7 @@
  */
 import { Linking, Platform } from 'react-native';
 import { kv } from './kv';
-import { APP_ENV } from './env';
+import { APP_ENV, config } from './env';
 
 const parseDevLinkFn: typeof import('@/sim/devLinks').parseDevLink | null =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod'
@@ -23,7 +23,8 @@ const parseDevLinkFn: typeof import('@/sim/devLinks').parseDevLink | null =
     : null;
 
 export const UNIVERSAL_HOST = 'dom.app';
-export const LIVE_WEB_BASE = 'https://dom.app/l';
+/** dom://l/:token opens the live page (apps/live) at the configured origin; see config.liveBaseUrl. */
+export const LIVE_WEB_BASE = config.liveBaseUrl;
 const PENDING_LINK_KEY = 'linking.pending_link';
 const SAFE_SEGMENT = /^[A-Za-z0-9_-]{1,128}$/;
 
@@ -76,7 +77,8 @@ export function resolveAppLink(raw: string): LinkTarget {
     }
   }
   if (head === 'l' && second && SAFE_SEGMENT.test(second)) {
-    return { kind: 'external', url: `${LIVE_WEB_BASE}/${encodeURIComponent(second)}` };
+    if (!LIVE_WEB_BASE) return { kind: 'route', route: '/' };
+    return { kind: 'external', url: `${LIVE_WEB_BASE}/?t=${encodeURIComponent(second)}` };
   }
   if (head === 'sos' && second === 'manual') {
     return { kind: 'route', route: '/sos/manual' };

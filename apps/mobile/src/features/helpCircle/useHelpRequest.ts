@@ -6,7 +6,9 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { secureUuid } from '@/lib/random';
 import { useSession } from '@/features/auth/session';
+import { riderNameFor } from '@/features/safety/incidentContext';
 import { fetchContacts, type EmergencyContact } from '@/features/contacts/api';
 import {
   applyStatusUpdate,
@@ -35,6 +37,13 @@ export type HelpRequestRecipientRow = {
   reply: string | null;
 };
 
+export type DispatchResponse = {
+  requestId: string;
+  recipients?: { contactId: string; status: RecipientStatus; channel: 'push' | 'sms' | 'composer' }[];
+  composerRecipients: { name: string; phoneE164: string | null }[];
+  smsBody: string;
+};
+
 export type HelpPhase =
   | 'selectPeople'
   | 'selectProblem'
@@ -44,20 +53,15 @@ export type HelpPhase =
   | 'closed';
 
 export type UseHelpRequestDeps = {
+  /** The server resolves recipients from the rider's own Help Circle: the client sends contact ids only. */
   invokeDispatch: (body: {
     clientId: string;
     problem: HelpProblem;
     note: string | null;
     lat: number | null;
     lng: number | null;
-    recipients: {
-      contactId: string;
-      name: string;
-      phoneE164: string | null;
-      smsEnabled: boolean;
-      pushToken: string | null;
-    }[];
-  }) => Promise<{ requestId: string; composerRecipients: { name: string; phoneE164: string | null }[]; smsBody: string }>;
+    contactIds: string[];
+  }) => Promise<DispatchResponse>;
   closeRequest: (requestId: string, status: 'sorted' | 'moving' | 'cancelled') => Promise<void>;
   now?: () => number;
 };
@@ -69,7 +73,7 @@ function makeDefaultDeps(): UseHelpRequestDeps {
       const sb = getSupabase();
       const { data, error } = await sb.functions.invoke('help-dispatch', { body });
       if (error) throw error;
-      return data as { requestId: string; composerRecipients: { name: string; phoneE164: string | null }[]; smsBody: string };
+      return data as DispatchResponse;
     },
     async closeRequest(requestId, status) {
       if (!isSupabaseConfigured()) return;
@@ -78,6 +82,16 @@ function makeDefaultDeps(): UseHelpRequestDeps {
     },
   };
 }
+
+const PROBLEM_TEXT: Record<HelpProblem, string> = {
+  puncture: 'Puncture',
+  fuel: 'Out of fuel',
+  wont_start: "Won't start",
+  battery: 'Battery/charge issue',
+  lost: 'Lost',
+  other: 'Needs help',
+};
+const problemText = (p: HelpProblem) => PROBLEM_TEXT[p] ?? PROBLEM_TEXT.other;
 
 export function useHelpRequest(
   lat: number | null,
@@ -97,9 +111,14 @@ export function useHelpRequest(
   const [ladders, setLadders] = useState<Record<string, StatusLadder>>({});
   const [error, setError] = useState<string | null>(null);
   const [composerSmsBody, setComposerSmsBody] = useState<string | null>(null);
+  /** People the phone's own SMS app must reach (no push/SMS from the server for them). */
+  const [composerRecipients, setComposerRecipients] = useState<{ name: string; phoneE164: string | null }[]>([]);
+  /** true when DOM's server could not be reached at all: nothing has been sent yet. */
+  const [offline, setOffline] = useState(false);
 
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const clientIdRef = useRef(crypto.randomUUID());
+  // Secure id from expo-crypto: Hermes has no global crypto, so crypto.randomUUID() crashed this screen on phones.
+  const clientIdRef = useRef(secureUuid());
 
   // Load help-circle contacts
   useEffect(() => {
@@ -139,31 +158,35 @@ export function useHelpRequest(
         note: note.trim() || null,
         lat,
         lng,
-        recipients: selectedContacts.map((c) => ({
-          contactId: c.id,
-          name: c.name,
-          phoneE164: c.phoneE164,
-          smsEnabled: c.smsEnabled,
-          pushToken: null, // push tokens come from push_tokens table — server resolves
-        })),
+        contactIds: selectedContacts.map((c) => c.id),
       });
 
       setRequestId(result.requestId);
+      const now = Date.now();
+      const byContact = new Map((result.recipients ?? []).map((r) => [r.contactId, r.status]));
       setLadders(
-        Object.fromEntries(selectedContacts.map((c) => [c.id, initialLadder()])),
+        Object.fromEntries(
+          selectedContacts.map((c) => {
+            const st = byContact.get(c.id);
+            const ladder = initialLadder();
+            return [c.id, st && st !== 'sending' ? applyStatusUpdate(ladder, st, now) : ladder];
+          }),
+        ),
       );
-
-      // If some recipients need composer, open it
-      if (result.composerRecipients.length > 0 && result.smsBody) {
-        setComposerSmsBody(result.smsBody);
-      }
-
+      setComposerRecipients(result.composerRecipients ?? []);
+      setComposerSmsBody(result.composerRecipients?.length ? result.smsBody : null);
+      setOffline(false);
       setPhase('sent');
     } catch {
+      // DOM's server is unreachable: nothing was sent. Hand everyone to the phone's own SMS app, labelled honestly.
+      const where = lat !== null && lng !== null ? ` https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}` : '';
+      setComposerRecipients(selectedContacts.map((c) => ({ name: c.name, phoneE164: c.phoneE164 })));
+      setComposerSmsBody(`DOM: ${riderNameFor(userId)} has stopped: ${problemText(problem)}.${note.trim() ? ` "${note.trim()}"` : ''}${where ? ` Location:${where}` : ''}`);
+      setOffline(true);
       setError('offline');
-      setPhase('selectProblem');
+      setPhase('sent');
     }
-  }, [problem, contacts, selectedIds, note, lat, lng, deps]);
+  }, [problem, contacts, selectedIds, note, lat, lng, deps, userId]);
 
   // Keep a stable ref to dispatch so the countdown interval can call the latest version
   const dispatchRef = useRef(dispatch);
@@ -253,6 +276,8 @@ export function useHelpRequest(
   }, [requestId, deps]);
 
   return {
+    composerRecipients,
+    offline,
     contacts,
     phase,
     selectedIds,

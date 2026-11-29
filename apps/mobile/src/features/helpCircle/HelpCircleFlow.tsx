@@ -6,7 +6,7 @@
  * Screen 4: Sent — status ladder + nearby + actions (Sent)
  * Screen 5: Back on the road (Closed)
  */
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   View,
   ScrollView,
@@ -30,6 +30,7 @@ import {
 import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { LocationPreview } from '@/features/safety/LocationPreview';
+import { locationHub } from '@/sim/sensors';
 import { useRideStore } from '@/features/ride/rideStore';
 import {
   useHelpRequest,
@@ -50,6 +51,13 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
   const { t } = useTranslation();
   const { colors: c, space, radius } = useTheme();
   const lastFix = useRideStore((s) => s.lastFix);
+  // Ride fix if recording, else the sensor hub's last fix (stopping usually happens with no ride recording).
+  // read once when the flow opens (a render must stay pure: no Date.now() in the render body)
+  const [hubFix] = React.useState(() => {
+    const f = locationHub.snapshot().latest;
+    return f && Date.now() - f.t < 10 * 60_000 ? f : null;
+  });
+  const here = lastFix ?? hubFix;
 
   const {
     contacts,
@@ -64,17 +72,15 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
     ladders,
     error,
     composerSmsBody,
+    composerRecipients,
+    offline,
     close,
     setPhase,
-  } = useHelpRequest(lastFix?.lat ?? null, lastFix?.lng ?? null, deps);
+  } = useHelpRequest(here?.lat ?? null, here?.lng ?? null, deps);
 
-  // If launched with a pre-filled problem, skip to selectProblem
-  useEffect(() => {
-    if (initialProblem && phase === 'selectPeople' && contacts.length > 0) {
-      setPhase('selectProblem');
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialProblem, contacts.length]);
+  // Opened with a problem already chosen (help menu tile): the rider still picks WHO; "Next" then starts the
+  // countdown for that problem. (Before: it skipped choosing people and could send to nobody.)
+  const goNext = () => (initialProblem ? chooseProblem(initialProblem) : setPhase('selectProblem'));
 
   // ── Screen 1: Select people ────────────────────────────────────────────────
   if (phase === 'selectPeople') {
@@ -128,7 +134,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
                   fullWidth
                   disabled
                   disabledReason={t('helpCircle.selectAtLeastOne')}
-                  onPress={() => setPhase('selectProblem')}
+                  onPress={goNext}
                 />
               ) : (
                 <Button
@@ -136,7 +142,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
                   label={t('common.next')}
                   variant="primary"
                   fullWidth
-                  onPress={() => setPhase('selectProblem')}
+                  onPress={goNext}
                 />
               )}
             </>
@@ -156,7 +162,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
       >
         <Header title={t('helpCircle.whatHappened')} showBack onBack={() => setPhase('selectPeople')} />
         <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3] }}>
-          <LocationPreview fix={lastFix} />
+          <LocationPreview fix={lastFix ?? locationHub.snapshot().latest} />
 
           {PROBLEMS.map((p) => (
             <ProblemTile
@@ -245,14 +251,14 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
         style={{ flex: 1, backgroundColor: c.bg }}
         edges={['top']}
       >
-        <Header title={t('helpCircle.sentTo', { names: sentNames })} />
+        <Header title={offline ? t('helpCircle.offlineSent') : t('helpCircle.sentTo', { names: sentNames })} />
         <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
 
           {/* SMS composer prompt if needed */}
-          {composerSmsBody && (
-            <Card>
+          {composerSmsBody && composerRecipients.length > 0 && (
+            <Card testID="composer-card">
               <AppText variant="label" tone="text2">
-                {t('helpCircle.composerNote')}
+                {offline ? t('helpCircle.smsReadyNotSent') : t('helpCircle.composerNote')}
               </AppText>
               <Button
                 label={t('helpCircle.openSmsComposer')}
@@ -260,7 +266,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
                 fullWidth
                 onPress={() => {
                   void SMS.sendSMSAsync(
-                    sentContacts.map((c) => c.phoneE164 ?? '').filter(Boolean),
+                    composerRecipients.map((r) => r.phoneE164 ?? '').filter(Boolean),
                     composerSmsBody,
                   );
                 }}
@@ -277,9 +283,11 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
           >
             {sentContacts.map((contact) => {
               const ladder = ladders[contact.id];
-              const label = ladder
-                ? statusLabel(ladder.current, ladder.steps.seen)
-                : t('helpCircle.statusSending');
+              const label = offline
+                ? t('helpCircle.smsReadyNotSent')
+                : ladder
+                  ? statusLabel(ladder.current, ladder.steps.seen, t)
+                  : t('helpCircle.statusSending');
               return (
                 <Card key={contact.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
                   <Avatar name={contact.name} size={40} />

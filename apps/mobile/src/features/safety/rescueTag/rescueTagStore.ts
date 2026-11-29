@@ -2,14 +2,15 @@
  * Rescue Tag store & helpers (F3.8):
  *   - Off by default until the rider turns it on and saves.
  *   - Generates URL-safe 22-char tokens, syncs to Supabase `rescue_tags`, caches locally in KV.
- *   - Builds public URL (`https://live.dom.app/<token>`) and printable sticker HTML.
+ *   - Builds the public URL (`<EXPO_PUBLIC_LIVE_BASE_URL>/rescue.html?t=<token>`) and printable sticker HTML.
  */
 import { kv } from '@/lib/kv';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/features/auth/session';
+import { secureToken } from '@/lib/random';
+import { rescueTagUrl } from '@/lib/env';
 
 export const RESCUE_TAG_MAX_NOTE = 200;
-export const LIVE_TAG_BASE_URL = 'https://live.dom.app';
 
 export type RescueTagConfig = {
   id: string | null;
@@ -26,20 +27,22 @@ export type RescueTagScan = {
   notified: boolean;
 };
 
+
 const CACHE_KEY = (uid: string) => `rescue_tag.${uid}`;
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
+/**
+ * The token is the ONLY thing protecting the public page that lists the rider's contacts, so it must come from a
+ * secure random source (it used Math.random before the 2026-11-29 review). 22 chars of 57 ≈ 128 bits.
+ */
 export function generateRescueToken(length = 22): string {
-  let out = '';
-  for (let i = 0; i < length; i += 1) {
-    out += ALPHABET.charAt(Math.floor(Math.random() * ALPHABET.length));
-  }
-  return out;
+  return secureToken(length, ALPHABET);
 }
 
-export function buildRescueTagUrl(token: string): string {
-  return `${LIVE_TAG_BASE_URL}/${encodeURIComponent(token)}`;
+/** Public page for this tag, or null while the live site (apps/live) isn't deployed/configured. */
+export function buildRescueTagUrl(token: string): string | null {
+  return rescueTagUrl(token);
 }
 
 export function defaultRescueTagConfig(): RescueTagConfig {

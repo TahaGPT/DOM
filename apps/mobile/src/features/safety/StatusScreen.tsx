@@ -11,10 +11,9 @@ import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { colors } from '@dom/tokens';
 import { AppText, Button, Card, Divider, Icon, useToast, type IconName } from '@/design/components';
 import { useTheme } from '@/design/theme';
-import { emergencyNumber } from '@/lib/env';
+import { emergencyNumber, liveTrackUrl } from '@/lib/env';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import {
   fetchNearestHospitals,
@@ -63,6 +62,9 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
   const liveTrackToken = active?.id === incidentId ? active.liveTrackToken : null;
   const isResolved = active?.id === incidentId && active.phase === 'resolved';
   const hasGroup = Boolean(active?.id === incidentId && active.eventId);
+  const serverReached = active?.id === incidentId ? active.serverReached !== false : true;
+  const resolvePending = active?.id === incidentId ? Boolean(active.resolvePending) : false;
+  const phase = active?.id === incidentId ? active.phase : null;
   const resolvedEmerg = resolveEmergencyNumber({ location: { lat, lng } });
 
   useEffect(() => {
@@ -143,7 +145,7 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
   };
 
   const handleShareLocation = () => {
-    const link = buildMapLink(lat, lng);
+    const link = (liveTrackToken && liveTrackUrl(liveTrackToken)) || buildMapLink(lat, lng);
     void Share.share({
       message: t('sos.status.shareMessage', { link }),
     });
@@ -157,12 +159,13 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
     >
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         <View style={[styles.banner, { backgroundColor: c.sos }]}>
-          <Icon name="sos" size={24} color={colors.dark.bg} />
+          {/* white on SOS red (5.4:1); black on red was ~4:1 and failed AA for the caption */}
+          <Icon name="sos" size={24} color={c.onSos} />
           <View style={{ flex: 1 }}>
-            <AppText variant="h1" style={{ color: colors.dark.bg }} testID="sos-status-header">
+            <AppText variant="h1" tone="onSos" testID="sos-status-header">
               {t('sos.status.header')}
             </AppText>
-            <AppText variant="caption" style={{ color: colors.dark.bg }}>
+            <AppText variant="caption" tone="onSos">
               {t('sos.status.subheader')}
             </AppText>
           </View>
@@ -191,6 +194,28 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
                   if (num) void Linking.openURL(`tel:${num}`);
                 }}
               />
+            </View>
+          </Card>
+        ) : null}
+
+        {phase === 'dispatched' && !serverReached ? (
+          <Card testID="sos-server-unreached">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+              <Icon name="alert" size={20} color={c.cautionInk} />
+              <AppText variant="body" style={{ flex: 1 }}>
+                {t('sos.status.serverNotReached')}
+              </AppText>
+            </View>
+          </Card>
+        ) : null}
+
+        {resolvePending ? (
+          <Card testID="sos-resolve-pending">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+              <Icon name="offline" size={20} color={c.cautionInk} />
+              <AppText variant="body" style={{ flex: 1 }}>
+                {t('sos.status.resolvePending')}
+              </AppText>
             </View>
           </Card>
         ) : null}

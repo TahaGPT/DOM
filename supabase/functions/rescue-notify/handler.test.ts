@@ -25,7 +25,7 @@ function makeTag(overrides: Partial<RescueTagRecord> = {}): RescueTagRecord {
 
 function makeDeps(overrides: Partial<RescueNotifyDeps> = {}): RescueNotifyDeps {
   return {
-    now: () => Date.parse('2026-11-29T18:10:00.000Z'),
+    now: () => Date.parse('2026-11-29T13:10:00.000Z'), // 18:10 in Pakistan (UTC+5)
     findTagByToken: async (tok) => (tok === 'rt_valid_token_22chars' ? makeTag() : null),
     countRecentNotifications: async () => 0,
     recordNotifiedScan: async () => {},
@@ -123,3 +123,19 @@ describe('rescue-notify handler (F3.8)', () => {
   });
 });
 
+
+it('rescue-notify reports ok=false when no SMS could be sent, and prints Pakistan time', async () => {
+  const { formatRescueTime, handleRescueNotify } = await import('./handler.ts');
+  assert.equal(formatRescueTime(Date.parse('2026-11-29T13:10:00.000Z')), '18:10');
+  const res = await handleRescueNotify(
+    new Request('http://x/rescue-notify', { method: 'POST', body: JSON.stringify({ token: 'tok', lat: 33.6, lng: 73 }) }),
+    {
+      findTagByToken: async () => ({ id: 't', riderId: 'r', firstName: 'Ali', active: true, revokedAt: null, contacts: [{ id: 'c', name: 'Ammi', phoneE164: '+923001234567' }] }),
+      countRecentNotifications: async () => 0,
+      recordNotifiedScan: async () => {},
+      sendSms: async () => ({ sid: null, ok: false }),
+    },
+  );
+  const out = (await res.json()) as { ok: boolean; sentCount: number };
+  assert.deepEqual([out.ok, out.sentCount], [false, 0]);
+});

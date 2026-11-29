@@ -455,6 +455,20 @@
     }
   },
 
+  // Edge Functions whose gateway JWT check is OFF (review 2026-11-29). They are public on purpose and authenticate
+  // themselves: live-track / rescue-notify use the random token in the link; sos-dispatch, help-dispatch and
+  // contact-test-sms check the rider's JWT in code and accept SMS-provider callbacks only with a valid signature.
+  // Keep this in sync with deploys: `supabase functions deploy <name>` reads it (no --no-verify-jwt flag needed).
+  "functions": {
+    "live-track": { "verify_jwt": false },
+    "rescue-notify": { "verify_jwt": false },
+    "sos-dispatch": { "verify_jwt": false },
+    "help-dispatch": { "verify_jwt": false },
+    "contact-test-sms": { "verify_jwt": false },
+    "delete-account": { "verify_jwt": true },
+    "weather": { "verify_jwt": true }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

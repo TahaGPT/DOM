@@ -11,7 +11,8 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 
 export const MOVING_INTERVAL_MS = 10_000;
 export const STATIONARY_INTERVAL_MS = 30_000;
-export const DB_UPSERT_INTERVAL_MS = 60_000;
+/** The live page polls the DB row, so keep it fresh (was 60 s). */
+export const DB_UPSERT_INTERVAL_MS = 20_000;
 
 export type LivePoint = {
   lat: number;
@@ -34,11 +35,15 @@ export type LivePublisherDeps = {
   getBatteryPct: () => Promise<number | null>;
   broadcast: (channel: string, payload: LivePayload) => Promise<void>;
   upsertLastLocation: (token: string, payload: LivePayload) => Promise<void>;
+  /** Releases resources (the Realtime channel) when publishing stops. */
+  dispose?: () => void;
 };
 
 export function createDefaultLivePublisherDeps(
   getPoint: () => LivePoint | null,
 ): LivePublisherDeps {
+  let ch: ReturnType<ReturnType<typeof getSupabase>['channel']> | null = null;
+  let chName: string | null = null;
   return {
     now: () => Date.now(),
     getPoint,
@@ -50,11 +55,21 @@ export function createDefaultLivePublisherDeps(
         return null;
       }
     },
+    // One channel per publisher (before: a new channel object every tick, i.e. ~720 leaked channels per 2 h SOS).
     async broadcast(channel, payload) {
       if (!isSupabaseConfigured()) return;
       const sb = getSupabase();
-      const ch = sb.channel(channel);
-      await ch.send({ type: 'broadcast', event: 'location', payload });
+      if (!ch || chName !== channel) {
+        if (ch) void sb.removeChannel(ch);
+        ch = sb.channel(channel);
+        chName = channel;
+      }
+      await ch.send({ type: 'broadcast', event: 'location', payload }).catch(() => {});
+    },
+    dispose() {
+      if (ch && isSupabaseConfigured()) void getSupabase().removeChannel(ch);
+      ch = null;
+      chName = null;
     },
     async upsertLastLocation(token, payload) {
       if (!isSupabaseConfigured()) return;
@@ -105,10 +120,15 @@ export function startLivePublisher(
         battery,
         ts,
       };
-      await deps.broadcast(channel, payload);
+      // A network error must never stop the loop: the next tick simply tries again.
+      await deps.broadcast(channel, payload).catch(() => {});
       if (ts - lastDbUpsertMs >= DB_UPSERT_INTERVAL_MS) {
-        lastDbUpsertMs = ts;
-        await deps.upsertLastLocation(token, payload);
+        try {
+          await deps.upsertLastLocation(token, payload);
+          lastDbUpsertMs = ts;
+        } catch {
+          // retried on the next tick
+        }
       }
       scheduleNext(intervalForSpeed(pt.speedKmh));
     } else {
@@ -127,6 +147,7 @@ export function startLivePublisher(
         clearTimeout(timer);
         timer = null;
       }
+      deps.dispose?.();
     },
   };
 }

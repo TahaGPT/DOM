@@ -32,6 +32,12 @@ if (Platform.OS !== 'web') {
     // even before Zustand is fully initialised.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { useRideStore } = require('@/features/ride/rideStore') as typeof import('./rideStore');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { locationHub } = require('@/sim/sensors') as typeof import('@/sim/sensors');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getSim } = require('@/sim/simStore') as typeof import('@/sim/simStore');
+    // A simulated replay drives the ride (via the hub) in dev builds: never mix real fixes into it.
+    if (getSim().location.mode !== 'real') return;
     const pushFix = useRideStore.getState().pushFix;
 
     for (const loc of locations) {
@@ -45,6 +51,8 @@ if (Platform.OS !== 'web') {
         heading: loc.coords.heading ?? -1,
       };
       pushFix(fix);
+      // Crash detection listens to the hub; with the screen off this task is the only GPS that keeps flowing.
+      locationHub.inject(fix, () => getSim().location.mode === 'real');
     }
   });
 }

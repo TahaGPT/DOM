@@ -38,6 +38,7 @@ describe('StatusScreen (F3.2)', () => {
         resolvedAt: null,
         liveTrackToken: 'tok_1',
         offlineFallbackOpened: false,
+      serverReached: true,
         actions: [
           {
             id: 'a1',

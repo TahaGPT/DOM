@@ -28,7 +28,11 @@ describe('dispatchIncident (F3.2)', () => {
       postSosDispatch: async () => {
         attempts += 1;
         if (attempts < 3) throw new Error('network');
-        return { ok: true, liveTrackToken: 'tok_retry', actions: [] };
+        return {
+          ok: true,
+          liveTrackToken: 'tok_retry',
+          actions: [{ id: 'a1', incidentId: 'inc-1', kind: 'sms', targetLabel: 'Sara', status: 'sending', createdAt: '' }],
+        };
       },
       getCachedContacts: async () => [],
       openNativeSmsComposer: async (recipients) => {
@@ -124,5 +128,29 @@ describe('dispatchIncident (F3.2)', () => {
     expect(res.offlineFallbackOpened).toBe(true);
     expect(res.actions.some((a) => a.kind === 'sms_native' && a.status === 'composer_opened')).toBe(true);
   });
-});
 
+  it('server reached but no SMS accepted (no provider / no contacts on server) → opens the phone’s SMS app', async () => {
+    const composerCalls: string[][] = [];
+    const deps: DispatchDeps = {
+      isOnline: async () => true,
+      postSosDispatch: async () => ({
+        ok: true,
+        liveTrackToken: 'tok',
+        actions: [{ id: 'a1', incidentId: 'inc-1', kind: 'sms', targetLabel: 'Sara', status: 'failed', createdAt: '' }],
+      }),
+      getCachedContacts: async () => [
+        { id: 'c1', userId: 'u1', name: 'Sara', phoneE164: '+923001111111', relationship: null, sortOrder: 0, smsEnabled: true, helpCircle: true },
+      ],
+      openNativeSmsComposer: async (recipients) => {
+        composerCalls.push(recipients);
+        return true;
+      },
+      sleep: async () => {},
+      now: () => 0,
+    };
+    const res = await dispatchIncident(BASE_INPUT, deps);
+    expect(res.ok).toBe(true);
+    expect(res.offlineFallbackOpened).toBe(true);
+    expect(composerCalls).toEqual([['+923001111111']]);
+  });
+});

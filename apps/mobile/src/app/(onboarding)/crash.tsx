@@ -30,7 +30,7 @@ export default function OnboardingCrashScreen() {
   const [autoDial, setAutoDial] = useState(Platform.OS === 'android' ? draft.autoDialEnabled : false);
 
   const em = emergencyNumber('rescue');
-  const displayNumber = em.number ?? '1122';
+  const displayNumber = em.number ?? (em.isTest ? 'TEST' : '1122');
 
   function handleContinue() {
     updateOnboardingDraft({

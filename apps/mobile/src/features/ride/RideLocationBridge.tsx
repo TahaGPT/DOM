@@ -12,6 +12,7 @@ import * as Battery from 'expo-battery';
 import { useRideStore } from '@/features/ride/rideStore';
 import { startLocationTask, stopLocationTask } from '@/features/ride/locationTask';
 import { locationHub } from '@/sim/sensors';
+import { useSim } from '@/sim/simStore';
 
 export function RideLocationBridge() {
   const status = useRideStore((s) => s.status);
@@ -29,17 +30,25 @@ export function RideLocationBridge() {
     return () => sub.remove();
   }, [setLowBatteryWarning]);
 
-  // Subscribe to sensor hub (covers simulated replay fixes in dev + foreground hub updates)
+  // One GPS source feeds the ride (review fix 2026-11-29: both used to, so a dev replay got real fixes mixed in):
+  //   native + real GPS → the background location task (works with the screen off)
+  //   simulated replay, or web → the sensor hub
+  const simMode = useSim().location.mode;
+  const useHub = Platform.OS === 'web' || simMode !== 'real';
   useEffect(() => {
-    if (status === 'recording' || status === 'starting') {
+    if (useHub && (status === 'recording' || status === 'starting')) {
       return locationHub.subscribe((fix) => useRideStore.getState().pushFix(fix));
     }
     return undefined;
-  }, [status]);
+  }, [status, useHub]);
 
   // Sync location task mode with ride status
   useEffect(() => {
     if (Platform.OS === 'web') return;
+    if (useHub) {
+      void stopLocationTask();
+      return;
+    }
     if (status === 'recording' || status === 'starting') {
       void startLocationTask('moving');
     } else if (status === 'paused') {
@@ -47,7 +56,7 @@ export function RideLocationBridge() {
     } else if (status === 'idle' || status === 'stopping') {
       void stopLocationTask();
     }
-  }, [status]);
+  }, [status, useHub]);
 
   return null;
 }

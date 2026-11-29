@@ -207,4 +207,44 @@ describe('HelpCircleFlow', () => {
     await waitFor(() => getByTestId('closed-screen'));
     expect(deps.closeRequest).toHaveBeenCalledWith('req-1', 'moving');
   });
+
+  async function sendTo(getByTestId: (id: string) => unknown, problem = 'puncture') {
+    await waitFor(() => getByTestId('tile-c-bilal'));
+    await fireEvent.press(getByTestId('tile-c-bilal') as never);
+    await fireEvent.press(getByTestId('help-circle-next') as never);
+    await waitFor(() => getByTestId('problem-screen'));
+    await fireEvent.press(getByTestId(`problem-${problem}`) as never);
+    await act(async () => {
+      jest.advanceTimersByTime(6000);
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    await waitFor(() => getByTestId('sent-screen'));
+  }
+
+  it('sends contact ids only (never phone numbers) and shows each person’s status from the server', async () => {
+    const deps = makeDeps();
+    (deps.invokeDispatch as jest.Mock).mockResolvedValue({
+      requestId: 'req-1',
+      recipients: [{ contactId: 'c-bilal', status: 'sent', channel: 'sms' }],
+      composerRecipients: [],
+      smsBody: '',
+    });
+    const { getByTestId, getByText } = await renderFlow(deps);
+    await sendTo(getByTestId);
+    const body = (deps.invokeDispatch as jest.Mock).mock.calls[0][0];
+    expect(body.contactIds).toEqual(['c-bilal']);
+    expect(body).not.toHaveProperty('recipients');
+    expect(body.clientId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(getByText('helpCircle.status.sent')).toBeTruthy();
+  });
+
+  it('server unreachable → says nothing was sent yet and offers the phone’s SMS app (never “Sent to”)', async () => {
+    const deps = makeDeps();
+    (deps.invokeDispatch as jest.Mock).mockRejectedValue(new Error('network'));
+    const { getByTestId, queryByText, getAllByText } = await renderFlow(deps);
+    await sendTo(getByTestId);
+    expect(queryByText(/helpCircle.sentTo/)).toBeNull();
+    expect(getAllByText('helpCircle.smsReadyNotSent').length).toBeGreaterThan(0);
+    expect(getByTestId('composer-card')).toBeTruthy();
+  });
 });

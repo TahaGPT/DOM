@@ -21,10 +21,15 @@ select lives_ok($$
   values ('cccccccc-cccc-cccc-cccc-ccccccccccc1', '11111111-1111-1111-1111-111111111181', 'sms', 'Sara', 'sending')
 $$, 'alice can insert her own incident_action');
 
-select lives_ok($$
+select throws_ok($$
   insert into public.live_tracks (incident_id, user_id, token, expires_at)
   values ('cccccccc-cccc-cccc-cccc-ccccccccccc1', '11111111-1111-1111-1111-111111111181', 'tok_alice_123', now() + interval '2 hours')
-$$, 'alice can insert her own live_track');
+$$, '42501', null, 'riders cannot create live_tracks (tokens and expiry are server-owned)');
+reset role;
+insert into public.live_tracks (incident_id, user_id, token, expires_at)
+values ('cccccccc-cccc-cccc-cccc-ccccccccccc1', '11111111-1111-1111-1111-111111111181', 'tok_alice_123', now() + interval '2 hours');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111181","role":"authenticated"}', true);
 
 -- 2. Bob cannot read Alice's incidents, actions, or live_tracks, nor insert for Alice
 reset role;

@@ -173,7 +173,7 @@ export async function dispatchIncident(
       place: placeLabel,
       link: buildMapLink(input.lat, input.lng),
       phone: input.riderPhone,
-      emergencyNum: emergencyNumber('rescue').number ?? '1122',
+      emergencyNum: emergencyNumber('rescue').number ?? undefined,
     });
     const opened = await deps.openNativeSmsComposer(recipients, body);
     const fallbackAction: IncidentActionItem = {
@@ -223,6 +223,12 @@ export async function dispatchIncident(
     try {
       const res = await deps.postSosDispatch(payload);
       if (res.ok) {
+        // The server was reached but no contact SMS was accepted (no SMS provider, provider down, no contacts on the
+        // server): the rider's family would hear nothing. Hand the alert to the phone's own SMS app instead.
+        const smsAccepted = res.actions.some((a) => a.kind === 'sms' && (a.status === 'sending' || a.status === 'delivered'));
+        if (!smsAccepted && !offlineFallbackOpened) {
+          await triggerNativeSmsFallback();
+        }
         const callAct = await callPromise;
         const merged = [
           ...res.actions,

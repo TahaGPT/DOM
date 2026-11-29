@@ -1,14 +1,15 @@
 /**
  * help-dispatch Edge Function (F3.6):
- *   - POST /help-dispatch: Creates a help_request + recipient rows, sends push/SMS.
- *     Idempotent on client UUID (body.clientId).
- *   - POST /help-dispatch?action=close&requestId=...: Closes a request (sorted/moving/cancelled).
- *   - POST /help-dispatch?action=twilio_callback: Twilio delivery status webhook.
+ *   - POST /help-dispatch                    create a help request for the rider's chosen Help Circle members
+ *   - POST /help-dispatch?action=close       close the rider's OWN request (sorted / moving / cancelled)
+ *   - POST /help-dispatch?action=twilio_callback   signature-verified SMS delivery status
  *
- * Channel selection:
- *   - Contacts who are DOM app users → push
- *   - Others with smsEnabled → sms (Twilio)
- *   - No data / smsEnabled=false → composer (returned to client for native SMS)
+ * Recipients are resolved on the server from the rider's own `emergency_contacts` rows (help_circle = true,
+ * not deleted). The client only sends contact ids: phone numbers and push tokens from the client are never trusted,
+ * so the function cannot be used to text arbitrary numbers. (Review fix 2026-11-29.)
+ *
+ * Channel per member: DOM user with a push token → push · otherwise SMS when sms_enabled and a provider is
+ * configured · otherwise "composer" (the app opens the phone's SMS app, labelled "SMS ready, not sent yet").
  */
 
 export type Problem = 'puncture' | 'fuel' | 'wont_start' | 'battery' | 'lost' | 'other';
@@ -16,13 +17,11 @@ export type Channel = 'push' | 'sms' | 'composer';
 export type RecipientStatus = 'sending' | 'sent' | 'delivered' | 'seen' | 'replied' | 'failed';
 export type CloseStatus = 'sorted' | 'moving' | 'cancelled';
 
-export type HelpRecipientInput = {
-  contactId: string;
-  name: string;
-  phoneE164: string | null;
-  smsEnabled: boolean;
-  pushToken: string | null;
-};
+export const PROBLEMS: Problem[] = ['puncture', 'fuel', 'wont_start', 'battery', 'lost', 'other'];
+export const MAX_RECIPIENTS = 5;
+export const MAX_NOTE = 80;
+
+export type CircleContact = { id: string; name: string; phoneE164: string; smsEnabled: boolean };
 
 export type HelpDispatchBody = {
   clientId: string;
@@ -30,13 +29,20 @@ export type HelpDispatchBody = {
   note?: string | null;
   lat?: number | null;
   lng?: number | null;
-  recipients: HelpRecipientInput[];
+  /** Contact ids chosen by the rider. (Legacy clients sent `recipients[].contactId`; only the id is read.) */
+  contactIds?: string[];
+  recipients?: { contactId?: string }[];
 };
 
+export type RecipientResult = { contactId: string; name: string; channel: Channel; status: RecipientStatus };
+
 export type HelpDispatchDeps = {
-  now?: () => number;
   userIdFor: (authorization: string) => Promise<string | null>;
-  getRiderProfile: (uid: string) => Promise<{ name: string; phone: string; language: 'en' | 'ur' }>;
+  getRiderProfile: (uid: string) => Promise<{ name: string; language: 'en' | 'ur' }>;
+  /** The rider's own, non-deleted Help Circle contacts among `ids`. */
+  getCircleContacts: (uid: string, ids: string[]) => Promise<CircleContact[]>;
+  /** Push tokens of DOM users with these phone numbers. */
+  pushTokensForPhones: (phones: string[]) => Promise<Record<string, string[]>>;
   findRequest: (uid: string, clientId: string) => Promise<{ id: string } | null>;
   createRequest: (row: {
     id: string;
@@ -47,181 +53,156 @@ export type HelpDispatchDeps = {
     lng: number | null;
     client_id: string;
   }) => Promise<{ id: string }>;
+  listRecipients: (requestId: string) => Promise<RecipientResult[]>;
   createRecipient: (row: {
     request_id: string;
-    contact_id: string | null;
+    contact_id: string;
     name: string;
-    phone_e164: string | null;
+    phone_e164: string;
     channel: Channel;
     status: RecipientStatus;
   }) => Promise<{ id: string }>;
   updateRecipientStatus: (id: string, status: RecipientStatus, extra?: Record<string, unknown>) => Promise<void>;
-  updateRequestStatus: (requestId: string, status: CloseStatus) => Promise<void>;
-  sendPush: (token: string, title: string, body: string, data: Record<string, unknown>) => Promise<boolean>;
+  updateRecipientStatusBySid: (sid: string, status: RecipientStatus) => Promise<void>;
+  /** Closes the request only if it belongs to uid. Returns false when it doesn't exist / isn't theirs. */
+  closeRequest: (uid: string, requestId: string, status: CloseStatus, at: string) => Promise<boolean>;
+  sendPush: (tokens: string[], title: string, body: string, data: Record<string, unknown>) => Promise<boolean>;
   sendSms: (to: string, body: string) => Promise<{ sid: string | null; ok: boolean }>;
-  liveBaseUrl: string;
+  smsAvailable: boolean;
+  verifyCallback: (req: Request) => Promise<Record<string, string> | null>;
+  smsPrefix?: string;
+  now?: () => number;
+  newId?: () => string;
 };
 
-function problemLabel(problem: Problem): string {
-  const labels: Record<Problem, string> = {
-    puncture: 'Puncture',
-    fuel: 'Out of fuel',
-    wont_start: "Won't start",
-    battery: 'Battery/charge issue',
-    lost: 'Lost',
-    other: 'Needs help',
-  };
-  return labels[problem] ?? 'Needs help';
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const LABELS: Record<'en' | 'ur', Record<Problem, string>> = {
+  en: { puncture: 'Puncture', fuel: 'Out of fuel', wont_start: "Won't start", battery: 'Battery/charge issue', lost: 'Lost', other: 'Needs help' },
+  ur: { puncture: 'Puncture', fuel: 'Petrol khatam', wont_start: 'Bike start nahi ho rahi', battery: 'Battery/charge ka masla', lost: 'Rasta bhool gaye', other: 'Madad chahiye' },
+};
+
+export function problemLabel(problem: Problem, lang: 'en' | 'ur' = 'en'): string {
+  return LABELS[lang][problem] ?? LABELS[lang].other;
 }
 
-export async function handleHelpDispatch(
-  req: Request,
-  deps: HelpDispatchDeps,
-): Promise<Response> {
+export function buildHelpSms(p: { name: string; problem: Problem; note: string | null; lat: number | null; lng: number | null; lang: 'en' | 'ur'; prefix?: string }): string {
+  const where = p.lat !== null && p.lng !== null ? ` https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lng.toFixed(5)}` : '';
+  const note = p.note ? ` "${p.note}"` : '';
+  const pre = p.prefix ?? '';
+  return p.lang === 'ur'
+    ? `${pre}DOM: ${p.name} ruk gaye hain: ${problemLabel(p.problem, 'ur')}.${note}${where ? ` Location:${where}` : ''}`
+    : `${pre}DOM: ${p.name} has stopped: ${problemLabel(p.problem, 'en')}.${note}${where ? ` Location:${where}` : ''}`;
+}
+
+function finiteOrNull(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+export async function handleHelpDispatch(req: Request, deps: HelpDispatchDeps): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
   const url = new URL(req.url);
   const action = url.searchParams.get('action');
 
-  // ── Twilio delivery callback ──────────────────────────────────────────────
+  // ── SMS delivery callback (signed by the provider) ────────────────────────
   if (action === 'twilio_callback') {
-    const form = await req.formData();
-    const sid = form.get('SmsSid') as string | null;
-    const statusRaw = (form.get('MessageStatus') as string | null) ?? '';
-    if (!sid) return new Response('ok', { status: 200 });
-    // Map Twilio statuses to our ladder (monotonic: only advance)
-    const statusMap: Record<string, RecipientStatus> = {
-      queued: 'sending',
-      sent: 'sent',
-      delivered: 'delivered',
-      undelivered: 'failed',
-      failed: 'failed',
-    };
-    const mapped = statusMap[statusRaw];
-    if (mapped) {
-      // The sid is stored as provider_sid on a future field — for now no-op
-      // (requires finding the recipient by provider_sid, out of scope for handler test)
-    }
-    return new Response('ok', { status: 200 });
+    const params = await deps.verifyCallback(req);
+    if (!params) return json(403, { error: 'invalid_signature' });
+    const sid = params.MessageSid ?? params.SmsSid;
+    const raw = (params.MessageStatus ?? '').toLowerCase();
+    const mapped: RecipientStatus | null =
+      raw === 'delivered' ? 'delivered' : raw === 'failed' || raw === 'undelivered' ? 'failed' : raw === 'sent' ? 'sent' : null;
+    if (sid && mapped) await deps.updateRecipientStatusBySid(sid, mapped);
+    return json(200, { ok: true });
   }
 
-  // ── Close a request ───────────────────────────────────────────────────────
+  const uid = await deps.userIdFor(req.headers.get('authorization') ?? '');
+  if (!uid) return json(401, { error: 'not_signed_in' });
+  const nowIso = new Date(deps.now ? deps.now() : Date.now()).toISOString();
+
+  // ── Close the rider's own request ─────────────────────────────────────────
   if (action === 'close') {
-    const auth = req.headers.get('authorization') ?? '';
-    const uid = await deps.userIdFor(auth);
-    if (!uid) return new Response('Unauthorized', { status: 401 });
-
-    const requestId = url.searchParams.get('requestId');
-    const statusParam = (url.searchParams.get('status') ?? 'sorted') as CloseStatus;
-    if (!requestId) return new Response('requestId required', { status: 400 });
-    if (!['sorted', 'moving', 'cancelled'].includes(statusParam)) {
-      return new Response('invalid status', { status: 400 });
-    }
-    await deps.updateRequestStatus(requestId, statusParam);
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
+    const requestId = url.searchParams.get('requestId') ?? '';
+    const status = (url.searchParams.get('status') ?? 'sorted') as CloseStatus;
+    if (!UUID.test(requestId)) return json(400, { error: 'invalid_request_id' });
+    if (!['sorted', 'moving', 'cancelled'].includes(status)) return json(400, { error: 'invalid_status' });
+    const ok = await deps.closeRequest(uid, requestId, status, nowIso);
+    return ok ? json(200, { ok: true }) : json(404, { error: 'request_not_found' });
   }
 
-  // ── Create a new help request ─────────────────────────────────────────────
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-
-  const auth = req.headers.get('authorization') ?? '';
-  const uid = await deps.userIdFor(auth);
-  if (!uid) return new Response('Unauthorized', { status: 401 });
-
+  // ── Create ────────────────────────────────────────────────────────────────
   let body: HelpDispatchBody;
   try {
     body = (await req.json()) as HelpDispatchBody;
   } catch {
-    return new Response('Bad JSON', { status: 400 });
+    return json(400, { error: 'invalid_json' });
   }
+  if (!body || typeof body.clientId !== 'string' || !UUID.test(body.clientId)) return json(400, { error: 'invalid_client_id' });
+  if (!PROBLEMS.includes(body.problem)) return json(400, { error: 'invalid_problem' });
+  const note = typeof body.note === 'string' && body.note.trim() ? body.note.trim().slice(0, MAX_NOTE) : null;
+  const lat = finiteOrNull(body.lat);
+  const lng = finiteOrNull(body.lng);
+  if ((lat === null) !== (lng === null) || (lat !== null && (Math.abs(lat) > 90 || Math.abs(lng!) > 180))) {
+    return json(400, { error: 'invalid_location' });
+  }
+  const ids = [
+    ...new Set(
+      (Array.isArray(body.contactIds) ? body.contactIds : (body.recipients ?? []).map((r) => r?.contactId)).filter(
+        (x): x is string => typeof x === 'string' && UUID.test(x),
+      ),
+    ),
+  ];
+  if (ids.length === 0) return json(400, { error: 'no_recipients' });
+  if (ids.length > MAX_RECIPIENTS) return json(400, { error: 'too_many_recipients', max: MAX_RECIPIENTS });
 
-  if (!body.clientId || !body.problem || !Array.isArray(body.recipients)) {
-    return new Response('clientId, problem and recipients required', { status: 400 });
-  }
-  if (!['puncture','fuel','wont_start','battery','lost','other'].includes(body.problem)) {
-    return new Response('invalid problem', { status: 400 });
-  }
-
-  // Idempotency check
   const existing = await deps.findRequest(uid, body.clientId);
   if (existing) {
-    return new Response(JSON.stringify({ requestId: existing.id, idempotent: true }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
+    return json(200, { requestId: existing.id, idempotent: true, recipients: await deps.listRecipients(existing.id) });
   }
 
-  const riderProfile = await deps.getRiderProfile(uid);
-  const reqId = crypto.randomUUID();
+  const contacts = await deps.getCircleContacts(uid, ids);
+  if (contacts.length === 0) return json(400, { error: 'no_recipients' });
 
-  await deps.createRequest({
-    id: reqId,
-    rider_id: uid,
-    problem: body.problem,
-    note: body.note ?? null,
-    lat: body.lat ?? null,
-    lng: body.lng ?? null,
-    client_id: body.clientId,
-  });
+  const rider = await deps.getRiderProfile(uid);
+  const reqId = deps.newId ? deps.newId() : crypto.randomUUID();
+  await deps.createRequest({ id: reqId, rider_id: uid, problem: body.problem, note, lat, lng, client_id: body.clientId });
 
-  const problemText = problemLabel(body.problem);
-  const mapLink = body.lat != null && body.lng != null
-    ? `https://maps.google.com/?q=${body.lat},${body.lng}`
-    : null;
-  const smsBody = `${riderProfile.name} has stopped: ${problemText}.${mapLink ? ' Location: ' + mapLink : ''}`;
+  const smsBody = buildHelpSms({ name: rider.name, problem: body.problem, note, lat, lng, lang: rider.language, prefix: deps.smsPrefix });
+  const tokens = await deps.pushTokensForPhones(contacts.map((c) => c.phoneE164)).catch(() => ({}) as Record<string, string[]>);
 
-  const composerRecipients: HelpRecipientInput[] = [];
-
-  for (const recipient of body.recipients) {
-    let channel: Channel;
-    let status: RecipientStatus;
-
-    if (recipient.pushToken) {
-      channel = 'push';
-      status = 'sending';
-    } else if (recipient.smsEnabled && recipient.phoneE164) {
-      channel = 'sms';
-      status = 'sending';
+  const results: RecipientResult[] = [];
+  const composer: { name: string; phoneE164: string }[] = [];
+  for (const c of contacts) {
+    const pushTokens = tokens[c.phoneE164] ?? [];
+    const channel: Channel = pushTokens.length > 0 ? 'push' : c.smsEnabled && deps.smsAvailable ? 'sms' : 'composer';
+    const row = await deps.createRecipient({ request_id: reqId, contact_id: c.id, name: c.name, phone_e164: c.phoneE164, channel, status: 'sending' });
+    let status: RecipientStatus = 'sending';
+    if (channel === 'push') {
+      const ok = await deps
+        .sendPush(pushTokens, `${rider.name} has stopped`, problemLabel(body.problem, rider.language), { type: 'help_request', requestId: reqId, problem: body.problem })
+        .catch(() => false);
+      status = ok ? 'sent' : 'failed';
+      await deps.updateRecipientStatus(row.id, status);
+    } else if (channel === 'sms') {
+      const r = await deps.sendSms(c.phoneE164, smsBody).catch(() => ({ sid: null, ok: false }));
+      status = r.ok ? 'sent' : 'failed';
+      await deps.updateRecipientStatus(row.id, status, r.sid ? { provider_sid: r.sid } : undefined);
     } else {
-      channel = 'composer';
-      status = 'sending';
-      composerRecipients.push(recipient);
+      composer.push({ name: c.name, phoneE164: c.phoneE164 });
     }
-
-    const row = await deps.createRecipient({
-      request_id: reqId,
-      contact_id: recipient.contactId || null,
-      name: recipient.name,
-      phone_e164: recipient.phoneE164 ?? null,
-      channel,
-      status,
-    });
-
-    if (channel === 'push' && recipient.pushToken) {
-      const pushOk = await deps.sendPush(
-        recipient.pushToken,
-        `${riderProfile.name} has stopped`,
-        problemText,
-        { type: 'help_request', requestId: reqId, problem: body.problem },
-      );
-      await deps.updateRecipientStatus(row.id, pushOk ? 'sent' : 'failed');
-    } else if (channel === 'sms' && recipient.phoneE164) {
-      const smsResult = await deps.sendSms(recipient.phoneE164, smsBody);
-      await deps.updateRecipientStatus(row.id, smsResult.ok ? 'sent' : 'failed');
-    }
+    // A failed server send still reaches the person: the app offers the phone's own SMS app for them.
+    if (status === 'failed') composer.push({ name: c.name, phoneE164: c.phoneE164 });
+    results.push({ contactId: c.id, name: c.name, channel, status });
   }
 
-  return new Response(
-    JSON.stringify({
-      requestId: reqId,
-      composerRecipients: composerRecipients.map((r) => ({
-        name: r.name,
-        phoneE164: r.phoneE164,
-      })),
-      smsBody,
-    }),
-    { status: 200, headers: { 'content-type': 'application/json' } },
-  );
+  return json(200, { requestId: reqId, idempotent: false, recipients: results, composerRecipients: composer, smsBody });
 }
-

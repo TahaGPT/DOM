@@ -2,13 +2,13 @@
  * Localized SOS SMS & follow-up message templates (F3.2).
  * Kept concise so English messages stay <= 2 GSM-7 SMS segments (<= 306 chars).
  */
-import { emergencyNumber } from '@/lib/env';
+import { IS_PROD, emergencyNumber } from '@/lib/env';
 
 export type MessageLanguage = 'en' | 'ur';
 
 export function buildMapLink(lat: number | null, lng: number | null): string {
   if (lat === null || lng === null || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-    return 'https://dom.app';
+    return '(location unavailable)';
   }
   return `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
 }
@@ -24,12 +24,16 @@ export function buildSosSmsText(params: {
   const safeName = params.name.trim() || 'Rider';
   const safePlace = params.place.trim() || 'their route';
   const safePhone = params.phone.trim() || '-';
-  const emerg = params.emergencyNum ?? emergencyNumber('rescue').number ?? '1122';
+  // Test builds never tell a real person to call 1122: they name the test number, or leave the sentence out.
+  const emerg = params.emergencyNum ?? emergencyNumber('rescue').number;
+  const pre = IS_PROD ? '' : '[TEST] ';
 
   if (params.language === 'ur') {
-    return `DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Live location: ${params.link} . Call ${safeName}: ${safePhone}. Rabta na ho to ${emerg} par call karein.`;
+    const call = emerg ? ` Rabta na ho to ${emerg} par call karein.` : '';
+    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
   }
-  return `DOM ALERT: ${safeName} may have crashed near ${safePlace}. Live location: ${params.link} . Call ${safeName}: ${safePhone}. If you can't reach them, call ${emerg}.`;
+  const call = emerg ? ` If you can't reach them, call ${emerg}.` : '';
+  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
 }
 
 export function buildSafeFollowupText(params: {

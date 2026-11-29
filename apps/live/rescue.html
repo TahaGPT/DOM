@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- No rider details in meta tags so link previews never leak private data -->
     <title>DOM · Rescue Tag</title>
@@ -36,12 +38,13 @@
     <main id="app">
       <div class="card" id="loading-card">Loading rescue tag…</div>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+    <script src="config.js"></script>
     <script>
       (function () {
         const params = new URLSearchParams(window.location.search);
         const pathToken = window.location.pathname.replace(/^\/+/, '').split('/')[0];
-        const token = (params.get('token') || (pathToken && pathToken !== 'rescue.html' ? pathToken : '')).trim();
+        const token = (params.get('t') || params.get('token') || (pathToken && pathToken !== 'rescue.html' ? pathToken : '')).trim();
 
         const SUPABASE_URL = window.DOM_SUPABASE_URL || '';
         const SUPABASE_ANON_KEY = window.DOM_SUPABASE_ANON_KEY || '';
@@ -141,11 +144,12 @@
                 feedback.style.display = 'block';
                 if (res.status === 429) {
                   feedback.textContent = c.rateLimited;
-                } else if (res.ok) {
-                  feedback.textContent = c.sent;
-                } else {
-                  feedback.textContent = c.sendError;
+                  return;
                 }
+                // "sent" only when at least one SMS was actually accepted (the function answers ok:false otherwise)
+                return res.json().then(function (body) {
+                  feedback.textContent = res.ok && body && body.ok ? c.sent : c.sendError;
+                }, function () { feedback.textContent = c.sendError; });
               }).catch(function () {
                 notifyBtn.disabled = false;
                 notifyBtn.textContent = c.textBtn;

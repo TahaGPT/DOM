@@ -32,7 +32,7 @@ select is((select display_name from public.public_profiles where id = '22222222-
   'public_profiles shows other riders'' public fields');
 select is(
   (select array_agg(column_name::text order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'public_profiles'),
-  array['id', 'display_name', 'avatar_url', 'city'], 'public_profiles exposes only public fields');
+  array['id', 'display_name', 'avatar_url', 'city', 'avatar_path'], 'public_profiles exposes only public fields');
 select throws_ok($$ select public.delete_user_data('22222222-2222-2222-2222-222222222222') $$, '42501', null, 'riders cannot call delete_user_data');
 
 reset role;

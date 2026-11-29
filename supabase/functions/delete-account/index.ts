@@ -16,6 +16,19 @@ Deno.serve((req) =>
       const { error } = await admin.rpc('delete_user_data', { target: uid });
       if (error) throw new Error(error.message);
     },
+    // Photos live in Storage under "<uid>/…" in the public avatars bucket and the private bikes bucket.
+    async deleteFiles(uid) {
+      for (const bucket of ['avatars', 'bikes']) {
+        for (;;) {
+          const { data, error } = await admin.storage.from(bucket).list(uid, { limit: 100 });
+          if (error || !data || data.length === 0) break;
+          const paths = data.map((f) => `${uid}/${f.name}`);
+          const { error: rmErr } = await admin.storage.from(bucket).remove(paths);
+          if (rmErr) throw new Error(rmErr.message);
+          if (data.length < 100) break;
+        }
+      }
+    },
     async deleteAuthUser(uid) {
       const { error } = await admin.auth.admin.deleteUser(uid);
       if (!error) return 'deleted';

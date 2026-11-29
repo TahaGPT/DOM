@@ -49,3 +49,11 @@ test('a database failure is reported as an error, never as success', async () =>
   const res = await handle(post('Bearer good-u1'), { ...deps, deleteData: async () => Promise.reject(new Error('db down')) });
   assert.equal(res.status, 500);
 });
+
+test('also removes the rider’s stored photos', async () => {
+  const { deps } = fakeDb();
+  const removed: string[] = [];
+  const res = await handle(post('Bearer good-u1'), { ...deps, deleteFiles: async (uid) => void removed.push(uid) });
+  assert.equal(res.status, 200);
+  assert.deepEqual(removed, ['u1']);
+});

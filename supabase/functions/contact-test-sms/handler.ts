@@ -31,6 +31,8 @@ export type Deps = {
     status: 'sending' | 'delivered' | 'failed';
   }) => Promise<string>;
   updateMessageStatus?: (providerSid: string, status: 'sending' | 'delivered' | 'failed') => Promise<void>;
+  /** Verifies the provider webhook signature; returns its params or null (forged/unsigned). */
+  verifyCallback?: (req: Request) => Promise<Record<string, string> | null>;
 };
 
 const cors = {
@@ -60,9 +62,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   const url = new URL(req.url);
   if (url.searchParams.get('callback') === '1' && deps.updateMessageStatus) {
-    const form = await req.formData().catch(() => null);
-    const sid = form?.get('MessageSid')?.toString();
-    const status = form?.get('MessageStatus')?.toString();
+    const params = deps.verifyCallback ? await deps.verifyCallback(req) : null;
+    if (!params) return json(403, { error: 'invalid_signature' });
+    const sid = params.MessageSid;
+    const status = params.MessageStatus;
     if (!sid || !status) return json(400, { error: 'invalid_callback' });
     await deps.updateMessageStatus(sid, mapTwilioStatus(status));
     return json(200, { updated: true });

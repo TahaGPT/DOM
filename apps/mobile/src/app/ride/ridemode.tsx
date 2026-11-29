@@ -20,7 +20,7 @@ import { AppText, Icon, SosButton } from '@/design/components';
 import { useRideStore } from '@/features/ride/rideStore';
 import { stopLocationTask } from '@/features/ride/locationTask';
 import { useActiveBike } from '@/features/garage/useActiveBike';
-import { useSession } from '@/features/auth/session';
+import { buildIncidentContext } from '@/features/safety/incidentContext';
 import { useIncidentStore } from '@/features/safety/incidentStore';
 import { StatusStrip } from '@/features/ridemode/StatusStrip';
 import { HudStats } from '@/features/ridemode/HudStats';
@@ -132,20 +132,9 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   );
 
   const handleSosSend = useCallback(() => {
-    const sess = useSession.getState();
-    const ride = useRideStore.getState();
     void useIncidentStore
       .getState()
-      .dispatchNow({
-        type: 'manual',
-        userId: sess.userId ?? 'anonymous',
-        riderName: sess.phone ?? 'DOM Rider',
-        riderPhone: sess.phone ?? '',
-        language: 'en',
-        eventId: ride.eventId,
-        lat: ride.lastFix?.lat ?? null,
-        lng: ride.lastFix?.lng ?? null,
-      })
+      .dispatchNow(buildIncidentContext('manual'))
       .then((id) => {
         if (id) router.push(`/sos/status/${id}` as never);
       });

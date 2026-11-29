@@ -74,6 +74,7 @@ export function RescueTagSettings() {
   }, []);
 
   const publicUrl = buildRescueTagUrl(config.token);
+  const noPage = publicUrl ? {} : ({ disabled: true, disabledReason: t('rescueTag.notDeployed') } as const);
   const selectedContacts = contacts.filter((ct) => config.showContacts.includes(ct.id));
 
   const toggleContact = useCallback((contactId: string, on: boolean) => {
@@ -109,6 +110,7 @@ export function RescueTagSettings() {
           resolve(`<div style="width:140px;height:140px;border:1px solid #000">QR</div>`);
         }
       });
+      if (!publicUrl) return;
       const html = buildStickerHtml({ url: publicUrl, firstName, qrSvgMarkup: svgMarkup });
       const { uri } = await Print.printToFileAsync({ html });
       if (await Sharing.isAvailableAsync()) {
@@ -355,7 +357,7 @@ export function RescueTagSettings() {
               </AppText>
               <View style={{ backgroundColor: c.text1, padding: space[3], borderRadius: radius.md }}>
                 <QRCode
-                  value={publicUrl}
+                  value={publicUrl ?? 'https://example.invalid'}
                   size={160}
                   color={c.bg}
                   backgroundColor={c.text1}
@@ -364,8 +366,8 @@ export function RescueTagSettings() {
                   }}
                 />
               </View>
-              <AppText variant="caption" tone="text2">
-                {firstName} · {publicUrl}
+              <AppText variant="caption" tone="text2" testID="rescue-tag-url">
+                {publicUrl ? `${firstName} · ${publicUrl}` : t('rescueTag.notDeployed')}
               </AppText>
             </View>
 
@@ -376,6 +378,7 @@ export function RescueTagSettings() {
                 variant="secondary"
                 fullWidth
                 onPress={handleSaveStickerPdf}
+                {...noPage}
               />
               <Button
                 testID="rescue-tag-save-image"
@@ -383,6 +386,7 @@ export function RescueTagSettings() {
                 variant="secondary"
                 fullWidth
                 onPress={handleSaveLockImage}
+                {...noPage}
               />
               <Button
                 testID="rescue-tag-revoke"

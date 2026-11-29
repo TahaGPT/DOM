@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { colors } from '@dom/tokens';
 import { AppText, Button, Card, Icon } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { speak } from '@/features/voice/tts';
@@ -18,8 +17,10 @@ export type RiderDownScreenProps = {
   incidentId: string;
   riderName: string;
   riderPhone: string;
-  distanceKm: number;
-  direction: 'behind' | 'ahead';
+  /** null when this phone has no position (never invent a distance) */
+  distanceKm: number | null;
+  /** null until the convoy engine (F4.5) knows who is ahead/behind */
+  direction: 'behind' | 'ahead' | null;
   lat: number | null;
   lng: number | null;
   responders: string[];
@@ -57,9 +58,13 @@ export function RiderDownScreen({
   const [goingSent, setGoingSent] = useState(false);
   const spokenOnceRef = useRef(false);
 
-  const distLabel = formatRiderDistance(distanceKm);
+  const distLabel = distanceKm === null ? t('riderDown.distanceUnknown') : formatRiderDistance(distanceKm);
   const dirLabel =
-    direction === 'behind' ? t('sos.riderDown.behindYou') : t('sos.riderDown.aheadOfYou');
+    direction === 'behind'
+      ? t('sos.riderDown.behindYou')
+      : direction === 'ahead'
+        ? t('sos.riderDown.aheadOfYou')
+        : t('sos.riderDown.awayFromYou');
 
   useEffect(() => {
     if (spokenOnceRef.current) return;
@@ -103,12 +108,12 @@ export function RiderDownScreen({
     >
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
         <View style={[styles.banner, { backgroundColor: c.sos }]}>
-          <Icon name="alert" size={28} color={colors.dark.bg} />
+          <Icon name="alert" size={28} color={c.onSos} />
           <View style={{ flex: 1 }}>
-            <AppText variant="h1" style={{ color: colors.dark.bg }} testID="rider-down-title">
+            <AppText variant="h1" tone="onSos" testID="rider-down-title">
               {t('sos.riderDown.title', { name: riderName.toUpperCase() })}
             </AppText>
-            <AppText variant="h2" style={{ color: colors.dark.bg }} testID="rider-down-distance">
+            <AppText variant="h2" tone="onSos" testID="rider-down-distance">
               {`${distLabel} ${dirLabel}`}
             </AppText>
           </View>

@@ -6,7 +6,6 @@
  */
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors } from '@dom/tokens';
 import { AppText, Icon, type IconName } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import type { EmergencyHelpType, NonEmergencyHelpType } from './nonEmergency';
@@ -60,8 +59,8 @@ export function HelpMenu({ speedKmh, onEmergency, onNonUrgent }: HelpMenuProps) 
             onPress={() => onEmergency(tile.id)}
             style={[styles.tile, { backgroundColor: c.sos, borderColor: c.sos }]}
           >
-            <Icon name={tile.icon} size={20} color={colors.dark.bg} />
-            <AppText variant="body" style={{ color: colors.dark.bg, flex: 1 }}>
+            <Icon name={tile.icon} size={20} color={c.onSos} />
+            <AppText variant="body" tone="onSos" style={{ flex: 1 }}>
               {t(tile.labelKey)}
             </AppText>
           </Pressable>

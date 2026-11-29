@@ -9,9 +9,10 @@ describe('resolveAppLink', () => {
   });
 
   it('routes /l/token to the live tracking web page', () => {
-    expect(resolveAppLink('/l/token')).toEqual({ kind: 'external', url: 'https://dom.app/l/token' });
-    expect(resolveAppLink('https://dom.app/l/tok_123')).toEqual({ kind: 'external', url: 'https://dom.app/l/tok_123' });
-    expect(resolveAppLink('dom://l/tok_123')).toEqual({ kind: 'external', url: 'https://dom.app/l/tok_123' });
+    // no EXPO_PUBLIC_LIVE_BASE_URL in tests: live links fall back to Home instead of a dead domain
+    expect(resolveAppLink('/l/token')).toEqual({ kind: 'route', route: '/' });
+    expect(resolveAppLink('https://dom.app/l/tok_123')).toEqual({ kind: 'route', route: '/' });
+    expect(resolveAppLink('dom://l/tok_123')).toEqual({ kind: 'route', route: '/' });
   });
 
   it('routes /e/:id and dom://event/:id to /event/:id', () => {

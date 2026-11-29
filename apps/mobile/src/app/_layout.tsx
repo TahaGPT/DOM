@@ -39,9 +39,10 @@ import { startSession, useSession } from '@/features/auth/session';
 import { guardRedirect } from '@/features/auth/routeGuard';
 import { addInboxNotification } from '@/features/notifications/store';
 import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
-import { useRideStore } from '@/features/ride/rideStore';
 import { crashService, startCrashServiceBinding } from '@/features/safety/crashService';
-import { useIncidentStore } from '@/features/safety/incidentStore';
+import { buildIncidentContext } from '@/features/safety/incidentContext';
+import { startLiveSharingBinding } from '@/features/safety/liveSharing';
+import { startPendingResolveWorker, useIncidentStore } from '@/features/safety/incidentStore';
 
 // SIMULATION badge + 3-finger dev gesture (F1.7/F1.6/F3.1): required only outside production so the minifier strips them
 const SimBadge: () => ReactNode =
@@ -66,20 +67,11 @@ export default function RootLayout() {
     const stopQueue = startQueueWorker();
     const stopSession = startSession();
     const stopCrash = startCrashServiceBinding();
+    const stopLiveSharing = startLiveSharingBinding();
+    const stopResolveRetries = startPendingResolveWorker();
     const unsubCrashTrigger = crashService.subscribeEvents((ev) => {
       if (ev.type !== 'TRIGGER') return;
-      const sess = useSession.getState();
-      const ride = useRideStore.getState();
-      const lastPt = ride.lastFix;
-      const startedId = useIncidentStore.getState().startCountdown({
-        type: 'crash',
-        userId: sess.userId ?? 'anonymous',
-        riderName: sess.phone ?? 'DOM Rider',
-        riderPhone: sess.phone ?? '',
-        language: 'en',
-        lat: lastPt?.lat ?? null,
-        lng: lastPt?.lng ?? null,
-      });
+      const startedId = useIncidentStore.getState().startCountdown(buildIncidentContext('crash'));
       if (startedId) {
         router.push('/sos/countdown' as never);
       }
@@ -89,6 +81,8 @@ export default function RootLayout() {
       stopQueue();
       stopSession();
       stopCrash();
+      stopLiveSharing();
+      stopResolveRetries();
       unsubCrashTrigger();
     };
   }, []);

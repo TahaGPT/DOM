@@ -19,7 +19,9 @@ export function SmsPreview({ riderName, testID = 'sms-preview' }: SmsPreviewProp
   const { colors: c, space } = useTheme();
   const [expanded, setExpanded] = useState(false);
 
-  const number = emergencyNumber() ?? t('contacts.smsPreview.localEmergency');
+  // emergencyNumber() returns an object; its `.number` is null in test builds without a test number.
+  const em = emergencyNumber();
+  const number = em.number ?? (em.isTest ? 'TEST' : t('contacts.smsPreview.localEmergency'));
   const name = riderName?.trim() || t('contacts.smsPreview.defaultName');
   const message = t('contacts.smsPreview.sample', { name, number });
 

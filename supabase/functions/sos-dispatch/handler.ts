@@ -5,7 +5,14 @@
  *   - Sends critical Expo push to active convoy members (if `event_id` is set)
  *   - Sends localized (en/ur) Twilio SMS to contacts with `smsEnabled = true`
  *   - Handles `?action=resolve` ("I'm safe") follow-up messages + token stop
- *   - Handles `?callback=1` Twilio delivery status webhooks
+ *   - Handles `?callback=1` Twilio delivery status webhooks (signature-verified; unsigned callbacks are rejected)
+ *
+ * Review fixes (2026-11-29):
+ *   - The incident is CLAIMED atomically and only by its owner (`claimIncident`): another user's incident id can never be
+ *     overwritten, and two overlapping retries can never both send SMS.
+ *   - SMS never say "delivered" unless a verified provider callback says so (see _shared/sms.ts).
+ *   - Non-prod backends prefix "[TEST]" and never tell a contact to call 1122 (_shared/env.ts).
+ *   - Times are Pakistan time; the live link comes from LIVE_BASE_URL (Google Maps link when it is not set).
  */
 
 export type IncidentType = 'crash' | 'manual';
@@ -59,25 +66,43 @@ export type IncidentActionRecord = {
   createdAt: string;
 };
 
+export type ClaimResult = 'claimed' | 'busy' | 'done' | 'forbidden';
+
 export type SosDispatchDeps = {
   now?: () => number;
   generateToken?: () => string;
-  liveBaseUrl?: string;
-  emergencyNumber?: string;
+  /** Public origin of apps/live; null → SMS carry a Google Maps link instead of a live page. */
+  liveBaseUrl?: string | null;
+  /** Number contacts are told to call; null (every TEST backend without a test number) → sentence left out. */
+  emergencyNumber?: string | null;
+  /** "[TEST] " on non-prod backends. */
+  smsPrefix?: string;
+  /** IANA zone for times in SMS. Defaults to Asia/Karachi. */
+  timeZone?: string;
+  /** Twilio StatusCallback URL for SMS sent by this function (omit to skip delivery callbacks). */
+  statusCallbackUrl?: string | null;
+  /** Verifies a provider webhook and returns its params, or null when it is unsigned/forged. */
+  verifyCallback: (req: Request) => Promise<Record<string, string> | null>;
   userIdFor: (authorization: string) => Promise<string | null>;
   getRiderProfile: (uid: string) => Promise<RiderProfile>;
   getIncident: (uid: string, incidentId: string) => Promise<IncidentRecord | null>;
-  upsertIncident: (row: {
+  /**
+   * Atomically creates the incident (or takes over the owner's own countdown/cancelled row) in status 'dispatching'.
+   * 'forbidden' = the id belongs to someone else · 'done' = already dispatched/resolved · 'busy' = another request is
+   * dispatching it right now (less than 60 s ago).
+   */
+  claimIncident: (row: {
     id: string;
     userId: string;
     type: IncidentType;
-    status: IncidentStatus;
     eventId: string | null;
     lat: number | null;
     lng: number | null;
     place: string | null;
-    dispatchedAt: string;
-  }) => Promise<IncidentRecord>;
+    at: string;
+  }) => Promise<ClaimResult>;
+  /** Marks the claimed incident dispatched and returns it. */
+  finishIncident: (uid: string, incidentId: string, dispatchedAt: string) => Promise<IncidentRecord>;
   resolveIncident: (uid: string, incidentId: string, resolvedAt: string) => Promise<IncidentRecord | null>;
   createLiveTrack: (row: {
     incidentId: string;
@@ -96,7 +121,7 @@ export type SosDispatchDeps = {
     tokens: string[],
     payload: { title: string; body: string; channelId: string; data: Record<string, unknown> },
   ) => Promise<{ okCount: number }>;
-  sendTwilioSms: (toE164: string, body: string) => Promise<{ sid: string; status: 'sending' | 'delivered' | 'failed' }>;
+  sendSms: (toE164: string, body: string) => Promise<{ sid: string | null; status: 'sending' | 'failed' }>;
   insertAction: (row: {
     incidentId: string;
     userId: string;
@@ -138,27 +163,49 @@ export function buildAlertSmsBody(params: {
   place: string;
   link: string;
   phone: string;
-  emergencyNumber: string;
+  emergencyNumber: string | null;
+  prefix?: string;
 }): string {
   const safeName = params.name.trim() || 'Rider';
   const safePlace = params.place.trim() || 'their route';
   const safePhone = params.phone.trim() || '-';
+  const pre = params.prefix ?? '';
   if (params.language === 'ur') {
-    return `DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Live location: ${params.link} . Call ${safeName}: ${safePhone}. Rabta na ho to ${params.emergencyNumber} par call karein.`;
+    const call = params.emergencyNumber ? ` Rabta na ho to ${params.emergencyNumber} par call karein.` : '';
+    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
   }
-  return `DOM ALERT: ${safeName} may have crashed near ${safePlace}. Live location: ${params.link} . Call ${safeName}: ${safePhone}. If you can't reach them, call ${params.emergencyNumber}.`;
+  const call = params.emergencyNumber ? ` If you can't reach them, call ${params.emergencyNumber}.` : '';
+  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
 }
 
 export function buildSafeFollowupSmsBody(params: {
   language: 'en' | 'ur';
   name: string;
   timeLabel: string;
+  prefix?: string;
 }): string {
   const safeName = params.name.trim() || 'Rider';
+  const pre = params.prefix ?? '';
   if (params.language === 'ur') {
-    return `DOM UPDATE: ${safeName} ne ${params.timeLabel} par khud ko mehfooz (I'm safe) mark kar diya hai. Sab theek hai.`;
+    return `${pre}DOM UPDATE: ${safeName} ne ${params.timeLabel} par khud ko mehfooz (I'm safe) mark kar diya hai. Sab theek hai.`;
   }
-  return `DOM UPDATE: ${safeName} marked themselves safe at ${params.timeLabel}. False alarm / all OK now.`;
+  return `${pre}DOM UPDATE: ${safeName} marked themselves safe at ${params.timeLabel}. False alarm / all OK now.`;
+}
+
+/** Where an SMS points: the live page when it is deployed, otherwise a plain map pin (still useful, never a dead link). */
+export function alertLink(liveBaseUrl: string | null | undefined, token: string, lat: number | null, lng: number | null): string {
+  if (liveBaseUrl) return `${liveBaseUrl.replace(/\/+$/, '')}/?t=${encodeURIComponent(token)}`;
+  if (lat !== null && lng !== null) return `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
+  return '(location unavailable)';
+}
+
+export function riderDownRoute(p: { incidentId: string; riderName: string; riderPhone: string; lat: number | null; lng: number | null; token: string }): string {
+  const q = new URLSearchParams({ riderName: p.riderName, riderPhone: p.riderPhone, token: p.token });
+  if (p.lat !== null && p.lng !== null) {
+    q.set('lat', String(p.lat));
+    q.set('lng', String(p.lng));
+  }
+  return `/sos/rider-down/${encodeURIComponent(p.incidentId)}?${q.toString()}`;
 }
 
 function defaultToken(): string {
@@ -167,11 +214,8 @@ function defaultToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function formatTimeHHMM(ms: number): string {
-  const d = new Date(ms);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+function formatTimeHHMM(ms: number, timeZone = 'Asia/Karachi'): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).format(new Date(ms));
 }
 
 export async function handle(req: Request, deps: SosDispatchDeps): Promise<Response> {
@@ -182,9 +226,10 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
 
   // 1. Twilio delivery status webhook
   if (url.searchParams.get('callback') === '1') {
-    const form = await req.formData().catch(() => null);
-    const sid = form?.get('MessageSid')?.toString();
-    const status = form?.get('MessageStatus')?.toString();
+    const params = await deps.verifyCallback(req);
+    if (!params) return json(403, { error: 'invalid_signature' });
+    const sid = params.MessageSid;
+    const status = params.MessageStatus;
     if (!sid || !status) return json(400, { error: 'invalid_callback' });
     await deps.updateActionBySid(sid, mapTwilioStatus(status));
     return json(200, { updated: true });
@@ -216,17 +261,18 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
 
     await deps.stopLiveTrack(incidentId, nowIso);
     const rider = await deps.getRiderProfile(uid);
-    const timeLabel = formatTimeHHMM(nowMs);
+    const timeLabel = formatTimeHHMM(nowMs, deps.timeZone);
     const followupText = buildSafeFollowupSmsBody({
       language: rider.language,
       name: rider.name,
       timeLabel,
+      prefix: deps.smsPrefix,
     });
 
     const contacts = (await deps.getEnabledContacts(uid)).filter((c) => c.smsEnabled);
     for (const c of contacts) {
       try {
-        const sent = await deps.sendTwilioSms(c.phoneE164, followupText);
+        const sent = await deps.sendSms(c.phoneE164, followupText);
         await deps.insertAction({
           incidentId,
           userId: uid,
@@ -251,18 +297,20 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
     if (resolved.eventId) {
       const tokens = await deps.getConvoyPushTokens(resolved.eventId, uid);
       if (tokens.length > 0) {
-        await deps.sendExpoPush(tokens, {
-          title: `${rider.name} is safe`,
-          body: followupText,
-          channelId: 'ride_alerts',
-          data: { incidentId, type: 'sos_resolved', route: `/sos/status/${incidentId}` },
-        });
+        const pushRes = await deps
+          .sendExpoPush(tokens, {
+            title: `${rider.name} is safe`,
+            body: followupText,
+            channelId: 'ride_alerts',
+            data: { incidentId, type: 'sos_resolved', route: `/sos/status/${incidentId}` },
+          })
+          .catch(() => ({ okCount: 0 }));
         await deps.insertAction({
           incidentId,
           userId: uid,
           kind: 'followup_push',
-          targetLabel: `Group riders (${tokens.length})`,
-          status: 'delivered',
+          targetLabel: `Group riders (${pushRes.okCount}/${tokens.length})`,
+          status: pushRes.okCount > 0 ? 'delivered' : 'failed',
         });
       }
     }
@@ -280,10 +328,18 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
   const lng = typeof loc.lng === 'number' && Number.isFinite(loc.lng) ? loc.lng : null;
   const place = typeof loc.place === 'string' ? loc.place : null;
 
-  if (!incidentId) return json(400, { error: 'missing_incident_id' });
+  if (!incidentId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(incidentId)) {
+    return json(400, { error: 'missing_incident_id' });
+  }
+  if ((lat === null) !== (lng === null) || (lat !== null && (Math.abs(lat) > 90 || Math.abs(lng!) > 180))) {
+    return json(400, { error: 'invalid_location' });
+  }
 
-  const existing = await deps.getIncident(uid, incidentId);
-  if (existing && (existing.status === 'dispatched' || existing.status === 'resolved')) {
+  const claim = await deps.claimIncident({ id: incidentId, userId: uid, type, eventId, lat, lng, place, at: nowIso });
+  if (claim === 'forbidden') return json(404, { error: 'incident_not_found' });
+  if (claim === 'busy') return json(409, { error: 'dispatch_in_progress', retryable: true });
+  if (claim === 'done') {
+    const existing = await deps.getIncident(uid, incidentId);
     const existingTrack = await deps.getLiveTrackByIncident(incidentId);
     const existingActions = await deps.listActions(incidentId);
     return json(200, {
@@ -293,18 +349,6 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
       actions: existingActions,
     });
   }
-
-  const incident = await deps.upsertIncident({
-    id: incidentId,
-    userId: uid,
-    type,
-    status: 'dispatched',
-    eventId,
-    lat,
-    lng,
-    place,
-    dispatchedAt: nowIso,
-  });
 
   const token = (deps.generateToken ?? defaultToken)();
   const expiresAt = new Date(nowMs + TWO_HOURS_MS).toISOString();
@@ -328,8 +372,7 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
   });
 
   const rider = await deps.getRiderProfile(uid);
-  const baseUrl = (deps.liveBaseUrl ?? 'https://dom.app/live').replace(/\/$/, '');
-  const liveLink = `${baseUrl}/${track.token}`;
+  const liveLink = alertLink(deps.liveBaseUrl, track.token, lat, lng);
   const placeLabel =
     place ?? (lat !== null && lng !== null ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'their route');
 
@@ -351,7 +394,8 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
             liveToken: track.token,
             lat,
             lng,
-            route: `/sos/rider-down/${incidentId}`,
+            // The app reads these from the route (a tap only hands over the route string).
+            route: riderDownRoute({ incidentId, riderName: rider.name, riderPhone: rider.phone, lat, lng, token: track.token }),
           },
         });
         await deps.insertAction({
@@ -381,13 +425,14 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
     place: placeLabel,
     link: liveLink,
     phone: rider.phone,
-    emergencyNumber: deps.emergencyNumber ?? '1122',
+    emergencyNumber: deps.emergencyNumber ?? null,
+    prefix: deps.smsPrefix,
   });
 
   for (const c of contacts) {
     const label = c.relationship ? `${c.name} (${c.relationship})` : c.name;
     try {
-      const sent = await deps.sendTwilioSms(c.phoneE164, smsBody);
+      const sent = await deps.sendSms(c.phoneE164, smsBody);
       await deps.insertAction({
         incidentId,
         userId: uid,
@@ -409,6 +454,7 @@ export async function handle(req: Request, deps: SosDispatchDeps): Promise<Respo
     }
   }
 
+  const incident = await deps.finishIncident(uid, incidentId, nowIso);
   const actions = await deps.listActions(incidentId);
   return json(200, {
     idempotent: false,

@@ -28,15 +28,14 @@ export type RescueNotifyDeps = {
   countRecentNotifications: (tagId: string, sinceIso: string) => Promise<number>;
   recordNotifiedScan: (tagId: string) => Promise<void>;
   sendSms: (to: string, body: string) => Promise<{ sid: string | null; ok: boolean }>;
+  smsPrefix?: string;
 };
 
 export const MAX_NOTIFICATIONS_PER_HOUR = 3;
 
-export function formatRescueTime(ms: number): string {
-  const d = new Date(ms);
-  const hh = String(d.getUTCHours()).padStart(2, '0');
-  const mm = String(d.getUTCMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+/** Pakistan time (Edge Functions run in UTC). */
+export function formatRescueTime(ms: number, timeZone = 'Asia/Karachi'): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).format(new Date(ms));
 }
 
 export function buildRescueSmsBody(params: {
@@ -45,6 +44,7 @@ export function buildRescueSmsBody(params: {
   lng?: number | null;
   timeStr: string;
   lang?: 'en' | 'ur';
+  prefix?: string;
 }): string {
   const name = params.firstName.trim() || 'Rider';
   const hasCoords =
@@ -56,10 +56,11 @@ export function buildRescueSmsBody(params: {
     ? `https://maps.google.com/?q=${params.lat},${params.lng}`
     : 'an unknown location';
 
+  const pre = params.prefix ?? '';
   if (params.lang === 'ur') {
-    return `کسی نے ${name} کا DOM ریسکیو ٹیگ ${locationText} کے قریب ${params.timeStr} پر اسکین کیا۔`;
+    return `${pre}کسی نے ${name} کا DOM ریسکیو ٹیگ ${locationText} کے قریب ${params.timeStr} پر اسکین کیا۔`;
   }
-  return `Someone scanned ${name}'s DOM rescue tag near ${locationText} at ${params.timeStr}`;
+  return `${pre}Someone scanned ${name}'s DOM rescue tag near ${locationText} at ${params.timeStr}`;
 }
 
 function json(status: number, body: unknown): Response {
@@ -104,6 +105,10 @@ export async function handleRescueNotify(
     return json(400, { error: 'token required' });
   }
 
+  const lat = typeof body.lat === 'number' && Number.isFinite(body.lat) && Math.abs(body.lat) <= 90 ? body.lat : null;
+  const lng = typeof body.lng === 'number' && Number.isFinite(body.lng) && Math.abs(body.lng) <= 180 ? body.lng : null;
+  body = { ...body, lat: lat !== null && lng !== null ? lat : null, lng: lat !== null && lng !== null ? lng : null };
+
   const tag = await deps.findTagByToken(token);
   if (!tag || !tag.active || tag.revokedAt !== null) {
     return json(404, { error: 'Tag not active' });
@@ -123,7 +128,8 @@ export async function handleRescueNotify(
     lat: body.lat,
     lng: body.lng,
     timeStr,
-    lang: body.lang,
+    lang: body.lang === 'ur' ? 'ur' : 'en',
+    prefix: deps.smsPrefix,
   });
 
   let sentCount = 0;
@@ -138,8 +144,9 @@ export async function handleRescueNotify(
 
   await deps.recordNotifiedScan(tag.id);
 
+  // ok is true only if at least one SMS was accepted, so the page never claims "sent" when nothing went out.
   return json(200, {
-    ok: true,
+    ok: sentCount > 0,
     sentCount,
     failedCount,
   });

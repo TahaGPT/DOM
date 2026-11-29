@@ -1,5 +1,11 @@
-// sos-dispatch Edge Function (F3.2): wires Supabase + Twilio + Expo Push to handler.ts.
+// sos-dispatch Edge Function (F3.2): wires Supabase + SMS provider + Expo Push to handler.ts.
+// Deployed with verify_jwt = false (supabase/config.jsonc) because Twilio's delivery callback carries no JWT; every other
+// path authenticates the caller itself (userIdFor) and callbacks must carry a valid X-Twilio-Signature.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { readServerEnv } from '../_shared/env.ts';
+import { createSmsSender } from '../_shared/sms.ts';
+import { sendExpoPush } from '../_shared/push.ts';
+import { verifiedTwilioForm } from '../_shared/twilioSignature.ts';
 import {
   handle,
   type ActionKind,
@@ -12,10 +18,11 @@ import {
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const twilioSid = Deno.env.get('TWILIO_ACCOUNT_SID') ?? '';
 const twilioAuth = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '';
-const twilioFrom = Deno.env.get('TWILIO_FROM_NUMBER') ?? '';
-const functionUrl = Deno.env.get('SOS_DISPATCH_CALLBACK_URL') ?? '';
+const env = readServerEnv((k) => Deno.env.get(k));
+const sms = createSmsSender((k) => Deno.env.get(k));
+// Public URL Twilio calls back (must match exactly for the signature check).
+const callbackUrl = `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/sos-dispatch?callback=1`;
 
 const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
@@ -50,6 +57,12 @@ function toAction(row: Record<string, unknown>): IncidentActionRecord {
 
 Deno.serve((req) =>
   handle(req, {
+    liveBaseUrl: env.liveBaseUrl,
+    emergencyNumber: env.emergencyNumber,
+    smsPrefix: env.smsPrefix,
+    statusCallbackUrl: twilioAuth ? callbackUrl : null,
+    verifyCallback: (r) => verifiedTwilioForm(r, twilioAuth, callbackUrl),
+
     async userIdFor(authorization) {
       const token = authorization.replace(/^Bearer\s+/i, '').trim();
       const { data, error } = await admin.auth.getUser(token);
@@ -81,23 +94,27 @@ Deno.serve((req) =>
       return data ? toIncident(data) : null;
     },
 
-    async upsertIncident(row) {
+    async claimIncident(row) {
+      const { data, error } = await admin.rpc('claim_incident', {
+        p_id: row.id,
+        p_user: row.userId,
+        p_type: row.type,
+        p_event: row.eventId,
+        p_lat: row.lat,
+        p_lng: row.lng,
+        p_place: row.place,
+        p_at: row.at,
+      });
+      if (error) throw error;
+      return data as 'claimed' | 'busy' | 'done' | 'forbidden';
+    },
+
+    async finishIncident(uid, incidentId, dispatchedAt) {
       const { data, error } = await admin
         .from('incidents')
-        .upsert(
-          {
-            id: row.id,
-            user_id: row.userId,
-            type: row.type,
-            status: row.status,
-            event_id: row.eventId,
-            lat: row.lat,
-            lng: row.lng,
-            place: row.place,
-            dispatched_at: row.dispatchedAt,
-          },
-          { onConflict: 'id' },
-        )
+        .update({ status: 'dispatched', dispatched_at: dispatchedAt })
+        .eq('id', incidentId)
+        .eq('user_id', uid)
         .select('*')
         .single();
       if (error) throw error;
@@ -172,48 +189,23 @@ Deno.serve((req) =>
     },
 
     async sendExpoPush(tokens, payload) {
-      if (tokens.length === 0) return { okCount: 0 };
-      const messages = tokens.map((to) => ({
-        to,
-        title: payload.title,
-        body: payload.body,
-        channelId: payload.channelId,
-        priority: 'high',
-        sound: 'default',
-        data: payload.data,
-      }));
-      const res = await fetch('https://exp.host/--/api/v2/push/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(messages),
-      });
-      if (!res.ok) return { okCount: 0 };
-      return { okCount: tokens.length };
+      const { okCount } = await sendExpoPush(
+        tokens.map((to) => ({
+          to,
+          title: payload.title,
+          body: payload.body,
+          channelId: payload.channelId,
+          priority: 'high' as const,
+          sound: 'default' as const,
+          data: payload.data,
+        })),
+      );
+      return { okCount };
     },
 
-    async sendTwilioSms(toE164, body) {
-      if (!twilioSid || !twilioAuth || !twilioFrom) {
-        return { sid: `SIM_${crypto.randomUUID()}`, status: 'delivered' };
-      }
-      const form = new URLSearchParams({ To: toE164, From: twilioFrom, Body: body });
-      if (functionUrl) form.set('StatusCallback', `${functionUrl}?callback=1`);
-      const res = await fetch(
-        `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${btoa(`${twilioSid}:${twilioAuth}`)}`,
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: form.toString(),
-        },
-      );
-      if (!res.ok) throw new Error(`Twilio error ${res.status}`);
-      const out = (await res.json()) as { sid?: string; status?: string };
-      return {
-        sid: out.sid ?? `TW_${crypto.randomUUID()}`,
-        status: out.status === 'delivered' ? 'delivered' : 'sending',
-      };
+    async sendSms(toE164, body) {
+      const r = await sms(toE164, body, twilioAuth ? { statusCallback: callbackUrl } : undefined);
+      return { sid: r.sid, status: r.status };
     },
 
     async insertAction(row) {

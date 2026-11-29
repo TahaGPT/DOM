@@ -80,8 +80,13 @@ test('status callback updates delivery status', async () => {
   const form = new FormData();
   form.set('MessageSid', 'SM_1');
   form.set('MessageStatus', 'delivered');
+  const signed = { ...deps, verifyCallback: async () => ({ MessageSid: 'SM_1', MessageStatus: 'delivered' }) };
+  const unsigned = { ...deps, verifyCallback: async () => null };
+  const forged = await handle(new Request('http://x/contact-test-sms?callback=1', { method: 'POST', body: form }), unsigned);
+  assert.equal(forged.status, 403, 'unsigned callbacks are rejected');
+  assert.equal(messages[0]!.status, 'sending');
   const cbReq = new Request('http://x/contact-test-sms?callback=1', { method: 'POST', body: form });
-  const cbRes = await handle(cbReq, deps);
+  const cbRes = await handle(cbReq, signed);
   assert.equal(cbRes.status, 200);
   assert.equal(messages[0]!.status, 'delivered');
 });

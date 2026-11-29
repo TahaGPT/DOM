@@ -1,16 +1,18 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+// rescue-notify Edge Function (F3.8). Public (verify_jwt = false): called by bystanders from apps/live/rescue.html.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { readServerEnv } from '../_shared/env.ts';
+import { createSmsSender } from '../_shared/sms.ts';
 import { handleRescueNotify, type RescueTagRecord } from './handler.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') ?? '';
-const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') ?? '';
-const TWILIO_FROM = Deno.env.get('TWILIO_FROM') ?? '';
+const env = readServerEnv((k) => Deno.env.get(k));
+const sms = createSmsSender((k) => Deno.env.get(k));
+const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
-Deno.serve(async (req) => {
-  const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
+Deno.serve((req) => {
   return handleRescueNotify(req, {
+    smsPrefix: env.smsPrefix,
     async findTagByToken(token): Promise<RescueTagRecord | null> {
       const { data: tag } = await sb
         .from('rescue_tags')
@@ -70,27 +72,8 @@ Deno.serve(async (req) => {
     },
 
     async sendSms(to, body) {
-      if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_FROM) {
-        return { sid: null, ok: false };
-      }
-      try {
-        const form = new URLSearchParams({ To: to, From: TWILIO_FROM, Body: body });
-        const res = await fetch(
-          `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`,
-          {
-            method: 'POST',
-            headers: {
-              Authorization: `Basic ${btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`)}`,
-              'content-type': 'application/x-www-form-urlencoded',
-            },
-            body: form.toString(),
-          },
-        );
-        const json = (await res.json()) as { sid?: string };
-        return { sid: json.sid ?? null, ok: res.ok };
-      } catch {
-        return { sid: null, ok: false };
-      }
+      const r = await sms(to, body);
+      return { sid: r.sid, ok: r.ok };
     },
   });
 });

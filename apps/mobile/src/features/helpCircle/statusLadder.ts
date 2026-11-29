@@ -3,6 +3,7 @@
  * - Monotonic: once a step is reached, it never moves back.
  * - Each step records a timestamp when first reached.
  */
+import type { TFunction } from 'i18next';
 
 export type RecipientStatus = 'sending' | 'sent' | 'delivered' | 'seen' | 'replied' | 'failed';
 
@@ -62,19 +63,25 @@ export function initialLadder(): StatusLadder {
 }
 
 /** Human-readable label for a status. */
-export function statusLabel(status: RecipientStatus, seenAt?: number): string {
-  switch (status) {
-    case 'sending':   return 'Sending…';
-    case 'sent':      return 'Sent';
-    case 'delivered': return 'Delivered';
-    case 'seen':
-      if (seenAt) {
-        const d = new Date(seenAt);
-        return `Seen ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
-      }
-      return 'Seen';
-    case 'replied':   return 'Replied';
-    case 'failed':    return 'Failed';
-  }
+/** Localised label for a recipient's status (i18n keys helpCircle.status.*). `t` is optional for non-UI callers. */
+export function statusLabel(
+  status: RecipientStatus,
+  seenAt?: number,
+  t?: TFunction,
+): string {
+  const time = seenAt
+    ? `${new Date(seenAt).getHours().toString().padStart(2, '0')}:${new Date(seenAt).getMinutes().toString().padStart(2, '0')}`
+    : null;
+  const en: Record<RecipientStatus, string> = {
+    sending: 'Sending…',
+    sent: 'Sent',
+    delivered: 'Delivered',
+    seen: time ? `Seen ${time}` : 'Seen',
+    replied: 'Replied',
+    failed: 'Failed',
+  };
+  if (!t) return en[status];
+  if (status === 'seen' && time) return t('helpCircle.status.seenAt', { time });
+  return t(`helpCircle.status.${status}`);
 }
 

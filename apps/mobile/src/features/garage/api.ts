@@ -264,18 +264,13 @@ export async function uploadAvatar(localUri: string): Promise<string> {
   if (!isSupabaseConfigured()) throw new Error('Supabase not configured');
   const sb = getSupabase();
   const uid = userId();
-  const ext = localUri.split('.').pop() ?? 'jpg';
+  const rawExt = (localUri.split('?')[0]!.split('.').pop() ?? 'jpg').toLowerCase();
+  const ext = ['jpg', 'jpeg', 'png', 'webp', 'heic'].includes(rawExt) ? rawExt : 'jpg';
   const path = `${uid}/avatar.${ext}`;
 
-  // Read file as ArrayBuffer (React Native compatible via expo-file-system)
-  const fs = await import('expo-file-system');
-  const base64 = await fs.readAsStringAsync(localUri, { encoding: 'base64' });
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  const buffer = bytes.buffer;
+  // SDK 58: the legacy readAsStringAsync throws at runtime; the File API returns the bytes directly.
+  const { File } = await import('expo-file-system');
+  const buffer = await new File(localUri).arrayBuffer();
 
   const { error: uploadErr } = await sb.storage
     .from('avatars')
