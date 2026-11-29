@@ -150,12 +150,13 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - `push-fanout` kinds `rsvp_promoted`, `rsvp_decision`, `rsvp_request`;
     - share links `<live>/r/CODE`: Cloudflare Worker renders the ride page with link-preview tags (default DOM image or the uploaded cover), "Open in DOM" and the code to enter.
     - Tests: 22 unit, 24 pgTAP, 3 function, 2 live-page. Verified in Chrome against the local database: host publishes → 2nd rider finds it in Discover → Going → "2 going", names listed.
-  - **Still open:** hosted migration + `push-fanout` redeploy + Worker deploy; deferred deep link (needs a store listing); generated OG image per ride (uses the cover or the DOM image instead); RG-20 on a device; R7 timing.
+  - **Hosted ✅ 2026-11-30:** migration `20261130000002` applied, `push-fanout` redeployed, Worker live (`/r/CODE`). Checked from outside: signed-out visitors get only the share card (private/unknown codes → "Ride not found", 404); `rsvp`, `discover_events`, `promote_waitlist` and `push-fanout` refuse them.
+  - **Still open:** deferred deep link (needs a store listing); generated OG image per ride (uses the cover or the DOM image instead); RG-20 on a device; R7 timing.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Deploy F4.2 (migration, `push-fanout`, Worker), then continue Phase 4 with F4.3 (check-in and ride roles).
+3. Continue Phase 4 with F4.3 (check-in and ride roles).
 
 ## ⬜ To do
 
@@ -267,3 +268,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-30 | F4.1 Create & manage rides built on `main` from the spec (the owner chose not to use `humna-dev`'s version): wizard, map/search/routing, covers, manage + updates + automatic change notices, `events` migration with RLS/host limit, `push-fanout`. Tests: unit 14, pgTAP 19, functions 2. Fixed on the way: Dialog gained a content slot, `blockedBy()` helper for disabled-with-reason buttons, minus/calendar/clock icons, unique cover gradient ids, and a pre-existing bug where the **web build crashed at start-up** (notification listeners on web, F1.6). Verified in Chrome: wizard → search → 55 km route → review. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.1 deployed to the hosted project: events migration + `push-fanout`; access rules checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.2 Discover, RSVP & share built on `main`: Discover + My rides, ride page with sticky RSVP bar, waitlist/approval rules in the database, host approvals, calendar + reminders, offline RSVP, `/r/CODE` share page on the Cloudflare Worker. Tests: unit 22, pgTAP 24 (DB total 164), functions 3, live 2. Verified host → rider flow in Chrome against the local database. | Claude (AI-assisted, disclosed) |
+| 2026-11-30 | F4.2 deployed: migration `20261130000002` on the hosted project, `push-fanout` redeployed, `/r/CODE` share page live on Cloudflare; access rules checked from outside. | Claude (AI-assisted, disclosed) |
