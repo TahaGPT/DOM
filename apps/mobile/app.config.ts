@@ -83,6 +83,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sqlite',
     'expo-localization',
     'expo-secure-store',
+    'expo-sharing',
     'expo-web-browser',
     '@sentry/react-native',
   ],

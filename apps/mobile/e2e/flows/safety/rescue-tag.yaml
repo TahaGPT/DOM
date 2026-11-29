@@ -1,0 +1,19 @@
+appId: app.dom.rider.local
+tags:
+  - regression
+  - RG-44
+---
+# F3.8 Rescue tag (QR sticker & lock-screen card) — E2E stub
+- launchApp
+- tapOn: "You"
+- tapOn: "Safety"
+- tapOn: "Rescue tag"
+- assertVisible: "Enable rescue tag"
+- tapOn:
+    id: "rescue-tag-active-toggle"
+- tapOn: "Save rescue tag"
+- assertVisible: "Public page preview"
+- tapOn: "Save lock-screen image"
+- tapOn: "Revoke tag"
+- tapOn: "Revoke & rotate"
+
