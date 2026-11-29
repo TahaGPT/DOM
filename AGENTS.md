@@ -47,6 +47,17 @@ DOM is a black/white/orange motorcycle companion app: ride tracking, group rides
 - **Commit as the human** (their own git name and email), never as the project owner.
 - **When a feature is done**, open a pull request from that branch into `main` (`gh pr create --base main`) and let the owner review and merge. Before starting the next feature, sync your branch with the latest `main` (`git pull origin main`).
 
+## Lessons from the 2026-11-29 review (read [docs/REVIEW_2026-11-29.md](docs/REVIEW_2026-11-29.md))
+Unit tests that fake the database or the phone hid 8 bugs that made whole features fail. So:
+- **Database writes need a real test.** Every new table or column the app writes needs a pgTAP test that runs the real migration (`pnpm test:db`). Never assume a column exists because a mock accepted it.
+- **No `crypto.randomUUID()` in app code.** Hermes (the phone's JS engine) has no global `crypto`. Use `src/lib/random.ts`.
+- **Check Expo APIs against the installed SDK's `.d.ts` files.** SDK 58 removed `expo-file-system`'s `readAsStringAsync`, and similar APIs only fail on a device.
+- **Edge Functions never trust phone numbers, tokens or ids from the client.** Load them server-side for the signed-in user. Provider callbacks must be signature-checked (`_shared/twilioSignature.ts`).
+- **Never report "sent" or "delivered" unless it is true.** Use `_shared/sms.ts`.
+- **The SMS and live-page address comes from `LIVE_BASE_URL` / `EXPO_PUBLIC_LIVE_BASE_URL`.** Never hard-code a domain.
+- **Import from `@dom/engine/<subpath>` in app code**, not the root: the root exports the dev-only simulator. `pnpm bundle:check:prod` catches this.
+- **Text on a red (SOS) fill is white (`onSos`)**, never black.
+
 ## Definition of done for each change
 `pnpm verify` green (lint + typecheck + all unit tests), plus whichever of these the change touches:
 - database: `pnpm test:db`;

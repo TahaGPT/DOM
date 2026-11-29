@@ -1,4 +1,17 @@
-# Handoff: state of the build (2026-11-27)
+# Handoff: state of the build (updated 2026-11-29)
+
+> **2026-11-29:** Humna built F1.3–F3.8 (PRs #1–#12), and a full code review fixed 33 bugs in them. Read **[REVIEW_2026-11-29.md](REVIEW_2026-11-29.md)** first. It lists what changed and what still needs devices and people. Deploying the live page: **[DEPLOY_LIVE.md](DEPLOY_LIVE.md)**.
+>
+> **Before continuing on `humna-dev`:**
+> 1. Run `git pull origin main` (expect small conflicts in `HelpCircleFlow`, the locales and `sign-in.tsx`).
+> 2. Rename `supabase/migrations/20261129000006_events.sql` to a timestamp after `20261129120000`.
+> 3. Rerun `pnpm verify` and `pnpm test:db`.
+>
+> **Changed contracts:**
+> - `help-dispatch` now takes `contactIds` (not `recipients`).
+> - The `incidentStore` incident has `serverReached` and `resolvePending`.
+> - SOS context comes from `buildIncidentContext()`.
+> - Ids and tokens come from `src/lib/random.ts`.
 
 Snapshot for whoever picks the project up next. The live tracker is [PROGRESS.md](PROGRESS.md); this page explains what is behind it.
 
