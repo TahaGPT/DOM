@@ -28,35 +28,36 @@ Supabase can't host the page itself. Its Storage and Edge Functions deliberately
 ## Free hosting options
 | Host | Free tier | Private GitHub repo | Notes |
 |---|---|---|---|
-| **Cloudflare Pages** (recommended) | Unlimited bandwidth and requests; 500 builds/month | ✅ | Fast global CDN (good in Pakistan); reads our `_headers` file (no-index, no-referrer) |
+| **Cloudflare (Workers static assets / Pages)** (recommended) | Unlimited bandwidth and requests; 500 builds/month | ✅ | Fast global CDN (good in Pakistan); reads our `_headers` file (no-index, no-referrer) |
 | Netlify | 100 GB bandwidth/month; 300 build minutes | ✅ | Also reads `_headers` |
 | GitHub Pages | Free | ❌ for private repos (needs GitHub Pro) | Ignores `_headers` |
 | Vercel (Hobby) | Free | ✅ | Hobby plan is for non-commercial use only |
 
-## Steps (Cloudflare Pages, about 10 minutes)
-1. **Create the project.**
-   - Make a free account at https://dash.cloudflare.com.
-   - Go to **Workers & Pages → Create → Pages → Connect to Git** and pick `TahaGPT/DOM`.
-2. **Build settings:**
+## Steps (Cloudflare, about 10 minutes)
+Cloudflare's "connect a Git repo" screen is now the **Workers** flow (not "Pages"). The repo already contains what it needs (`apps/live/wrangler.jsonc`, `apps/live/.node-version`).
+1. **Connect the repo.** Create a free account at https://dash.cloudflare.com, then **Workers & Pages → Create → Import a repository** and pick `TahaGPT/DOM`.
+2. **Settings on the setup screen:**
+   - Project/Worker name: `dom` (must match `name` in `apps/live/wrangler.jsonc`; if you pick another name, change the file to match)
    - Production branch: `main`
-   - Root directory: `apps/live`
+   - Root directory (under Advanced settings): `/apps/live`
    - Build command: `node build.mjs`
-   - Build output directory: `dist`
-3. **Environment variables.** These are public values only; never use the secret/service-role key or the DB password.
-   - `NODE_VERSION` = `22`
+   - Deploy command: `npx wrangler deploy` (the default)
+   - Non-production branch command: `npx wrangler preview`, or switch off "Enable Preview builds"
+3. **Build variables.** These are public values only; never use the secret/service-role key or the DB password. Add each name and value separately:
    - `DOM_SUPABASE_URL` = `https://<project-ref>.supabase.co`
-   - `DOM_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_…` key (the same one as in the app's `.env.local`)
+   - `DOM_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_…` key (the same one as in `apps/mobile/.env.local`)
    - `DOM_APP_ENV` = `dev`. Pages built with anything other than `prod` show a yellow "TEST — not a real emergency" banner.
-4. **Deploy.** You get an address like `https://dom-live.pages.dev`.
+   - `NODE_VERSION` = `22` (optional; `.node-version` already says 22)
+4. **Deploy.** The address is `https://dom.<your-account>.workers.dev` (shown on the Worker's page).
 5. **Tell the backend.** This makes SMS links point to the page:
    ```bash
-   pnpm exec supabase secrets set LIVE_BASE_URL=https://dom-live.pages.dev --project-ref yzejwrpxgirjgtfmtizw
+   pnpm exec supabase secrets set LIVE_BASE_URL=https://dom.<your-account>.workers.dev --project-ref yzejwrpxgirjgtfmtizw
    ```
 6. **Tell the app.** This makes "Share again", rescue-tag QR codes and `dom://l/…` links use the page.
-   - In `apps/mobile/.env.local`, add `EXPO_PUBLIC_LIVE_BASE_URL=https://dom-live.pages.dev`.
+   - In `apps/mobile/.env.local`, add `EXPO_PUBLIC_LIVE_BASE_URL=https://dom.<your-account>.workers.dev`.
    - Restart with `pnpm start:clear`.
 7. **Check it:**
-   - Open `https://dom-live.pages.dev/?t=nonexistent`. It should say "This link is not valid".
+   - Open `<address>/?t=nonexistent`. It should say "This link is not valid".
    - Send a test SOS from a dev build and open the link in the SMS.
 
 **Until steps 5 and 6 are done, nothing breaks:**

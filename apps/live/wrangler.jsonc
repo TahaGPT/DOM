@@ -1,0 +1,7 @@
+{
+  // Cloudflare Workers (static assets) deploy for the live page. Build first: `node build.mjs` writes ./dist.
+  // "name" must match the Worker name shown in the Cloudflare dashboard (the URL becomes <name>.<account>.workers.dev).
+  "name": "dom",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" }
+}
