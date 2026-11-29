@@ -3,5 +3,8 @@
   // "name" must match the Worker name shown in the Cloudflare dashboard (the URL becomes <name>.<account>.workers.dev).
   "name": "dom",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // one public address only: no extra per-version preview copies of a page that shows live locations
+  "workers_dev": true,
+  "preview_urls": false
 }

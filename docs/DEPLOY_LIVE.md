@@ -1,5 +1,7 @@
 # Deploying the live-location & rescue-tag pages (`apps/live`)
 
+> **Deployed 2026-11-29:** https://dom.activelang72.workers.dev (Cloudflare Workers static assets, auto-deploys from `main`). Backend secret `LIVE_BASE_URL` is set. Still to do: `EXPO_PUBLIC_LIVE_BASE_URL` in each developer's `.env.local`, and switch `DOM_APP_ENV` to `prod` at release.
+
 ## Why it has to be on the internet (and why Wi-Fi or Bluetooth can't do it)
 When a rider crashes, presses SOS or uses Help Circle, DOM texts their contacts a link. The people opening that link are usually **somewhere else**: at home, at work, in another city. Most of them **don't have DOM installed**. A rescue-tag sticker is scanned by a **stranger's** phone.
 
