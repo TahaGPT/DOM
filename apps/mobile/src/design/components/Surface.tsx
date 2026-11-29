@@ -3,7 +3,8 @@
  * Cards group related content (Gestalt common region). The brand "rim-light" glow is decoration only.
  */
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableX } from './PressableX';
 import { glow } from '@dom/tokens';
 import { useTheme } from '../theme';
 import { AppText } from './AppText';
@@ -35,7 +36,7 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
   };
   if (!onPress) return <View testID={testID} style={[base, style]}>{children}</View>;
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -43,7 +44,7 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
       style={({ pressed }) => [base, pressed && { backgroundColor: c.surface3 }, style]}
     >
       {children}
-    </Pressable>
+    </PressableX>
   );
 }
 
@@ -92,7 +93,7 @@ export function ListItem({ title, subtitle, left, right, onPress, testID }: List
   const style = [styles.row, { minHeight: target.min + 8, paddingVertical: space[2], gap: space[3] }];
   if (!onPress) return <View testID={testID} style={style}>{body}</View>;
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
@@ -100,7 +101,7 @@ export function ListItem({ title, subtitle, left, right, onPress, testID }: List
       style={({ pressed }) => [style, pressed && { backgroundColor: c.surface2 }]}
     >
       {body}
-    </Pressable>
+    </PressableX>
   );
 }
 

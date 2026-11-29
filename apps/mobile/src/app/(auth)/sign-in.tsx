@@ -12,6 +12,11 @@ import { classifyAuthError, signInWithProvider, type OAuthProvider } from '@/fea
 import { useSession } from '@/features/auth/session';
 import { errorText } from '@/features/auth/ui';
 
+// Dev-only shortcut: required only outside production so the minifier strips it from release bundles.
+const devSession: { enterAsDevRider: () => void; SKIP_LABEL: string } | null =
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/devSession') : null;
+
 const emblemDark = require('../../../../../assets/brand/emblem-1024.png');
 const emblemLight = require('../../../../../assets/brand/emblem-on-light-1024.png');
 
@@ -93,6 +98,7 @@ export default function SignIn() {
         </AppText>
         {APP_ENV !== 'prod' && (
           <View style={{ alignItems: 'center', gap: space[2], marginTop: space[2] }}>
+            <Button testID="dev-skip-signin" label={devSession?.SKIP_LABEL ?? ''} variant="secondary" fullWidth icon="bike" onPress={() => devSession?.enterAsDevRider()} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>
               <Button testID="open-gallery" label={t('gallery.open')} variant="ghost" icon="info" onPress={() => router.push('/dev/gallery')} />
               <Button testID="open-sim" label={t('dev.simulation')} variant="ghost" icon="route" onPress={() => router.push('/dev/menu')} />

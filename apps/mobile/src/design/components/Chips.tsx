@@ -4,7 +4,8 @@
  * colour-only status fails ~8% of men (Week 2) and SOS red / brand orange are confusable for protanopes.
  */
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { PressableX } from './PressableX';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
@@ -23,7 +24,7 @@ export type ChipProps = {
 export function Chip({ label, selected = false, onPress, icon, testID }: ChipProps) {
   const { colors: c, radius, target } = useTheme();
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -47,7 +48,7 @@ export function Chip({ label, selected = false, onPress, icon, testID }: ChipPro
       <AppText variant="label" tone={selected ? 'text1' : 'text2'}>
         {label}
       </AppText>
-    </Pressable>
+    </PressableX>
   );
 }
 

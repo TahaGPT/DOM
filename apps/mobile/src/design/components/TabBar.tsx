@@ -3,7 +3,8 @@
  * (Home · Rides · RIDE · Nearby · You), and a raised 64 dp orange RIDE button in the centre.
  * Grows cleanly at 200% font scale (labels wrap up to 2 lines) and hides during RideMode.
  */
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { PressableX } from './PressableX';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { BlurView } from 'expo-blur';
 import { useTranslation } from 'react-i18next';
@@ -76,7 +77,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           if (route.name === 'ride') {
             return (
               <View key={route.key} style={styles.centreSlot}>
-                <Pressable
+                <PressableX
                   testID="tab-ride"
                   accessibilityRole="button"
                   accessibilityLabel={t('tabs.startRide')}
@@ -95,13 +96,13 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                   <AppText variant="caption" tone="onBrand" style={styles.rideLabel} numberOfLines={1}>
                     {label}
                   </AppText>
-                </Pressable>
+                </PressableX>
               </View>
             );
           }
 
           return (
-            <Pressable
+            <PressableX
               key={route.key}
               testID={`tab-${route.name}`}
               accessibilityRole="tab"
@@ -128,7 +129,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 accessible={false}
                 style={[styles.dot, { backgroundColor: focused ? c.brandInk : 'transparent' }]}
               />
-            </Pressable>
+            </PressableX>
           );
         })}
       </View>

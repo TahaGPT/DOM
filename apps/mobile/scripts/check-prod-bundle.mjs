@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // strings that only exist in harness code / fixtures
-const MARKERS = ['isb-murree-solo', 'simulated-lowside', 'phone-dropped-parked', 'Lead bot', 'Fall behind 1.5 km', 'dom://dev/crash', 'SIMULATION'];
+const MARKERS = ['isb-murree-solo', 'simulated-lowside', 'phone-dropped-parked', 'Lead bot', 'Fall behind 1.5 km', 'dom://dev/crash', 'SIMULATION', 'Continue as test rider'];
 // proves the grep sees app strings at all (Hermes bytecode keeps string literals)
 const SANITY = 'Dark or light theme';
 

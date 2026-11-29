@@ -8,7 +8,8 @@
  * - pressed: subtle scale + light haptic
  */
 import { useRef, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableX } from './PressableX';
 import { useTranslation } from 'react-i18next';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
@@ -68,7 +69,7 @@ export function Button(props: ButtonProps) {
   };
 
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -105,7 +106,7 @@ export function Button(props: ButtonProps) {
           </AppText>
         </View>
       )}
-    </Pressable>
+    </PressableX>
   );
 }
 
@@ -124,7 +125,7 @@ export function IconButton({ icon, accessibilityLabel, size = 'md', tone = 'text
   if (__DEV__ && !accessibilityLabel) throw new Error(`IconButton "${icon}" needs an accessibilityLabel`);
   const box = size === 'ride' ? target.ride : target.min;
   return (
-    <Pressable
+    <PressableX
       {...rest}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -139,7 +140,7 @@ export function IconButton({ icon, accessibilityLabel, size = 'md', tone = 'text
     >
       <Icon name={icon} size={size === 'ride' ? 32 : 24} color={c[tone]} />
       {badge}
-    </Pressable>
+    </PressableX>
   );
 }
 

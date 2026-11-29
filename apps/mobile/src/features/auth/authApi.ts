@@ -7,7 +7,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { queryClient } from '@/lib/queryClient';
 import { getSupabase } from '@/lib/supabase';
 import { clearDraft } from './draft';
-import { forgetUser, useSession } from './session';
+import { applySession, forgetUser, useSession } from './session';
 
 export type AuthErrorKind = 'badCode' | 'rateLimited' | 'offline' | 'notEnabled' | 'generic';
 
@@ -83,6 +83,7 @@ export async function signOut() {
   const { error } = await sb.auth.signOut();
   if (error) await sb.auth.signOut({ scope: 'local' });
   clearLocalData(uid);
+  applySession(null); // also covers a local-only (dev) session, where Supabase has nothing to sign out of
 }
 
 /** Asks the delete-account Edge Function to remove the rider's private data and account, then signs out locally. */

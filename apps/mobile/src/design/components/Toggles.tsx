@@ -8,7 +8,8 @@
  * All are labelled for screen readers and at least 48 dp.
  */
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { PressableX } from './PressableX';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { haptic } from '../haptics';
@@ -37,7 +38,7 @@ export function ThemeToggle({ testID = 'theme-toggle' }: { testID?: string }) {
 
   const size = target.min;
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={t('theme.label')}
@@ -56,7 +57,7 @@ export function ThemeToggle({ testID = 'theme-toggle' }: { testID?: string }) {
       <Animated.View style={[styles.glyph, sunStyle]}>
         <Icon name="themeLight" size={24} color={c.brandInk} />
       </Animated.View>
-    </Pressable>
+    </PressableX>
   );
 }
 
@@ -75,7 +76,7 @@ export function TextSizeControl({ value, onChange, testID = 'text-size' }: { val
       {SCALES.map((s) => {
         const selected = s.value === value;
         return (
-          <Pressable
+          <PressableX
             key={s.value}
             testID={`${testID}-${s.value}`}
             accessibilityRole="radio"
@@ -88,7 +89,7 @@ export function TextSizeControl({ value, onChange, testID = 'text-size' }: { val
             style={[styles.sizeBtn, { width: target.min + 8, height: target.min, borderRadius: radius.pill, backgroundColor: selected ? c.brand : 'transparent' }]}
           >
             <Icon name="textSize" size={s.glyph} color={selected ? c.onBrand : c.text2} />
-          </Pressable>
+          </PressableX>
         );
       })}
     </View>
@@ -120,7 +121,7 @@ export function Switch({ value, onChange, accessibilityLabel, testID }: { value:
   );
   if (!onChange) return body; // decorative inside a labelled row (the row is the control)
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
@@ -132,7 +133,7 @@ export function Switch({ value, onChange, accessibilityLabel, testID }: { value:
       hitSlop={8}
     >
       {body}
-    </Pressable>
+    </PressableX>
   );
 }
 

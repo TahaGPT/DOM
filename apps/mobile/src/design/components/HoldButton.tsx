@@ -7,7 +7,8 @@
  * SosButton is always an octagon + the "SOS" label — never colour alone (orange/red confusable, Week 2).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableX } from './PressableX';
 import Animated, { Easing, cancelAnimation, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -95,7 +96,7 @@ export function HoldButton({
   const seconds = Math.round(durationMs / 1000);
 
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -136,7 +137,7 @@ export function HoldButton({
           {holdingLabel ?? t('hold.keepHolding')}
         </AppText>
       )}
-    </Pressable>
+    </PressableX>
   );
 }
 
@@ -158,7 +159,7 @@ export function SosButton(props: SosButtonProps) {
   const { t } = useTranslation();
   if (props.variant === 'pill') {
     return (
-      <Pressable
+      <PressableX
         testID={props.testID}
         accessibilityRole="button"
         accessibilityLabel={t('sos.label')}
@@ -176,7 +177,7 @@ export function SosButton(props: SosButtonProps) {
         <AppText variant="label" tone="onSos">
           {t('sos.label')}
         </AppText>
-      </Pressable>
+      </PressableX>
     );
   }
   const s = target.sos;
