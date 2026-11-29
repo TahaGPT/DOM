@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- No rider details in meta tags so link previews never leak private data -->
+    <title>DOM · Rescue Tag</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #000; color: #fff; }
+      header { padding: 14px 16px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+      .brand { font-weight: 700; letter-spacing: 0.04em; color: #FC6B05; }
+      main { padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto; }
+      h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+      h2 { margin: 0 0 8px; font-size: 16px; color: #b5b5b5; font-weight: 600; }
+      .card { background: #121212; border: 1px solid #262626; border-radius: 14px; padding: 16px; }
+      .card.warn { border-color: #FF3B30; background: #1f0b0a; }
+      .stack { display: flex; flex-direction: column; gap: 10px; }
+      a.btn, button.btn {
+        display: flex; align-items: center; justify-content: center; min-height: 52px;
+        padding: 14px 16px; border-radius: 12px; font-weight: 700; text-decoration: none;
+        border: none; cursor: pointer; font-size: 16px; width: 100%; box-sizing: border-box;
+      }
+      .primary { background: #FC6B05; color: #000; }
+      .sos { background: #FF3B30; color: #000; }
+      .secondary { background: #1f1f1f; color: #fff; border: 1px solid #333; }
+      .note-text { margin: 0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; }
+      .feedback { font-size: 14px; color: #ffb380; margin: 4px 0 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand" id="brand-title">DOM · Rescue Tag</span>
+      <button class="btn secondary" id="lang-btn" style="width:auto; min-height:36px; padding:6px 12px; font-size:13px;">اردو / EN</button>
+    </header>
+    <main id="app">
+      <div class="card" id="loading-card">Loading rescue tag…</div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const pathToken = window.location.pathname.replace(/^\/+/, '').split('/')[0];
+        const token = (params.get('token') || (pathToken && pathToken !== 'rescue.html' ? pathToken : '')).trim();
+
+        const SUPABASE_URL = window.DOM_SUPABASE_URL || '';
+        const SUPABASE_ANON_KEY = window.DOM_SUPABASE_ANON_KEY || '';
+        let lang = (params.get('lang') === 'ur') ? 'ur' : 'en';
+        let tagData = null;
+
+        const COPY = {
+          en: {
+            brand: 'DOM · Rescue Tag',
+            heading: 'This rider may need help',
+            contactsHeading: (name) => name + "'s emergency contacts",
+            call: (name) => 'Call ' + name,
+            textBtn: 'Text them where we are',
+            sending: 'Sending location…',
+            sent: 'SMS sent to their emergency contacts with your location.',
+            rateLimited: 'Too many alerts sent recently. Please call a contact above or dial 1122.',
+            sendError: 'Could not send SMS. Please tap a Call button above.',
+            medicalTitle: 'Medical notes',
+            emergency: 'If anyone is badly hurt, call 1122',
+            revoked: 'This tag is no longer active. If someone needs help, call 1122.',
+            loading: 'Loading rescue tag…',
+          },
+          ur: {
+            brand: 'DOM · ریسکیو ٹیگ',
+            heading: 'اس سوار کو مدد کی ضرورت ہو سکتی ہے',
+            contactsHeading: (name) => name + ' کے ہنگامی رابطے',
+            call: (name) => 'کال کریں ' + name,
+            textBtn: 'انہیں ہماری لوکیشن میسج کریں',
+            sending: 'لوکیشن بھیجی جا رہی ہے…',
+            sent: 'ان کے ہنگامی رابطوں کو لوکیشن کے ساتھ SMS بھیج دیا گیا۔',
+            rateLimited: 'ابھی حال ہی میں کئی میسجز بھیجے جا چکے ہیں۔ براہ کرم اوپر کال کریں یا 1122 ملائیں۔',
+            sendError: 'میسج نہیں بھیجا جا سکا۔ براہ کرم اوپر کسی رابطے کو کال کریں۔',
+            medicalTitle: 'طبی معلومات',
+            emergency: 'اگر کوئی شدید زخمی ہو تو 1122 پر کال کریں',
+            revoked: 'یہ ٹیگ اب فعال نہیں ہے۔ اگر کسی کو مدد کی ضرورت ہو تو 1122 پر کال کریں۔',
+            loading: 'ریسکیو ٹیگ لوڈ ہو رہا ہے…',
+          }
+        };
+
+        function esc(str) {
+          return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function renderRevoked() {
+          const c = COPY[lang];
+          document.getElementById('brand-title').textContent = c.brand;
+          document.getElementById('app').innerHTML =
+            '<div class="card warn"><p class="note-text">' + esc(c.revoked) + '</p></div>' +
+            '<a class="btn sos" href="tel:1122">' + esc(c.emergency) + '</a>';
+        }
+
+        function renderTag() {
+          if (!tagData) { renderRevoked(); return; }
+          const c = COPY[lang];
+          const name = (tagData.first_name || 'Rider').trim();
+          document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+          document.getElementById('brand-title').textContent = c.brand;
+
+          let contactsHtml = '';
+          (tagData.contacts || []).forEach((ct) => {
+            if (!ct.phone_e164) return;
+            contactsHtml += '<a class="btn primary" href="tel:' + esc(ct.phone_e164) + '">' + esc(c.call(ct.name)) + '</a>';
+          });
+
+          const medHtml = tagData.medical_note
+            ? '<div class="card"><h2>' + esc(c.medicalTitle) + '</h2><p class="note-text">' + esc(tagData.medical_note) + '</p></div>'
+            : '';
+
+          document.getElementById('app').innerHTML =
+            '<h1>' + esc(c.heading) + '</h1>' +
+            '<div class="card"><h2>' + esc(c.contactsHeading(name)) + '</h2><div class="stack">' +
+            contactsHtml +
+            '<button class="btn secondary" id="notify-btn">' + esc(c.textBtn) + '</button>' +
+            '<p class="feedback" id="notify-feedback" style="display:none"></p>' +
+            '</div></div>' +
+            medHtml +
+            '<a class="btn sos" href="tel:1122">' + esc(c.emergency) + '</a>';
+
+          const notifyBtn = document.getElementById('notify-btn');
+          const feedback = document.getElementById('notify-feedback');
+          notifyBtn.addEventListener('click', function () {
+            notifyBtn.disabled = true;
+            notifyBtn.textContent = c.sending;
+            feedback.style.display = 'none';
+
+            const send = function (lat, lng) {
+              fetch(SUPABASE_URL + '/functions/v1/rescue-notify', {
+                method: 'POST',
+                headers: {
+                  'content-type': 'application/json',
+                  apikey: SUPABASE_ANON_KEY,
+                },
+                body: JSON.stringify({ token: token, lat: lat, lng: lng, lang: lang }),
+              }).then(function (res) {
+                notifyBtn.disabled = false;
+                notifyBtn.textContent = c.textBtn;
+                feedback.style.display = 'block';
+                if (res.status === 429) {
+                  feedback.textContent = c.rateLimited;
+                } else if (res.ok) {
+                  feedback.textContent = c.sent;
+                } else {
+                  feedback.textContent = c.sendError;
+                }
+              }).catch(function () {
+                notifyBtn.disabled = false;
+                notifyBtn.textContent = c.textBtn;
+                feedback.style.display = 'block';
+                feedback.textContent = c.sendError;
+              });
+            };
+
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                function (pos) { send(pos.coords.latitude, pos.coords.longitude); },
+                function () { send(null, null); },
+                { timeout: 8000 }
+              );
+            } else {
+              send(null, null);
+            }
+          });
+        }
+
+        document.getElementById('lang-btn').addEventListener('click', function () {
+          lang = lang === 'en' ? 'ur' : 'en';
+          if (tagData) renderTag();
+          else renderRevoked();
+        });
+
+        if (!token || !SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase) {
+          renderRevoked();
+          return;
+        }
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sb.rpc('get_rescue_tag_by_token', { p_token: token }).then(function (res) {
+          const rows = res && res.data;
+          if (!rows || !rows.length) {
+            renderRevoked();
+            return;
+          }
+          tagData = rows[0];
+          renderTag();
+        }).catch(renderRevoked);
+      })();
+    </script>
+  </body>
+</html>
+

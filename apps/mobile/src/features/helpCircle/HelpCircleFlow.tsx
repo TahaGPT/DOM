@@ -306,6 +306,13 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
               />
             )}
             <Button
+              testID="make-visible-button"
+              label={t('beacon.makeMeVisible')}
+              variant="secondary"
+              fullWidth
+              onPress={() => router.push('/sos/beacon' as never)}
+            />
+            <Button
               testID="sorted-button"
               label={t('helpCircle.sorted')}
               variant="ghost"

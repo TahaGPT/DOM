@@ -6,6 +6,7 @@
  *   - Local incident history
  */
 import { Linking, Platform, ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,6 +14,8 @@ import {
   Button,
   Card,
   Divider,
+  Icon,
+  ListItem,
   SectionHeader,
   SegmentedControl,
   Switch,
@@ -144,6 +147,17 @@ export default function SafetySettingsScreen() {
               onPress={handleTestCall}
             />
           </View>
+        </Card>
+
+        <SectionHeader title={t('rescueTag.title')} />
+        <Card>
+          <ListItem
+            testID="safety-open-rescue-tag"
+            title={t('rescueTag.title')}
+            subtitle={t('rescueTag.safetySubtitle')}
+            left={<Icon name="safe" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/rescue-tag')}
+          />
         </Card>
 
         <SectionHeader title={t('sos.safety.howItWorksTitle')} />
