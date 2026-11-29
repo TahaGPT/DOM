@@ -85,3 +85,16 @@ Supabase can't host the page itself. Its Storage and Edge Functions deliberately
   - no name or location in the page title or link previews;
   - `noindex`, `no-referrer` and `no-store`, so search engines and link previews never keep it.
 - **Language:** English and Urdu (right-to-left), switched with the toggle.
+
+## SMS providers (Pakistan)
+No provider sends SMS to Pakistani numbers for free at scale. These are the options, cheapest first:
+
+| Option | Cost | Good for | Notes |
+|---|---|---|---|
+| **Twilio trial** | Free trial credit | Development and team testing | Sends only to numbers you verify in the Twilio console. Messages carry a "Sent from your Twilio trial account" prefix. Works with SOS SMS, the contact test SMS **and** Supabase phone sign-in with no code change: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`. |
+| **Android phone as an SMS gateway** (open-source gateway apps on a spare phone with a local SIM and an SMS bundle) | Only the SIM's SMS bundle | D5 study and a small pilot | Sends from a real Pakistani number. Needs a small adapter in `_shared/sms.ts` for the app's API, and Supabase Auth's "Send SMS" hook for sign-in codes. The phone must stay online and charged. |
+| **Local aggregator** (PTA-registered, branded sender ID) | Paid per SMS, usually the cheapest per message in Pakistan | Launch | Branded sender IDs need registration; check delivery to all networks (Jazz, Zong, Telenor/Ufone). |
+| Vonage trial | Small trial credit | Testing only | Supported already (`VONAGE_API_KEY`, `VONAGE_API_SECRET`). |
+
+Textbelt's free key is not useful here (about 1 message a day, no reliable international delivery).
+Whatever you choose, SOS never depends on it alone: if the server can't send, the app opens the phone's own SMS app with the message ready.

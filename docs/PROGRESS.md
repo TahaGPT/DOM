@@ -51,9 +51,11 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 > **Status check 2026-11-29 (code review of PRs #1–#12, [REVIEW_2026-11-29.md](REVIEW_2026-11-29.md)).**
 > - **Verified green locally on all features:** `pnpm verify`, `pnpm test:db` (121 checks), `pnpm test:functions` (42) and `pnpm bundle:check:prod`.
 > - **Already done on the hosted project:** migrations up to `20261129000005` and all 7 functions. Older "Open: hosted push / `supabase test db`" notes below are **done**.
+> - **Review fixes on the hosted project ✅ (2026-11-29):** migration `20261129120000_review_fixes.sql` applied; `sos-dispatch`, `help-dispatch`, `live-track`, `rescue-notify`, `contact-test-sms` and `delete-account` redeployed.
+>   - Checked from outside: public functions reachable, unauthenticated calls 401, forged SMS callbacks 403, `claim_incident` not exposed to anon.
 > - **Not yet on the hosted project:**
->   - the review fixes (migration `20261129120000_review_fixes.sql` + 6 functions);
->   - the live page (`docs/DEPLOY_LIVE.md`).
+>   - the live page (`docs/DEPLOY_LIVE.md`);
+>   - an SMS provider (see `docs/DEPLOY_LIVE.md` § SMS providers).
 > - **Nothing below is ✅ yet.** Every feature still needs its device run (0 of 47 regression flows have run on a phone), and the native features also need an EAS development build.
 
 - [ ] 🚧 [F0.1 Brand assets](phases/phase-0-brand-design-system/F0.1-brand-assets.md) — RG-01
@@ -239,3 +241,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | F3.5 Live-tracking link & rider-down alerts built: `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 tests); `apps/live` (`index.html`, `staleness.ts`, 2 test suites); `livePublisher.ts`, `SharingPill.tsx`, `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`, `sos-dispatch` payload update, `en`+`ur` i18n, 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F3.8 Rescue tag (QR) built: `20261129000005_rescue_tags.sql` (`rescue_tags`, `rescue_tag_scans`, RLS, `get_rescue_tag_by_token` RPC, `delete_user_data()` update) + `0012_rescue_tags.sql`; `rescue-notify` Edge Function (3/hr rate limit, SMS template, 5 tests); `apps/live/rescue.html` + `src/rescue.ts` (EN+UR public page, `tel:` buttons, geolocation SMS, revoked message); `RescueTagSettings.tsx` + `/settings/rescue-tag` (off by default, per-contact toggles, 200-char medical note, live preview, QR sticker PDF + lock-screen PNG, revoke & rotate, scan log); `en`+`ur` i18n; `RescueTagSettings.test.tsx` + E2E stub `RG-44`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | Code review of PRs #1–#12 ([REVIEW_2026-11-29.md](REVIEW_2026-11-29.md)): 8 critical, 11 security and 14 honesty/safety bugs fixed, plus contrast, target-size and i18n fixes. New: `_shared` SMS/push/Twilio-signature helpers, `claim_incident()`, live page code + build, `liveSharing`, `incidentContext`, secure random, migration `20261129120000_review_fixes.sql`, [DEPLOY_LIVE.md](DEPLOY_LIVE.md). Tests: app 484, DB 121, functions 42, live 7; production strip check green. Tracker counts corrected (24 in progress, 27 to do). | Claude (AI-assisted, disclosed) |
+| 2026-11-29 | Review fixes deployed to the hosted project: migration `20261129120000` + 6 Edge Functions (JWT settings from `config.jsonc`); verified from outside. | Claude (AI-assisted, disclosed) |
