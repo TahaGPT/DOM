@@ -1,5 +1,7 @@
 /**
- * Rides tab (F2.5) — History list.
+ * Rides tab: Group rides (F4.1 — create + rides you host; F4.2 adds discover) and History (F2.5).
+ *
+ * History list:
  *
  * Shows all rides grouped by month → week with totals.
  * Replaces the Phase 4 placeholder.
@@ -9,27 +11,28 @@
  *  - Recognition (N6): week headers show totals at a glance
  *  - Empty state: informative + direct action link (N4)
  */
+import { useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Card, EmptyState, Icon } from '@/design/components';
+import { AppText, Card, EmptyState, Icon, SegmentedControl } from '@/design/components';
+import { GroupRides } from '@/features/events/GroupRides';
 import { Header } from '@/features/shell/Header';
 import { useRideHistory } from '@/features/activity/useRideHistory';
 import { formatDuration } from '@/features/activity/totals';
 import type { MonthGroup, WeekGroup } from '@/features/activity/totals';
 import type { LocalActivitySummary } from '@/features/ride/rideStorage';
 
-export default function RidesTab() {
+function HistoryView() {
   const { t } = useTranslation('common');
   const { colors: c, space } = useTheme();
   const { groups, loading, refresh } = useRideHistory();
 
   if (!loading && groups.length === 0) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
-        <Header title={t('history.title')} />
+      <View style={{ flex: 1, justifyContent: 'center' }} testID="history-empty">
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <EmptyState
             icon="bike"
@@ -39,7 +42,7 @@ export default function RidesTab() {
             onAction={() => router.push('/ride/pre-ride')}
           />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -61,8 +64,7 @@ export default function RidesTab() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
-      <Header title={t('history.title')} />
+    <View style={{ flex: 1 }} testID="history-list">
       <FlatList
         data={items}
         keyExtractor={(item, i) => {
@@ -133,7 +135,7 @@ export default function RidesTab() {
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -142,3 +144,27 @@ const styles = StyleSheet.create({
   weekHeader: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, paddingBottom: 4 },
   rideRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });
+
+export default function RidesTab() {
+  const { t } = useTranslation('common');
+  const { colors: c, space } = useTheme();
+  const [tab, setTab] = useState<'group' | 'history'>('group');
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
+      <Header title={t('events.tabTitle')} />
+      <View style={{ paddingHorizontal: space[3], paddingTop: space[3] }}>
+        <SegmentedControl<'group' | 'history'>
+          testID="rides-tabs"
+          accessibilityLabel={t('events.tabTitle')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'group', label: t('events.groupRides') },
+            { value: 'history', label: t('events.historyTab') },
+          ]}
+        />
+      </View>
+      {tab === 'group' ? <GroupRides /> : <HistoryView />}
+    </SafeAreaView>
+  );
+}

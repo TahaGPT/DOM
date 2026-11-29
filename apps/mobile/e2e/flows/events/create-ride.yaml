@@ -1,0 +1,62 @@
+# RG-19 — Create a group ride (F4.1): Publish blocked with reasons → fill 4 steps → route → publish → share.
+# Needs: signed-in test rider (+92 300 0000001 / 123456) on a backend with the events migration.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-19
+---
+- launchApp
+- tapOn:
+    id: tab-rides
+- tapOn:
+    id: create-ride
+- assertVisible:
+    id: create-basics
+# Next is refused with the reason until the basics are valid
+- tapOn:
+    id: basics-next
+- assertVisible: 'Add a ride name (at least 3 letters).'
+- tapOn:
+    id: event-title
+- inputText: 'Murree Breakfast Run'
+- tapOn:
+    id: basics-next
+# Step 2: meeting point by search, destination by search, route draws
+- assertVisible:
+    id: create-route
+- tapOn:
+    id: place-search
+- inputText: 'Zero Point Islamabad'
+- tapOn:
+    id: search-result-0
+- tapOn:
+    id: place-search
+- inputText: 'Murree'
+- tapOn:
+    id: search-result-0
+- extendedWaitUntil:
+    visible:
+      id: route-chips
+    timeout: 10000
+- tapOn:
+    id: route-next
+# Step 3: details
+- assertVisible:
+    id: create-details
+- tapOn:
+    id: pace
+- tapOn:
+    id: details-next
+# Step 4: review → publish → closure
+- assertVisible:
+    id: event-preview
+- tapOn:
+    id: publish
+- extendedWaitUntil:
+    visible:
+      id: create-done
+    timeout: 10000
+- assertVisible: 'Your ride is live ✓'
+- tapOn:
+    id: share-ride
+- takeScreenshot: rg19-share-sheet

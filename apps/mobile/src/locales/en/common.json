@@ -32,7 +32,8 @@
     "save": "Save",
     "next": "Next",
     "done": "Done",
-    "listSep": ", "
+    "listSep": ", ",
+    "back": "Back"
   },
   "hold": {
     "hint": "Press and hold for {{seconds}} seconds",
@@ -1121,5 +1122,198 @@
     "respondFailed": "Couldn't send your reply. Call them instead.",
     "distanceUnknown": "Distance unknown",
     "you": "You"
+  },
+  "events": {
+    "tabTitle": "Rides",
+    "groupRides": "Group rides",
+    "hosting": "Rides you host",
+    "discoverSoon": "Finding rides near you arrives next (F4.2).",
+    "emptyTitle": "No group rides yet",
+    "emptyBody": "Create one in about a minute and share it on WhatsApp.",
+    "listFailed": "Couldn't load your rides.",
+    "summary": {
+      "meet": "Meet: {{place}}",
+      "a11y": "Summary so far: {{summary}}"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "live": "Riding now",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "pace": {
+      "chill": "Chill",
+      "steady": "Steady",
+      "spirited": "Spirited"
+    },
+    "paceHelp": {
+      "chill": "Relaxed pace with regular stops. Good for new riders.",
+      "steady": "Comfortable cruising with planned stops.",
+      "spirited": "Experienced riders, fewer stops — always within legal speed limits."
+    },
+    "bikeClass": {
+      "any": "Any bike",
+      "70cc": "70cc+",
+      "125cc": "125cc+",
+      "150cc": "150cc+",
+      "big": "Big bikes"
+    },
+    "visibility": {
+      "public": "Public",
+      "unlisted": "Unlisted link",
+      "private": "Private"
+    },
+    "visibilityHelp": {
+      "public": "Anyone on DOM can find and join it.",
+      "unlisted": "Only people with the link or code can see it.",
+      "private": "Only riders you invite can see it."
+    },
+    "covers": {
+      "dusk": "Dusk cover",
+      "dawn": "Dawn cover",
+      "mountain": "Mountain cover",
+      "night": "Night cover"
+    },
+    "rsvp": {
+      "going": "Going",
+      "maybe": "Maybe",
+      "waitlist": "Waitlist",
+      "pending": "Waiting for approval",
+      "declined": "Declined",
+      "left": "Left"
+    },
+    "role": {
+      "rider": "Rider",
+      "lead": "Lead",
+      "sweep": "Sweep",
+      "marshal": "Marshal"
+    },
+    "preview": {
+      "meet": "Meet at {{place}}",
+      "dest": "Riding to {{place}}",
+      "noRoute": "No route drawn — the group will follow the lead rider.",
+      "capacity": "Up to {{n}} riders",
+      "noLimit": "No limit",
+      "approval": "Host approves riders",
+      "rules": "Ride rules"
+    },
+    "create": {
+      "cta": "Create a group ride",
+      "title": "New group ride",
+      "editTitle": "Edit ride",
+      "step": "Step {{n}} of {{total}}",
+      "untitled": "Untitled ride",
+      "basicsTitle": "The basics",
+      "titleLabel": "Ride name",
+      "titleHelper": "e.g. Sunday Murree Breakfast Run",
+      "whenLabel": "Date and start time",
+      "coverLabel": "Cover",
+      "coverUpload": "Upload photo",
+      "coverFailed": "Couldn't upload the photo. Pick a preset or try again.",
+      "resumeTitle": "You have an unfinished ride. Continue where you left off?",
+      "resume": "Resume draft",
+      "startFresh": "Start fresh",
+      "routeTitle": "Meeting point and route",
+      "pinMode": "What the map pin sets",
+      "modeMeet": "Meeting point",
+      "modeDest": "Destination",
+      "modeStop": "Add stop",
+      "search": {
+        "meet": "Search for the meeting point",
+        "dest": "Search for the destination",
+        "stop": "Search for a stop"
+      },
+      "searchHelper": "Or tap the map to drop a pin.",
+      "useMyLocation": "Use my location",
+      "mapHint": "Tap the map to place the pin for the option selected above.",
+      "droppedPin": "Dropped pin",
+      "meetName": "Meeting point name",
+      "destChip": "To: {{place}}",
+      "stopChip": "Stop {{n}}: {{place}}",
+      "routeDrawing": "Drawing the route…",
+      "routeFailed": "Couldn't draw the route — you can publish without it.",
+      "publishWithout": "Publish without a route",
+      "noDestHint": "A destination is optional. Without one, the group follows the lead rider.",
+      "detailsTitle": "Ride details",
+      "paceLabel": "Pace",
+      "bikeClassLabel": "Bikes welcome",
+      "capacityLabel": "Riders (including you)",
+      "capLess": "Fewer riders",
+      "capMore": "More riders",
+      "visibilityLabel": "Who can see it",
+      "approvalLabel": "Approve riders before they join",
+      "approvalHelp": "You'll see requests and accept each rider.",
+      "rulesLabel": "Ride rules (optional)",
+      "rulesHelper": "e.g. Full-face helmets, no overtaking the lead.",
+      "review": "Review",
+      "reviewTitle": "Review and publish",
+      "beforePublish": "Before you can publish:",
+      "publish": "Publish ride",
+      "saveChanges": "Save changes",
+      "saveDraft": "Save draft",
+      "draftSaved": "Draft saved",
+      "liveTitle": "Your ride is live ✓",
+      "liveBody": "Share it so riders can join. Ride code: {{code}}",
+      "backToRides": "Back to Rides",
+      "reasons": {
+        "title": "Add a ride name (at least 3 letters).",
+        "titleLong": "Shorten the ride name to 80 letters.",
+        "time": "Pick a date and time.",
+        "timePast": "Pick a start time in the future.",
+        "meet": "Add a meeting point.",
+        "route": "Wait for the route, or choose “Publish without a route”.",
+        "rulesLong": "Shorten the rules to 500 characters.",
+        "capacity": "Capacity must be between 2 and 500."
+      },
+      "mapWebNote": "The map is available in the app. Use search above to choose places."
+    },
+    "share": {
+      "button": "Share ride",
+      "message": "Join my DOM group ride “{{title}}”. Ride code {{code}} · {{link}}"
+    },
+    "manage": {
+      "open": "Manage ride",
+      "title": "Manage ride",
+      "code": "Code {{code}}",
+      "attendees": "Riders ({{n}})",
+      "updates": "Updates",
+      "settings": "Settings",
+      "rider": "DOM rider",
+      "noAttendees": "No riders yet",
+      "noAttendeesBody": "Share the ride so others can join.",
+      "postLabel": "Post an update",
+      "postHelper": "Notifies {{n}} riders who are going or maybe.",
+      "post": "Post update",
+      "stopToPost": "Stop riding to post an update.",
+      "writeFirst": "Write the update first.",
+      "posted": "Update posted and riders notified",
+      "postedNotNotified": "Update posted. Riders will see it in the app (notification couldn't be sent).",
+      "noUpdates": "No updates yet.",
+      "automatic": "automatic",
+      "edit": "Edit ride",
+      "start": "Start ride",
+      "end": "End ride",
+      "cancel": "Cancel ride",
+      "cancelTitle": "Cancel this ride?",
+      "cancelBody": "Riders who joined will be told it's cancelled. This can't be undone.",
+      "cancelConfirm": "Cancel ride and notify {{n}} riders",
+      "cancelConfirmNone": "Cancel ride",
+      "keep": "Keep ride",
+      "reasonLabel": "Reason (optional)",
+      "cancelled": "Ride cancelled",
+      "wasCancelled": "Cancelled: {{reason}}",
+      "loadFailed": "Couldn't load this ride.",
+      "editSaved": "Changes saved",
+      "editNotified": "Changes saved; {{n}} update(s) sent to riders",
+      "editSavedNotNotified": "Changes saved; riders will see {{n}} update(s) in the app"
+    },
+    "errors": {
+      "hostLimit": "You can host 2 active rides at a time on the free plan. End or cancel one to publish another.",
+      "startInPast": "Pick a start time in the future.",
+      "offline": "You're offline. Your ride is saved on this phone — try again when connected.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "historyTab": "My history"
   }
 }

@@ -29,12 +29,12 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 1 — Foundation | 7 | 0 | 7 | 0 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 8 | 0 | 🚧 |
-| 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
+| 4 — Group Rides & Convoy | 6 | 0 | 1 | 5 | 🚧 |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **24** | **27** | |
+| **Total** | **51** | **0** | **25** | **26** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -128,11 +128,21 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44
   - **Built 2026-11-29:** `20261129000005_rescue_tags.sql` (`rescue_tags`, `rescue_tag_scans`, RLS, `get_rescue_tag_by_token` security-definer RPC, `delete_user_data()` update) + `0012_rescue_tags.sql`; `rescue-notify` Edge Function (3/hr rate limit, SMS template, 5 `handler.test.ts` tests); `apps/live/rescue.html` + `src/rescue.ts` (EN+UR public page, `tel:` buttons, geolocation SMS alert, revoked message); `RescueTagSettings.tsx` + `/settings/rescue-tag` (off by default, per-contact toggles, 200-char medical note, live preview, QR sticker PDF via `expo-print` + lock-screen PNG via `react-native-view-shot`, revoke & rotate, scan log); `en`+`ur` i18n; `RescueTagSettings.test.tsx` + E2E stub `RG-44`. Open: `supabase test db`, hosted migration/function deploy, RG-44 on device. (AI-assisted, disclosed)
   - **Review 2026-11-29:** fixed a guessable token (`Math.random`), made-up page domain, rescue page config/token format, "sent" shown when nothing was sent, UTC time. Sticker buttons stay disabled until the live page is deployed. Still open: deploy `apps/live`, RG-44 on a device.
+- [ ] 🚧 [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
+  - **Built 2026-11-30 (on `main`, from the spec; `humna-dev`'s version not used):**
+    - 4-step wizard with a persistent summary, a resumable draft and Publish reasons;
+    - WebView MapLibre pin picker + Photon search + Valhalla motorcycle routing with a "publish without it" fallback;
+    - covers (presets + upload); closure + share;
+    - manage screen (updates, edits that post automatic updates, start/end, cancel naming the effect);
+    - Rides tab Group rides / History; ride page + share-code lookup.
+    - Migration `20261130000001_events.sql` (RLS, unlisted via RPC, host limit, host = lead) and `push-fanout` Edge Function.
+    - Tests: 14 unit, 19 pgTAP, 2 function.
+  - **Still open:** hosted migration + function deploy; RG-19 on a device; R6 timing.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Merge F4.1 from `humna-dev`. First rename its events migration (see [REVIEW_2026-11-29.md](REVIEW_2026-11-29.md) § Still needs) and add its unit tests.
+3. Continue Phase 4 with F4.2 (discover, RSVP and share). F4.1 is built on `main`; `humna-dev`'s F4.1 is superseded.
 
 ## ⬜ To do
 
@@ -145,7 +155,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
-- [ ] [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
 - [ ] [F4.2 Discover, RSVP & share](phases/phase-4-group-rides-convoy/F4.2-discover-rsvp-share.md) — RG-20
 - [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
 - [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
@@ -243,3 +252,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | Code review of PRs #1–#12 ([REVIEW_2026-11-29.md](REVIEW_2026-11-29.md)): 8 critical, 11 security and 14 honesty/safety bugs fixed, plus contrast, target-size and i18n fixes. New: `_shared` SMS/push/Twilio-signature helpers, `claim_incident()`, live page code + build, `liveSharing`, `incidentContext`, secure random, migration `20261129120000_review_fixes.sql`, [DEPLOY_LIVE.md](DEPLOY_LIVE.md). Tests: app 484, DB 121, functions 42, live 7; production strip check green. Tracker counts corrected (24 in progress, 27 to do). | Claude (AI-assisted, disclosed) |
 | 2026-11-29 | Review fixes deployed to the hosted project: migration `20261129120000` + 6 Edge Functions (JWT settings from `config.jsonc`); verified from outside. | Claude (AI-assisted, disclosed) |
 | 2026-11-29 | Live page deployed on Cloudflare Workers (https://dom.activelang72.workers.dev): invalid-link and rescue pages checked from outside, security headers confirmed, `LIVE_BASE_URL` secret set on Supabase, preview URLs switched off. | Claude (AI-assisted, disclosed) |
+| 2026-11-30 | F4.1 Create & manage rides built on `main` from the spec (the owner chose not to use `humna-dev`'s version): wizard, map/search/routing, covers, manage + updates + automatic change notices, `events` migration with RLS/host limit, `push-fanout`. Tests: unit 14, pgTAP 19, functions 2. Fixed on the way: Dialog gained a content slot, `blockedBy()` helper for disabled-with-reason buttons, minus/calendar/clock icons, unique cover gradient ids, and a pre-existing bug where the **web build crashed at start-up** (notification listeners on web, F1.6). Verified in Chrome: wizard → search → 55 km route → review. | Claude (AI-assisted, disclosed) |

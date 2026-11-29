@@ -1,0 +1,39 @@
+// push-fanout Edge Function (F4.1). JWT verified by the gateway; the handler also requires the caller to host the ride.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { sendExpoPush } from '../_shared/push.ts';
+import { handleFanout } from './handler.ts';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+
+Deno.serve((req) =>
+  handleFanout(req, {
+    async userIdFor(authorization) {
+      const { data, error } = await sb.auth.getUser(authorization.replace(/^Bearer\s+/i, '').trim());
+      return error ? null : (data.user?.id ?? null);
+    },
+    async getEvent(eventId) {
+      const { data } = await sb.from('events').select('host_id, title').eq('id', eventId).maybeSingle();
+      return data ? { hostId: String(data.host_id), title: String(data.title) } : null;
+    },
+    async getUpdates(eventId, ids) {
+      const { data } = await sb.from('event_updates').select('id, body').eq('event_id', eventId).in('id', ids);
+      return (data ?? []).map((r) => ({ id: String(r.id), body: String(r.body) }));
+    },
+    async getAudience(eventId) {
+      const { data } = await sb.from('event_attendees').select('user_id').eq('event_id', eventId).in('status', ['going', 'maybe']);
+      return (data ?? []).map((r) => String(r.user_id));
+    },
+    async tokensFor(userIds) {
+      if (userIds.length === 0) return [];
+      const { data } = await sb.from('push_tokens').select('token').in('user_id', userIds);
+      return (data ?? []).map((r) => String(r.token));
+    },
+    async send(messages) {
+      let ok = 0;
+      for (let i = 0; i < messages.length; i += 100) {
+        ok += (await sendExpoPush(messages.slice(i, i + 100).map((m) => ({ ...m, channelId: 'ride_alerts', priority: 'high' as const })))).okCount;
+      }
+      return ok;
+    },
+  }),
+);

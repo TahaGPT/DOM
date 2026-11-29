@@ -10,7 +10,7 @@
 
 | ID | Feature | Priority | Depends on | Status |
 |---|---|---|---|---|
-| [F4.1](F4.1-create-manage-rides.md) | Create & manage group rides (wizard, route, updates) | Must | F1.6, F0.3 | ⬜ |
+| [F4.1](F4.1-create-manage-rides.md) | Create & manage group rides (wizard, route, updates) | Must | F1.6, F0.3 | 🚧 |
 | [F4.2](F4.2-discover-rsvp-share.md) | Discover, RSVP & share (WhatsApp deep links, calendar) | Must | F4.1 | ⬜ |
 | [F4.3](F4.3-checkin-ride-roles.md) | Check-in & ride roles (geofence/QR, Lead/Sweep) | Must | F4.2 | ⬜ |
 | [F4.4](F4.4-live-convoy-sharing.md) | Live convoy sharing (consent, indicator, auto-expiry) | Must | F4.3, F2.1 | ⬜ |

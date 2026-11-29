@@ -1,0 +1,36 @@
+# F4.1 — Editing a published ride's time posts an automatic update (riders going/maybe are notified).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-19
+---
+- launchApp
+- tapOn:
+    id: tab-rides
+- tapOn:
+    text: 'Murree Breakfast Run'
+- assertVisible:
+    id: manage-ride
+- tapOn:
+    text: 'Settings'
+- tapOn:
+    id: edit-ride
+- tapOn:
+    id: pick-time
+# change the time in the native picker, then walk to Review
+- tapOn: 'OK'
+- tapOn:
+    id: basics-next
+- tapOn:
+    id: route-next
+- tapOn:
+    id: details-next
+- tapOn:
+    id: publish
+- extendedWaitUntil:
+    visible:
+      id: manage-ride
+    timeout: 10000
+- tapOn:
+    text: 'Updates'
+- assertVisible: 'Time changed from .*'

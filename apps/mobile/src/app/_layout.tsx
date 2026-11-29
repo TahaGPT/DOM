@@ -18,7 +18,7 @@ import * as Notifications from 'expo-notifications';
 import { Stack, router, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -121,6 +121,11 @@ function AppShell() {
     });
     const linkSub = Linking.addEventListener('url', onUrl);
 
+    // Push notifications don't exist on web (the D5 accessibility build): calling these there threw at start-up
+    // and left the whole web app blank. Native builds keep the listeners.
+    if (Platform.OS === 'web') {
+      return () => linkSub.remove();
+    }
     const last = Notifications.getLastNotificationResponse();
     if (last) handleNotificationTap(last, (r) => router.push(r as never));
 

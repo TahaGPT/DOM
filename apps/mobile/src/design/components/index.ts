@@ -1,6 +1,6 @@
 /** DOM component library (F0.3). Import from '@/design/components'. */
 export { AppText, type AppTextProps, type TextTone } from './AppText';
-export { Button, IconButton, type ButtonProps, type ButtonVariant, type ButtonSize, type IconButtonProps } from './Button';
+export { Button, IconButton, blockedBy, type ButtonProps, type ButtonVariant, type ButtonSize, type IconButtonProps } from './Button';
 export { HoldButton, SosButton, octagon, DEFAULT_HOLD_MS, type HoldButtonProps, type SosButtonProps } from './HoldButton';
 export { Card, ListItem, SectionHeader, Divider, Avatar, Badge, type CardProps, type ListItemProps } from './Surface';
 export { Chip, StatusPill, type ChipProps, type StatusPillProps, type StatusTone } from './Chips';

@@ -89,7 +89,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-16 | Manual SOS: hold < 3 s releases harmlessly; hold 3 s dispatches | Manual SOS | F3.3 | ⬜ |
 | RG-17 | Live-tracking link opens in a browser and updates; "I'm safe" ends it and the link expires | Live link | F3.5 | ⬜ |
 | RG-18 | Second account in the same convoy receives a rider-down alert → Navigate | Rider-down | F3.5 | ⬜ |
-| RG-19 | Create-ride wizard → validation → review → publish → "Published ✓" + share sheet | Create ride | F4.1 | ⬜ |
+| RG-19 | Create-ride wizard → validation → review → publish → "Published ✓" + share sheet | Create ride | F4.1 | ⬜ flows written (`e2e/flows/events/create-ride.yaml`, `edit-and-notify.yaml`); device run pending |
 | RG-20 | Discover → event detail → RSVP Going → open share link on a 2nd account → join | Discover/RSVP | F4.2 | ⬜ |
 | RG-21 | Lobby: geofence check-in (mocked location) + QR fallback; host assigns Lead/Sweep | Check-in | F4.3 | ⬜ |
 | RG-22 | Start convoy sharing → pill visible everywhere → stop in one tap → auto-expiry when the ride ends | Convoy sharing | F4.4 | ⬜ |

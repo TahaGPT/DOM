@@ -36,6 +36,9 @@ import {
   WifiOff,
   Wrench,
   X,
+  Minus,
+  Calendar,
+  Clock,
 } from 'lucide-react-native';
 import { useTheme } from '../theme';
 
@@ -68,6 +71,9 @@ export const ICONS = {
   live: Radio,
   safe: ShieldCheck,
   add: Plus,
+  minus: Minus,
+  calendar: Calendar,
+  clock: Clock,
   chevron: ChevronRight,
   themeDark: Moon,
   themeLight: Sun,

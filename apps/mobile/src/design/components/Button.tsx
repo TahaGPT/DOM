@@ -35,6 +35,11 @@ type Common = {
 /** `disabled` must come with a human reason — enforced by the type. */
 export type ButtonProps = Common & ({ disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string });
 
+/** Spread onto a Button: disables it with the given reason (shown when tapped), or does nothing when reason is empty. */
+export function blockedBy(reason: string | null | undefined): { disabled?: false } | { disabled: true; disabledReason: string } {
+  return reason ? { disabled: true, disabledReason: reason } : {};
+}
+
 const HEIGHT: Record<ButtonSize, number> = { md: 48, lg: 56, ride: 72 };
 
 export function Button(props: ButtonProps) {

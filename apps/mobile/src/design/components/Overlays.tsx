@@ -54,9 +54,11 @@ export type DialogProps = {
   onCancel: () => void;
   destructive?: boolean;
   testID?: string;
+  /** optional extra content under the body, e.g. a reason field */
+  children?: ReactNode;
 };
 
-export function Dialog({ visible, title, body, confirmLabel, cancelLabel, onConfirm, onCancel, destructive, testID }: DialogProps) {
+export function Dialog({ visible, title, body, confirmLabel, cancelLabel, onConfirm, onCancel, destructive, testID, children }: DialogProps) {
   const { colors: c, radius, space } = useTheme();
   if (__DEV__ && GENERIC_LABELS.test(confirmLabel.trim())) {
     console.warn(`[Dialog] "${confirmLabel}" is generic — name the effect (e.g. "Discard ride").`);
@@ -73,6 +75,7 @@ export function Dialog({ visible, title, body, confirmLabel, cancelLabel, onConf
               {body}
             </AppText>
           ) : null}
+          {children}
           {/* destructive action on the right, safe action first and closest to the thumb's natural target */}
           <View style={[styles.actions, { gap: space[3], marginTop: space[2] }]}>
             <Button label={cancelLabel} variant="secondary" onPress={onCancel} testID={testID ? `${testID}-cancel` : undefined} />
