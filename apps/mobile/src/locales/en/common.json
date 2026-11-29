@@ -1127,7 +1127,7 @@
     "tabTitle": "Rides",
     "groupRides": "Group rides",
     "hosting": "Rides you host",
-    "discoverSoon": "Finding rides near you arrives next (F4.2).",
+    "discoverSoon": "Find rides near you in Discover.",
     "emptyTitle": "No group rides yet",
     "emptyBody": "Create one in about a minute and share it on WhatsApp.",
     "listFailed": "Couldn't load your rides.",
@@ -1306,7 +1306,15 @@
       "loadFailed": "Couldn't load this ride.",
       "editSaved": "Changes saved",
       "editNotified": "Changes saved; {{n}} update(s) sent to riders",
-      "editSavedNotNotified": "Changes saved; riders will see {{n}} update(s) in the app"
+      "editSavedNotNotified": "Changes saved; riders will see {{n}} update(s) in the app",
+      "pending": "Waiting for your approval ({{n}})",
+      "approve": "Approve",
+      "decline": "Decline",
+      "decided": {
+        "going": "Approved — they're going",
+        "waitlist": "Approved — the ride is full, so they're on the waitlist",
+        "declined": "Declined"
+      }
     },
     "errors": {
       "hostLimit": "You can host 2 active rides at a time on the free plan. End or cancel one to publish another.",
@@ -1314,6 +1322,76 @@
       "offline": "You're offline. Your ride is saved on this phone — try again when connected.",
       "generic": "Something went wrong. Please try again."
     },
-    "historyTab": "My history"
+    "historyTab": "My history",
+    "discover": {
+      "title": "Discover",
+      "codeLabel": "Have a ride code?",
+      "open": "Open",
+      "codeHelp": "Ride codes are 6 letters and numbers, e.g. KX7P3M.",
+      "search": "Search rides or places",
+      "weekend": "This weekend",
+      "near": "Near me",
+      "myBike": "My bike class",
+      "anyPace": "Any pace",
+      "noLocation": "Turn on location (or start a ride) to see rides near you.",
+      "count_one": "{{count}} ride",
+      "count_other": "{{count}} rides",
+      "emptyTitle": "No rides match",
+      "emptyBody": "Try removing a filter, or create one yourself.",
+      "going_one": "{{count}} going",
+      "going_other": "{{count}} going",
+      "away": "{{km}} km away"
+    },
+    "mine": {
+      "title": "My rides",
+      "hosting": "Hosting",
+      "going": "Going",
+      "past": "Past",
+      "drafts": "Drafts"
+    },
+    "rsvpBar": {
+      "none": "Are you coming?",
+      "going": "You're going ✓",
+      "maybe": "You said maybe",
+      "pending": "Request sent — the host approves riders. You'll get a notification.",
+      "waitlist": "Ride is full — you're #{{n}} on the waitlist. You'll be told if a seat opens.",
+      "declined": "The host couldn't accept you. {{reason}}",
+      "full": "Ride is full — joining puts you on the waitlist.",
+      "closed": "This ride is not taking RSVPs.",
+      "host": "You're hosting this ride.",
+      "queued": "Saved on phone · sends when you're online"
+    },
+    "rsvpAction": {
+      "going": "Going",
+      "maybe": "Maybe",
+      "leave": "Can't go"
+    },
+    "rsvpToast": {
+      "going": "You're going ✓",
+      "maybe": "Saved as maybe",
+      "pending": "Request sent to the host",
+      "waitlist": "You're #{{n}} on the waitlist",
+      "left": "You're no longer going",
+      "none": "Saved",
+      "declined": "The host couldn't accept you"
+    },
+    "rsvpErrors": {
+      "declined": "The host declined your request for this ride.",
+      "closed": "This ride isn't taking RSVPs any more.",
+      "hostCannot": "You're the host — you're always going.",
+      "offline": "You're offline. Try again when connected.",
+      "generic": "Couldn't save your answer. Please try again."
+    },
+    "calendar": {
+      "add": "Add to calendar",
+      "added": "Added to your calendar, with a reminder 1 hour before"
+    },
+    "page": {
+      "host": "Hosted by {{name}}",
+      "directions": "Directions",
+      "counts": "{{going}} going · {{maybe}} maybe",
+      "waitlist": "{{n}} on waitlist",
+      "whoIsGoing": "Who's going"
+    }
   }
 }

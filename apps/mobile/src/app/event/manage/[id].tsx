@@ -13,6 +13,7 @@ import { useRideStore } from '@/features/ride/rideStore';
 import { Header } from '@/features/shell/Header';
 import { cancelRide, classifyEventError, getEvent, listAttendees, listUpdates, postUpdate, setLive, shareLink, toDraft } from '@/features/events/api';
 import { useCreateRide } from '@/features/events/createStore';
+import { decide } from '@/features/events/rsvp';
 import { formatWhen } from '@/features/events/editDiff';
 import { EventPreview } from '@/features/events/EventPreview';
 import type { Attendee, EventRecord, EventUpdate } from '@/features/events/types';
@@ -59,6 +60,22 @@ export default function ManageRide() {
   }, [id, attempt]);
 
   const going = attendees.filter((a) => a.status === 'going' || a.status === 'maybe');
+  const pending = attendees.filter((a) => a.status === 'pending');
+  const waitlisted = attendees.filter((a) => a.status === 'waitlist');
+  const [deciding, setDeciding] = useState<string | null>(null);
+  const onDecide = async (userId: string, approve: boolean) => {
+    if (!event) return;
+    setDeciding(userId);
+    try {
+      const result = await decide(event.id, userId, approve);
+      toast.show({ message: t(`events.manage.decided.${result}`), tone: 'success' });
+      await reload();
+    } catch (e) {
+      toast.show({ message: t(`events.errors.${classifyEventError(e)}`), tone: 'error' });
+    } finally {
+      setDeciding(null);
+    }
+  };
   const notifyCount = going.filter((a) => a.userId !== event?.hostId).length;
 
   const post = async () => {
@@ -135,16 +152,36 @@ export default function ManageRide() {
             ]}
           />
 
-          {tab === 'attendees' &&
-            (going.length <= 1 ? (
-              <EmptyState icon="convoy" title={t('events.manage.noAttendees')} body={t('events.manage.noAttendeesBody')} actionLabel={t('events.share.button')} onAction={() => void Share.share({ message: t('events.share.message', { title: event.title, code: event.shareCode, link: shareLink(event.shareCode) }) })} />
-            ) : (
-              <View testID="attendee-list">
-                {going.map((a) => (
-                  <ListItem key={a.userId} title={a.displayName ?? t('events.manage.rider')} subtitle={`${t(`events.rsvp.${a.status}`)} · ${t(`events.role.${a.role}`)}`} />
-                ))}
-              </View>
-            ))}
+          {tab === 'attendees' && (
+            <View style={{ gap: space[3] }}>
+              {pending.length > 0 && (
+                <View style={{ gap: space[2] }} testID="pending-list">
+                  <AppText variant="label">{t('events.manage.pending', { n: pending.length })}</AppText>
+                  {pending.map((a) => (
+                    <Card key={a.userId}>
+                      <AppText variant="label">{a.displayName ?? t('events.manage.rider')}</AppText>
+                      <View style={{ flexDirection: 'row', gap: space[2] }}>
+                        <Button testID={`approve-${a.userId}`} label={t('events.manage.approve')} loading={deciding === a.userId} onPress={() => void onDecide(a.userId, true)} />
+                        <Button testID={`decline-${a.userId}`} label={t('events.manage.decline')} variant="ghost" onPress={() => void onDecide(a.userId, false)} />
+                      </View>
+                    </Card>
+                  ))}
+                </View>
+              )}
+              {going.length <= 1 && pending.length === 0 ? (
+                <EmptyState icon="convoy" title={t('events.manage.noAttendees')} body={t('events.manage.noAttendeesBody')} actionLabel={t('events.share.button')} onAction={() => void Share.share({ message: t('events.share.message', { title: event.title, code: event.shareCode, link: shareLink(event.shareCode) }) })} />
+              ) : (
+                <View testID="attendee-list">
+                  {going.map((a) => (
+                    <ListItem key={a.userId} title={a.displayName ?? t('events.manage.rider')} subtitle={`${t(`events.rsvp.${a.status}`)} · ${t(`events.role.${a.role}`)}`} />
+                  ))}
+                  {waitlisted.map((a, i) => (
+                    <ListItem key={a.userId} title={a.displayName ?? t('events.manage.rider')} subtitle={t('events.rsvpBar.waitlist', { n: i + 1 })} />
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
 
           {tab === 'updates' && (
             <View style={{ gap: space[3] }}>

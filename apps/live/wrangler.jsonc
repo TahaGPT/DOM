@@ -3,7 +3,9 @@
   // "name" must match the Worker name shown in the Cloudflare dashboard (the URL becomes <name>.<account>.workers.dev).
   "name": "dom",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" },
+  // /r/<CODE> (shared ride links) runs the Worker for per-ride link previews; everything else is static
+  "main": "src/worker.ts",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/r/*"] },
   // one public address only: no extra per-version preview copies of a page that shows live locations
   "workers_dev": true,
   "preview_urls": false

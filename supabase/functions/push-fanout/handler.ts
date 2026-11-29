@@ -1,7 +1,11 @@
 /**
- * push-fanout (F4.1; reused by F4.5 for convoy alerts). POST { kind: 'event_update', eventId, updateIds[] }.
- * Only the ride's host may call it. Sends each update as a push to attendees who are going or maybe (never the
- * author), one message per device token, de-duplicated. Returns how many devices Expo accepted.
+ * push-fanout (F4.1/F4.2; reused by F4.5 for convoy alerts). Every kind is verified against the database, so a client
+ * can only trigger notifications that are true:
+ *   event_update   { eventId, updateIds[] }  host only → going/maybe riders (never the author)
+ *   rsvp_promoted  { eventId, userIds[] }    any rider; each target must have become 'going' in the last 2 minutes
+ *   rsvp_decision  { eventId, userIds[] }    host only; each target gets its current status (going/waitlist/declined)
+ *   rsvp_request   { eventId }               the caller must be 'pending'; notifies the host
+ * One message per device token, de-duplicated. Returns how many devices Expo accepted.
  */
 export type FanoutDeps = {
   userIdFor: (authorization: string) => Promise<string | null>;
@@ -10,6 +14,10 @@ export type FanoutDeps = {
   /** user ids with status going/maybe */
   getAudience: (eventId: string) => Promise<string[]>;
   tokensFor: (userIds: string[]) => Promise<string[]>;
+  /** current RSVP rows for these users (status + when it last changed) */
+  attendeeStatus: (eventId: string, userIds: string[]) => Promise<{ userId: string; status: string; updatedAt: string }[]>;
+  displayName: (userId: string) => Promise<string>;
+  now?: () => number;
   send: (messages: { to: string; title: string; body: string; data: Record<string, unknown> }[]) => Promise<number>;
 };
 
@@ -32,13 +40,56 @@ export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Resp
   } catch {
     return json(400, { error: 'invalid_json' });
   }
-  if (body.kind !== 'event_update') return json(400, { error: 'unknown_kind' });
+  const kinds = ['event_update', 'rsvp_promoted', 'rsvp_decision', 'rsvp_request'];
+  if (!kinds.includes(String(body.kind))) return json(400, { error: 'unknown_kind' });
   const eventId = String(body.eventId ?? '');
-  const ids = Array.isArray(body.updateIds) ? body.updateIds.filter((x): x is string => typeof x === 'string' && UUID.test(x)).slice(0, 10) : [];
-  if (!UUID.test(eventId) || ids.length === 0) return json(400, { error: 'invalid_request' });
-
+  if (!UUID.test(eventId)) return json(400, { error: 'invalid_request' });
   const event = await deps.getEvent(eventId);
-  if (!event || event.hostId !== uid) return json(403, { error: 'not_host' });
+  if (!event) return json(404, { error: 'event_not_found' });
+  const route = `/event/${eventId}`;
+  const pushTo = async (userIds: string[], text: string, extra: Record<string, unknown> = {}) => {
+    const tokens = [...new Set(await deps.tokensFor(userIds))];
+    if (tokens.length === 0) return json(200, { sent: 0, devices: 0 });
+    const sent = await deps.send(tokens.map((to) => ({ to, title: event.title, body: text, data: { type: body.kind, eventId, route, ...extra } })));
+    return json(200, { sent, devices: tokens.length });
+  };
+  const targets = Array.isArray((body as { userIds?: unknown }).userIds)
+    ? ((body as { userIds: unknown[] }).userIds.filter((x): x is string => typeof x === 'string' && UUID.test(x)).slice(0, 20))
+    : [];
+  const nowMs = deps.now ? deps.now() : Date.now();
+
+  if (body.kind === 'rsvp_promoted') {
+    const rows = await deps.attendeeStatus(eventId, targets);
+    const fresh = rows.filter((r) => r.status === 'going' && nowMs - Date.parse(r.updatedAt) < 2 * 60_000).map((r) => r.userId);
+    if (fresh.length === 0) return json(200, { sent: 0, devices: 0 });
+    return pushTo(fresh, 'A seat opened up — you are going now.');
+  }
+  if (body.kind === 'rsvp_decision') {
+    if (event.hostId !== uid) return json(403, { error: 'not_host' });
+    const rows = await deps.attendeeStatus(eventId, targets);
+    let sent = 0;
+    for (const r of rows) {
+      const text =
+        r.status === 'going' ? 'The host approved you — you are going.'
+        : r.status === 'waitlist' ? 'The host approved you. The ride is full, so you are on the waitlist.'
+        : r.status === 'declined' ? 'The host could not accept you for this ride.'
+        : null;
+      if (!text) continue;
+      const res = (await (await pushTo([r.userId], text)).json()) as { sent: number };
+      sent += res.sent;
+    }
+    return json(200, { sent });
+  }
+  if (body.kind === 'rsvp_request') {
+    const [me] = await deps.attendeeStatus(eventId, [uid]);
+    if (!me || me.status !== 'pending') return json(403, { error: 'not_pending' });
+    return pushTo([event.hostId], `${await deps.displayName(uid)} asked to join. Approve or decline in Manage ride.`, { route: `/event/manage/${eventId}` });
+  }
+
+  // event_update
+  const ids = Array.isArray(body.updateIds) ? body.updateIds.filter((x): x is string => typeof x === 'string' && UUID.test(x)).slice(0, 10) : [];
+  if (ids.length === 0) return json(400, { error: 'invalid_request' });
+  if (event.hostId !== uid) return json(403, { error: 'not_host' });
 
   const updates = await deps.getUpdates(eventId, ids);
   const audience = (await deps.getAudience(eventId)).filter((u) => u !== uid);

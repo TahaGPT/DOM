@@ -220,8 +220,8 @@ export async function uploadCover(localUri: string, name: string): Promise<strin
 
 export const coverUrl = (path: string) => getSupabase().storage.from('covers').getPublicUrl(path).data.publicUrl;
 
-/** Link shared to WhatsApp etc. Opens the app via dom://r/<code> (F1.6 deep links); F4.2 adds the web landing page. */
-export const shareLink = (code: string) => `dom://r/${code}`;
+/** Link shared to WhatsApp etc. (F4.2): the live site's /r/<code> page when deployed, else dom://r/<code>. */
+export { shareUrl as shareLink } from './share';
 
 export async function getEventByCode(code: string): Promise<EventRecord | null> {
   const { data, error } = await getSupabase().rpc('event_by_code', { p_code: code });

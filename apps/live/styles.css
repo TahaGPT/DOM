@@ -17,3 +17,4 @@ p { margin: 4px 0; } .muted { color: var(--text2); } .warn { color: var(--cautio
 .secondary { background: #1f1f1f; color: #fff; border: 1px solid #555; }
 .test-flag { background: var(--caution); color: #000; font-weight: 700; text-align: center; padding: 6px; }
 .note-text { white-space: pre-wrap; } .stack { display: flex; flex-direction: column; gap: 8px; } .feedback { color: var(--text2); }
+.code { font: 700 28px ui-monospace, monospace; letter-spacing: .2em; color: var(--brand); }

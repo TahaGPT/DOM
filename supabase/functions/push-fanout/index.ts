@@ -28,6 +28,15 @@ Deno.serve((req) =>
       const { data } = await sb.from('push_tokens').select('token').in('user_id', userIds);
       return (data ?? []).map((r) => String(r.token));
     },
+    async attendeeStatus(eventId, userIds) {
+      if (userIds.length === 0) return [];
+      const { data } = await sb.from('event_attendees').select('user_id, status, updated_at').eq('event_id', eventId).in('user_id', userIds);
+      return (data ?? []).map((r) => ({ userId: String(r.user_id), status: String(r.status), updatedAt: String(r.updated_at) }));
+    },
+    async displayName(userId) {
+      const { data } = await sb.from('profiles').select('display_name').eq('id', userId).maybeSingle();
+      return (data?.display_name as string | null)?.trim() || 'A rider';
+    },
     async send(messages) {
       let ok = 0;
       for (let i = 0; i < messages.length; i += 100) {

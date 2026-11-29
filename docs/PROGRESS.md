@@ -29,12 +29,12 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 1 — Foundation | 7 | 0 | 7 | 0 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 8 | 0 | 🚧 |
-| 4 — Group Rides & Convoy | 6 | 0 | 1 | 5 | 🚧 |
+| 4 — Group Rides & Convoy | 6 | 0 | 2 | 4 | 🚧 |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **25** | **26** | |
+| **Total** | **51** | **0** | **26** | **25** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -140,10 +140,22 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Hosted ✅ 2026-11-30:** migration `20261130000001_events.sql` applied and `push-fanout` deployed (JWT on). Checked from outside: signed-out visitors can't read events or call the lookup, `push-fanout` refuses calls without a login, `covers` bucket exists.
   - **Still open:** RG-19 on a device; R6 timing; real sign-in needed to publish (Phone provider in the dashboard).
 
+- [ ] 🚧 [F4.2 Discover, RSVP & share](phases/phase-4-group-rides-convoy/F4.2-discover-rsvp-share.md) — RG-20
+  - **Built 2026-11-30 (on `main`):**
+    - Discover (join by code, search, chips This weekend · Near me · My bike class · Pace, visible count) and My rides (Drafts · Hosting · Going · Past);
+    - ride page: time + meeting point first, Directions, Add to calendar (1 h alarm; Google Calendar fallback), Share, who's going, updates, sticky RSVP bar stating the state in words (going / maybe / pending / waitlist #n / declined + reason / full / closed / saved on phone);
+    - offline RSVP through the queue; 24 h + 1 h local reminders;
+    - host approvals in Manage (approve / decline);
+    - migration `20261130000002_rsvp_discover.sql`: `rsvp()` (idempotent, capacity → waitlist, leave → promote, approval → pending), `host_decide()`, `event_stats()`, `discover_events()`, `my_events()`, public `event_share_card()`; riders write attendee rows only through these functions;
+    - `push-fanout` kinds `rsvp_promoted`, `rsvp_decision`, `rsvp_request`;
+    - share links `<live>/r/CODE`: Cloudflare Worker renders the ride page with link-preview tags (default DOM image or the uploaded cover), "Open in DOM" and the code to enter.
+    - Tests: 22 unit, 24 pgTAP, 3 function, 2 live-page. Verified in Chrome against the local database: host publishes → 2nd rider finds it in Discover → Going → "2 going", names listed.
+  - **Still open:** hosted migration + `push-fanout` redeploy + Worker deploy; deferred deep link (needs a store listing); generated OG image per ride (uses the cover or the DOM image instead); RG-20 on a device; R7 timing.
+
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Continue Phase 4 with F4.2 (discover, RSVP and share). F4.1 is built on `main`; `humna-dev`'s F4.1 is superseded.
+3. Deploy F4.2 (migration, `push-fanout`, Worker), then continue Phase 4 with F4.3 (check-in and ride roles).
 
 ## ⬜ To do
 
@@ -156,7 +168,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
-- [ ] [F4.2 Discover, RSVP & share](phases/phase-4-group-rides-convoy/F4.2-discover-rsvp-share.md) — RG-20
 - [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
 - [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
 - [ ] [F4.5 Convoy engine, gap alerts & regroup](phases/phase-4-group-rides-convoy/F4.5-convoy-engine-gap-alerts.md) — RG-23
@@ -255,3 +266,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | Live page deployed on Cloudflare Workers (https://dom.activelang72.workers.dev): invalid-link and rescue pages checked from outside, security headers confirmed, `LIVE_BASE_URL` secret set on Supabase, preview URLs switched off. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.1 Create & manage rides built on `main` from the spec (the owner chose not to use `humna-dev`'s version): wizard, map/search/routing, covers, manage + updates + automatic change notices, `events` migration with RLS/host limit, `push-fanout`. Tests: unit 14, pgTAP 19, functions 2. Fixed on the way: Dialog gained a content slot, `blockedBy()` helper for disabled-with-reason buttons, minus/calendar/clock icons, unique cover gradient ids, and a pre-existing bug where the **web build crashed at start-up** (notification listeners on web, F1.6). Verified in Chrome: wizard → search → 55 km route → review. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.1 deployed to the hosted project: events migration + `push-fanout`; access rules checked from outside. | Claude (AI-assisted, disclosed) |
+| 2026-11-30 | F4.2 Discover, RSVP & share built on `main`: Discover + My rides, ride page with sticky RSVP bar, waitlist/approval rules in the database, host approvals, calendar + reminders, offline RSVP, `/r/CODE` share page on the Cloudflare Worker. Tests: unit 22, pgTAP 24 (DB total 164), functions 3, live 2. Verified host → rider flow in Chrome against the local database. | Claude (AI-assisted, disclosed) |

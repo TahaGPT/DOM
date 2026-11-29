@@ -1,0 +1,30 @@
+# RG-20 — Discover → open a ride → Going ✓ → share link opens the ride on a 2nd account.
+# Needs: a published public ride this weekend by rider 1 (+92 300 0000001); run signed in as rider 2 (+92 300 0000002).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-20
+---
+- launchApp
+- tapOn:
+    id: tab-rides
+- assertVisible:
+    id: discover-count
+- tapOn:
+    id: f-weekend
+- tapOn: 'Margalla Sunday Loop'
+- assertVisible:
+    id: time-card
+- assertVisible:
+    id: meet-card
+- assertVisible: 'Are you coming?'
+- tapOn:
+    id: rsvp-going
+- assertVisible: "You're going ✓"
+- assertVisible:
+    id: who-is-going
+# the share link opens the same ride
+- openLink: 'dom://r/${RIDE_CODE}'
+- assertVisible:
+    id: rsvp-bar
+- assertVisible: "You're going ✓"

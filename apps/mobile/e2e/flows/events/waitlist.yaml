@@ -1,0 +1,18 @@
+# Waitlist: a capacity-2 ride (host + 1 seat). Rider 2 is going; rider 3 taps Going → waitlisted #1;
+# rider 2 leaves → rider 3 is promoted (and notified).
+# Run signed in as rider 3; rider 2's leave is done from a second device or via `select rsvp(...)` in SQL.
+appId: app.dom.rider.dev
+tags:
+  - RG-20
+---
+- launchApp
+- openLink: 'dom://r/${RIDE_CODE}'
+- assertVisible: 'Ride is full — joining puts you on the waitlist.'
+- tapOn:
+    id: rsvp-going
+- assertVisible: "Ride is full — you're #1 on the waitlist. You'll be told if a seat opens."
+# (rider 2 leaves here)
+- stopApp
+- launchApp
+- openLink: 'dom://r/${RIDE_CODE}'
+- assertVisible: "You're going ✓"
