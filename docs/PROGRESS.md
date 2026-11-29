@@ -99,8 +99,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Built 2026-11-29:** `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 `handler.test.ts` tests); `apps/live` (`index.html`, `staleness.ts`, 2 `node:test` suites); `livePublisher.ts` (10 s moving / 30 s stationary, 60 s DB upsert); `SharingPill.tsx` on `StatusScreen`; `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`; `en`+`ur` i18n; 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. Open: `apps/live` static deploy, `supabase test db` (0010), hosted migration/function deploy, RG-17/RG-18 on device. (AI-assisted, disclosed)
 - [ ] 🚧 [F3.6 Help Circle ("I've stopped")](phases/phase-3-safety/F3.6-help-circle.md) — RG-42
   - **Built 2026-11-29:** `20261129000004_help_requests.sql` + `0011_help_requests_rls.sql` + `delete_user_data()` update; `help-dispatch` Edge Function (`handler.ts`, `index.ts`, 6 `handler.test.ts` tests: idempotent `clientId`, push/sms/composer routing, `?action=close`, Twilio callback); `statusLadder.ts` (monotonic ladder with timestamps), `problemToCategory.ts`, `useHelpRequest.ts` (5 s countdown, Realtime recipient status), `HelpCircleFlow.tsx` (screens 1–5 + empty/offline states) replacing `/sos/help-circle` placeholder; `en`+`ur` i18n; 3 new mobile test suites + E2E stub `RG-42`. Open: `supabase test db` (0011), hosted migration/function deploy, F5.2 open-now nearby integration, app shortcut + Android notification action, RG-42 on device. (AI-assisted, disclosed)
+- [ ] 🚧 [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md) — RG-43
+  - **Built 2026-11-29:** `flashPattern.ts` (1.5 Hz ≤ 3 Hz WCAG 2.3.1, steady mode, 20-min auto-dim, 4-item get-safe checklist), `useStopOffer.ts` (`StopOfferDetector` > 60 km/h → < 5 km/h for 30 s, POI exclusion, `stop-and-go` & `isb-murree-solo` fixtures), `StopOfferBanner.tsx` (spoken once), `BeaconScreen.tsx` + `/sos/beacon` (photosensitivity first-use dialog, steady preference + Reduce Motion, `expo-keep-awake`, `expo-brightness` save/20-min auto-dim/restore, `expo-battery`, torch/tone toggles, 72 dp Stop button); entry points on Home, `StatusScreen`, and `HelpCircleFlow`; `en`+`ur` i18n; 3 new unit test suites + E2E stub `RG-43`. Open: `expo-camera`/`expo-av` hardware adapter in EAS dev build + RG-43 on device. (AI-assisted, disclosed)
 
-**Next up:** [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md)
+**Next up:** [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md)
 
 ## ⬜ To do
 
@@ -111,7 +113,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 2 — Ride & RideMode · [README](phases/phase-2-ride-ridemode/README.md)
 
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
-- [ ] [F3.7 Roadside beacon & get-safe checklist](phases/phase-3-safety/F3.7-roadside-beacon.md) — RG-43 · *new 2026-11-28*
 - [ ] [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44 · *new 2026-11-28*
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)

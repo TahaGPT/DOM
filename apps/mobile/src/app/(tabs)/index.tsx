@@ -11,6 +11,8 @@ import { AppText, Button, Card, StatusPill, useToast } from '@/design/components
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
+import { StopOfferBanner } from '@/features/safety/beacon/StopOfferBanner';
+import { useStopOffer } from '@/features/safety/beacon/useStopOffer';
 
 const emblemDark = require('../../../../../assets/brand/emblem-1024.png');
 const emblemLight = require('../../../../../assets/brand/emblem-on-light-1024.png');
@@ -21,6 +23,7 @@ export default function HomeTab() {
   const toast = useToast();
   const userId = useSession((s) => s.userId);
   const summary = useSetupSummary(userId);
+  const stopOffer = useStopOffer(true);
 
   async function enableNotifications() {
     const res = await requestPermission('notifications');
@@ -45,6 +48,7 @@ export default function HomeTab() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="home-screen">
       <Header title={t('tabs.home')} />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
+        <StopOfferBanner visible={stopOffer.showOffer} onDismiss={stopOffer.dismiss} />
         {!summary.allReady ? (
           <Card variant="glow" testID="finish-setup-card">
             <View style={{ gap: space[3] }}>
@@ -117,6 +121,14 @@ export default function HomeTab() {
               icon="bike"
               fullWidth
               onPress={() => router.push('/(tabs)/ride')}
+            />
+            <Button
+              testID="home-make-visible"
+              label={t('beacon.makeMeVisible')}
+              variant="secondary"
+              icon="alert"
+              fullWidth
+              onPress={() => router.push('/sos/beacon' as never)}
             />
           </View>
         </Card>

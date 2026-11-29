@@ -1,0 +1,21 @@
+name: RG-43 Roadside beacon & get-safe checklist
+description: >
+  Replay a highway stop -> StopOfferBanner -> Make me visible -> BeaconScreen
+  -> checklist tick -> Stop beacon restores state
+
+tags: [regression, RG-43]
+
+steps:
+  - action: navigate
+    to: /sos/beacon
+  - action: assert
+    testID: beacon-screen
+  - action: assert
+    testID: beacon-checklist
+  - action: tap
+    testID: checklist-offCarriageway
+  - action: tap
+    testID: checklist-hazardLights
+  - action: tap
+    testID: beacon-stop-button
+

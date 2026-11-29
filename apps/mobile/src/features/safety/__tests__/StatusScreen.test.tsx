@@ -5,6 +5,10 @@ import { ToastProvider } from '@/design/components';
 import { StatusScreen } from '../StatusScreen';
 import { useIncidentStore } from '../incidentStore';
 
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+}));
+
 jest.mock('expo-sms', () => ({
   isAvailableAsync: jest.fn(async () => false),
   sendSMSAsync: jest.fn(async () => ({ result: 'sent' })),

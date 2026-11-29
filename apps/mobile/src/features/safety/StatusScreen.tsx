@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@dom/tokens';
@@ -289,6 +290,13 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
         </Card>
 
         <View style={{ gap: space[3] }}>
+          <Button
+            testID="sos-make-visible"
+            label={t('beacon.makeMeVisible')}
+            variant="secondary"
+            fullWidth
+            onPress={() => router.push('/sos/beacon' as never)}
+          />
           <Button
             testID="sos-im-safe"
             label={t('sos.status.imSafe')}

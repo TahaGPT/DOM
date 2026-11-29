@@ -1030,5 +1030,31 @@
       "lost": "Lost",
       "other": "Other"
     }
+  },
+  "beacon": {
+    "offerTitle": "Stopped on a fast road?",
+    "offerSpoken": "Stopped on a fast road? Tap Make me visible if you need roadside visibility.",
+    "makeMeVisible": "Make me visible",
+    "notNow": "Not now",
+    "warningTitle": "This screen flashes",
+    "warningBody": "It flashes at a slow, safe pace so passing traffic can see you. You can use steady light instead.",
+    "warningContinue": "Continue",
+    "warningSteady": "Use steady light instead",
+    "modeFlashing": "Flashing (< 3 Hz)",
+    "modeSteady": "Steady light",
+    "dimmedStatus": "Auto-dimmed to save battery",
+    "checklistTitle": "Get-safe checklist",
+    "checklist": {
+      "offCarriageway": "Get off the carriageway onto the shoulder",
+      "checkPillion": "Check yourself and your pillion",
+      "hazardLights": "Turn on your bike's hazard lights",
+      "behindBarrier": "Stand behind the crash barrier if there is one"
+    },
+    "torchUnsupported": "Torch not available on this phone; screen flash only",
+    "torchOn": "Torch on",
+    "torchOff": "Torch off",
+    "toneOn": "Tone on",
+    "toneOff": "Tone off",
+    "stop": "Stop beacon"
   }
 }
