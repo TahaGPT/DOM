@@ -68,6 +68,20 @@ describe('syncPushToken', () => {
 });
 
 describe('ensureNotificationChannels', () => {
+  it('never sends undefined options (Android turns them into null and crashes) and survives a failing channel', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const setNotificationChannelAsync = jest.fn(async (id: string, input: Record<string, unknown>) => {
+      calls.push([id, input]);
+      if (id === 'ride_alerts') throw new Error('native NPE');
+    });
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await ensureNotificationChannels('android', { setNotificationChannelAsync });
+    warn.mockRestore();
+    expect(calls.map(([id]) => id)).toEqual(['default', 'ride_alerts', 'sos_critical']);
+    for (const [, input] of calls) expect(Object.values(input)).not.toContain(undefined);
+    expect(calls[0]![1]).toEqual({ name: 'General', importance: AndroidImportance.DEFAULT });
+  });
+
   it('creates default, ride_alerts (high) and sos_critical (max + bypassDnd) on Android only', async () => {
     const setNotificationChannelAsync = jest.fn().mockResolvedValue(null);
     await ensureNotificationChannels('ios', { setNotificationChannelAsync });

@@ -54,14 +54,19 @@ export type ChannelApi = {
 export async function ensureNotificationChannels(platform: string = Platform.OS, api: ChannelApi = Notifications) {
   if (platform !== 'android') return;
   for (const ch of NOTIFICATION_CHANNELS) {
-    await api.setNotificationChannelAsync(ch.id, {
-      name: ch.name,
-      importance: ch.importance,
-      bypassDnd: ch.bypassDnd,
-      enableVibrate: ch.enableVibrate,
-      enableLights: ch.enableLights,
-      lockscreenVisibility: ch.lockscreenVisibility,
-    });
+    // Only send options that are set: an `undefined` value reaches Android as null and the native channel manager
+    // crashes with a NullPointerException (seen in Expo Go on Android, 2026-11-29).
+    const input: Notifications.NotificationChannelInput = { name: ch.name, importance: ch.importance };
+    if (ch.bypassDnd !== undefined) input.bypassDnd = ch.bypassDnd;
+    if (ch.enableVibrate !== undefined) input.enableVibrate = ch.enableVibrate;
+    if (ch.enableLights !== undefined) input.enableLights = ch.enableLights;
+    if (ch.lockscreenVisibility !== undefined) input.lockscreenVisibility = ch.lockscreenVisibility;
+    try {
+      await api.setNotificationChannelAsync(ch.id, input);
+    } catch (e) {
+      // A channel that can't be created must never crash start-up; the others are still attempted.
+      console.warn(`[notifications] channel "${ch.id}" not created:`, e instanceof Error ? e.message : e);
+    }
   }
 }
 
@@ -108,24 +113,25 @@ export function configureForegroundNotifications() {
   });
 }
 
+/** Never rejects: callers fire it without awaiting, and push setup must never crash the app (Expo Go has no remote push). */
 export async function registerPushTokenForUser(userId: string): Promise<string | null> {
   if (!userId || Platform.OS === 'web' || !isSupabaseConfigured()) return null;
-  await ensureNotificationChannels();
-
-  const existing = await Notifications.getPermissionsAsync();
-  let granted = existing.granted;
-  if (!granted && existing.canAskAgain) {
-    const req = await Notifications.requestPermissionsAsync();
-    granted = req.granted;
-  }
-  if (!granted) return null;
-
-  const projectId =
-    (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ??
-    Constants.easConfig?.projectId;
-  if (!projectId) return null;
-
   try {
+    await ensureNotificationChannels();
+
+    const existing = await Notifications.getPermissionsAsync();
+    let granted = existing.granted;
+    if (!granted && existing.canAskAgain) {
+      const req = await Notifications.requestPermissionsAsync();
+      granted = req.granted;
+    }
+    if (!granted) return null;
+
+    const projectId =
+      (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ??
+      Constants.easConfig?.projectId;
+    if (!projectId) return null;
+
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     const platform = Platform.OS === 'ios' ? 'ios' : 'android';
     await syncPushToken(userId, token, platform, {
