@@ -4,7 +4,11 @@ import SignIn from '../(auth)/sign-in';
 import { useSession } from '@/features/auth/session';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@/features/auth/authApi', () => ({ signInWithProvider: jest.fn(), classifyAuthError: jest.fn() }));
+jest.mock('@/features/auth/authApi', () => ({
+  canAttemptAuth: jest.fn(() => true),
+  signInWithProvider: jest.fn(),
+  classifyAuthError: jest.fn(),
+}));
 
 it('renders the sign-in choices, the env label and the dev links in non-prod builds', async () => {
   useSession.setState({ configured: true });

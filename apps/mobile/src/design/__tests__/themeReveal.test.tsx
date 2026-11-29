@@ -42,6 +42,13 @@ it('a second tap during the reveal is ignored (no flicker back and forth)', asyn
   expect(kv.get(THEME_KEY)).toBe('sun');
 });
 
+it('keeps the moon and sun glyphs centered inside the toggle bounds', async () => {
+  await renderUI(<App />);
+  const bounds = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' } as const;
+  expect(screen.getByTestId('theme-toggle-moon-glyph')).toHaveStyle(bounds);
+  expect(screen.getByTestId('theme-toggle-sun-glyph')).toHaveStyle(bounds);
+});
+
 it('Reduce Motion switches instantly with no animation', async () => {
   reanimated.__setReducedMotion(true);
   await renderUI(<App />);

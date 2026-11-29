@@ -1,6 +1,6 @@
 # DOM: Progress Tracker (master checklist)
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-29_
 
 This is the **single source of truth** for what's done, what's in progress and what's left. Each feature's own file has the detailed checklists: implementation, unit tests, E2E, and whole-app regression.
 
@@ -29,12 +29,12 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 1 — Foundation | 7 | 0 | 6 | 1 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 5 | 3 | 🚧 |
-| 4 — Group Rides & Convoy | 6 | 0 | 0 | 6 | ⬜ |
+| 4 — Group Rides & Convoy | 6 | 0 | 1 | 5 | 🚧 |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **7** | **44** | |
+| **Total** | **51** | **0** | **8** | **43** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -104,7 +104,10 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] 🚧 [F3.8 Rescue tag (QR)](phases/phase-3-safety/F3.8-rescue-tag.md) — RG-44
   - **Built 2026-11-29:** `20261129000005_rescue_tags.sql` (`rescue_tags`, `rescue_tag_scans`, RLS, `get_rescue_tag_by_token` security-definer RPC, `delete_user_data()` update) + `0012_rescue_tags.sql`; `rescue-notify` Edge Function (3/hr rate limit, SMS template, 5 `handler.test.ts` tests); `apps/live/rescue.html` + `src/rescue.ts` (EN+UR public page, `tel:` buttons, geolocation SMS alert, revoked message); `RescueTagSettings.tsx` + `/settings/rescue-tag` (off by default, per-contact toggles, 200-char medical note, live preview, QR sticker PDF via `expo-print` + lock-screen PNG via `react-native-view-shot`, revoke & rotate, scan log); `en`+`ur` i18n; `RescueTagSettings.test.tsx` + E2E stub `RG-44`. Open: `supabase test db`, hosted migration/function deploy, RG-44 on device. (AI-assisted, disclosed)
 
-**Next up:** [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md)
+- [ ] 🚧 [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
+  - **Started 2026-11-29:** Four-step create wizard, `kv` draft store, event preview, initial events/attendees/updates migration with RLS and host limit, manage/update flow, and push-fanout function are in place. Open: map-based meeting-point selection, focused event unit tests, local DB test, RG-19 E2E/device verification, and F4.2 RSVP policies. (AI-assisted, disclosed)
+
+**Current feature:** [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) (in progress)
 
 ## ⬜ To do
 
@@ -117,7 +120,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
-- [ ] [F4.1 Create & manage rides](phases/phase-4-group-rides-convoy/F4.1-create-manage-rides.md) — RG-19
 - [ ] [F4.2 Discover, RSVP & share](phases/phase-4-group-rides-convoy/F4.2-discover-rsvp-share.md) — RG-20
 - [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
 - [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
@@ -212,3 +214,7 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-29 | F3.4 Emergency auto-dial & call fallback built: local `modules/auto-dial` (`AutoDialModule.kt`/`swift`, TS bindings + `bindings.test.ts`), `CALL_PHONE` in `app.config.ts`, `pk-motorways.geojson` + `motorway.ts` point-in-polygon, `emergencyNumber.ts` (non-prod TEST guard first), `emergencyCall.ts` wired to `dispatch.ts` + `StatusScreen.tsx` motorway notice, `/settings/safety` emergency number controls, `en`+`ur` i18n, 4 new test suites (426/426 app tests, prod bundle clean), E2E stub `emergency-number-settings`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F3.5 Live-tracking link & rider-down alerts built: `20261129000003_live_tracks_v2.sql` + `0010_live_tracks_rls.sql`; `live-track` Edge Function (scoped JWT, 410/404, once-only `seen_at`, replies, 3 tests); `apps/live` (`index.html`, `staleness.ts`, 2 test suites); `livePublisher.ts`, `SharingPill.tsx`, `RiderDownScreen.tsx` + `/sos/rider-down/[incidentId]`, `sos-dispatch` payload update, `en`+`ur` i18n, 2 new mobile test suites (428/428 app tests, 19/19 function tests, prod bundle clean), E2E stubs `RG-17`/`RG-18`. | Gemini (AI-assisted, disclosed) |
 | 2026-11-29 | F3.8 Rescue tag (QR) built: `20261129000005_rescue_tags.sql` (`rescue_tags`, `rescue_tag_scans`, RLS, `get_rescue_tag_by_token` RPC, `delete_user_data()` update) + `0012_rescue_tags.sql`; `rescue-notify` Edge Function (3/hr rate limit, SMS template, 5 tests); `apps/live/rescue.html` + `src/rescue.ts` (EN+UR public page, `tel:` buttons, geolocation SMS, revoked message); `RescueTagSettings.tsx` + `/settings/rescue-tag` (off by default, per-contact toggles, 200-char medical note, live preview, QR sticker PDF + lock-screen PNG, revoke & rotate, scan log); `en`+`ur` i18n; `RescueTagSettings.test.tsx` + E2E stub `RG-44`. | Gemini (AI-assisted, disclosed) |
+| 2026-11-29 | F0.3 shared UI polish: branded section/card accents, restrained elevation for cards and primary actions, consistent rounded inputs, clearer tab selection, more distinct headers/overlays, and reliable filled/pressed button variants verified in Expo Go. Existing flows and semantic colour tokens remain unchanged. (AI-assisted, disclosed) | Copilot |
+| 2026-11-29 | Screen-level polish: phone-first sign-in hierarchy, ride-focused Home dashboard with garage and navigation shortcuts, a dedicated RIDE launch card, and an explicit Phase 5 Nearby state; updated ride copy in English and Urdu. Existing feature flows remain intact. (AI-assisted, disclosed) | Copilot |
+| 2026-11-29 | Dev-screen polish: regrouped the component gallery and simulation controls into clear panels, added an at-a-glance simulator state, and bounded animated theme glyphs with the sign-in control inset from the screen edge. (AI-assisted, disclosed) | Copilot |
+| 2026-11-29 | F4.1 started: event creation wizard, draft store, preview and management screens, initial events migration/RLS and push fan-out. Work remains in progress; RSVP policies, map selection, focused tests and device flow are still open. (AI-assisted, disclosed) | Copilot |

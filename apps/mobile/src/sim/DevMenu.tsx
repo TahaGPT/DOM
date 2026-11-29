@@ -8,7 +8,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { emergencyNumber } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Chip, HudNumber, SectionHeader, SegmentedControl, StatusPill, SwitchRow, useToast } from '@/design/components';
+import { AppText, Button, Card, Chip, HudNumber, Icon, SectionHeader, SegmentedControl, StatusPill, SwitchRow, useToast } from '@/design/components';
 import { applyDevCommand } from './commands';
 import { GPS_FIXTURE_NAMES, SENSOR_FIXTURE_NAMES } from './devLinks';
 import { DEV_TEXT as T, FIXTURE_LABELS } from './devText';
@@ -20,95 +20,139 @@ const BOT_COUNTS = ['0', '2', '4', '6'] as const;
 
 export function DevMenu() {
   const sim = useSim();
-  const { colors: c } = useTheme();
+  const { colors: c, space } = useTheme();
   const toast = useToast();
   const [readReal, setReadReal] = useState(false);
   const loc = sim.location;
   const replaying = loc.mode === 'replay';
+  const simulating = replaying || sim.motion.mode === 'replay' || sim.bots.running;
   const emergency = emergencyNumber('rescue');
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="sim-menu">
-      <ScrollView contentContainerStyle={styles.content}>
-        <AppText variant="h1" accessibilityRole="header">
-          {T.title}
-        </AppText>
-        <AppText variant="caption" tone="text2">
-          {T.intro}
-        </AppText>
+      <ScrollView
+        contentContainerStyle={{
+          padding: space[4],
+          paddingTop: space[10], // Reserve space for the floating SIM badge.
+          paddingBottom: space[12],
+          gap: space[2],
+        }}
+      >
+        <Card variant="glow" testID="sim-hero">
+          <View style={{ gap: space[3] }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+              <View
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: space[4],
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: c.brandTint,
+                }}
+              >
+                <Icon name="route" size={26} color={c.brandInk} />
+              </View>
+              <AppText variant="h1" accessibilityRole="header" style={{ flex: 1 }}>
+                {T.title}
+              </AppText>
+            </View>
+            <AppText variant="body" tone="text2">
+              {T.intro}
+            </AppText>
+            <StatusPill
+              tone={simulating ? 'caution' : 'ok'}
+              icon={simulating ? 'live' : 'check'}
+              label={simulating ? T.badge : T.real}
+            />
+          </View>
+        </Card>
 
         <SectionHeader title={T.location} />
-        <SegmentedControl<'real' | 'replay'>
-          testID="loc-mode"
-          accessibilityLabel={T.location}
-          value={loc.mode}
-          onChange={(m) =>
-            applyDevCommand(m === 'real' ? { type: 'gps-real' } : { type: 'gps', fixture: 'city-commute', speed: 10, loop: false })
-          }
-          options={[{ value: 'real', label: T.real }, { value: 'replay', label: T.replay }]}
-        />
-        {replaying && (
-          <>
-            <View style={styles.wrap}>
-              {GPS_FIXTURE_NAMES.map((f) => (
+        <Card variant="raised">
+          <View style={{ gap: space[3] }}>
+            <SegmentedControl<'real' | 'replay'>
+              testID="loc-mode"
+              accessibilityLabel={T.location}
+              value={loc.mode}
+              onChange={(m) =>
+                applyDevCommand(m === 'real' ? { type: 'gps-real' } : { type: 'gps', fixture: 'city-commute', speed: 10, loop: false })
+              }
+              options={[{ value: 'real', label: T.real }, { value: 'replay', label: T.replay }]}
+            />
+            {replaying && (
+              <>
+                <View style={[styles.wrap, { gap: space[2] }]}>
+                  {GPS_FIXTURE_NAMES.map((f) => (
+                    <Chip
+                      key={f}
+                      testID={`fixture-${f}`}
+                      label={FIXTURE_LABELS[f] ?? f}
+                      icon="route"
+                      selected={loc.fixture === f}
+                      onPress={() => applyDevCommand({ type: 'gps', fixture: f, speed: loc.speed, loop: loc.loop })}
+                    />
+                  ))}
+                </View>
+                <AppText variant="label" tone="text2">
+                  {T.speed}
+                </AppText>
+                <SegmentedControl
+                  testID="replay-speed"
+                  accessibilityLabel={T.speed}
+                  value={String(loc.speed) as (typeof SPEEDS)[number]}
+                  onChange={(s) => applyDevCommand({ type: 'gps', fixture: loc.fixture, speed: Number(s), loop: loc.loop })}
+                  options={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))}
+                />
+                <SwitchRow testID="replay-loop" label={T.loop} value={loc.loop} onChange={(v) => applyDevCommand({ type: 'gps', fixture: loc.fixture, speed: loc.speed, loop: v })} />
+              </>
+            )}
+            {replaying || readReal ? null : (
+              <Button testID="read-real" label={T.live} variant="secondary" icon="location" onPress={() => setReadReal(true)} />
+            )}
+          </View>
+        </Card>
+        {replaying || readReal ? (
+          <LocationReadout source={replaying ? `${T.replay} · ${FIXTURE_LABELS[loc.fixture] ?? loc.fixture} · ${loc.speed}×` : T.real} />
+        ) : null}
+
+        <SectionHeader title={T.motion} />
+        <Card variant="raised">
+          <View style={{ gap: space[3] }}>
+            <AppText variant="caption" tone="text2">
+              {T.motionHint}
+            </AppText>
+            <View style={[styles.wrap, { gap: space[2] }]}>
+              {SENSOR_FIXTURE_NAMES.map((f) => (
                 <Chip
                   key={f}
-                  testID={`fixture-${f}`}
+                  testID={`trace-${f}`}
                   label={FIXTURE_LABELS[f] ?? f}
-                  icon="route"
-                  selected={loc.fixture === f}
-                  onPress={() => applyDevCommand({ type: 'gps', fixture: f, speed: loc.speed, loop: loc.loop })}
+                  icon={f === 'simulated-lowside' ? 'alert' : 'info'}
+                  selected={sim.motion.mode === 'replay' && sim.motion.fixture === f}
+                  onPress={() => applyDevCommand({ type: 'crash', trace: f })}
                 />
               ))}
             </View>
-            <AppText variant="label" tone="text2">
-              {T.speed}
-            </AppText>
-            <SegmentedControl
-              testID="replay-speed"
-              accessibilityLabel={T.speed}
-              value={String(loc.speed) as (typeof SPEEDS)[number]}
-              onChange={(s) => applyDevCommand({ type: 'gps', fixture: loc.fixture, speed: Number(s), loop: loc.loop })}
-              options={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))}
-            />
-            <SwitchRow testID="replay-loop" label={T.loop} value={loc.loop} onChange={(v) => applyDevCommand({ type: 'gps', fixture: loc.fixture, speed: loc.speed, loop: v })} />
-          </>
-        )}
-        {replaying || readReal ? (
-          <LocationReadout source={replaying ? `${T.replay} · ${FIXTURE_LABELS[loc.fixture] ?? loc.fixture} · ${loc.speed}×` : T.real} />
-        ) : (
-          <Button testID="read-real" label={T.live} variant="secondary" icon="location" onPress={() => setReadReal(true)} />
-        )}
-
-        <SectionHeader title={T.motion} />
-        <AppText variant="caption" tone="text2">
-          {T.motionHint}
-        </AppText>
-        <View style={styles.wrap}>
-          {SENSOR_FIXTURE_NAMES.map((f) => (
-            <Chip
-              key={f}
-              testID={`trace-${f}`}
-              label={FIXTURE_LABELS[f] ?? f}
-              icon={f === 'simulated-lowside' ? 'alert' : 'info'}
-              selected={sim.motion.mode === 'replay' && sim.motion.fixture === f}
-              onPress={() => applyDevCommand({ type: 'crash', trace: f })}
-            />
-          ))}
-        </View>
-        {sim.motion.mode === 'replay' && <MotionReadout name={FIXTURE_LABELS[sim.motion.fixture] ?? sim.motion.fixture} />}
+          </View>
+        </Card>
+        {sim.motion.mode === 'replay' ? <MotionReadout name={FIXTURE_LABELS[sim.motion.fixture] ?? sim.motion.fixture} /> : null}
 
         <SectionHeader title={T.bots} />
-        <AppText variant="caption" tone="text2">
-          {T.botsHint}
-        </AppText>
-        <SegmentedControl
-          testID="bot-count"
-          accessibilityLabel={T.botCount}
-          value={String(sim.bots.count) as (typeof BOT_COUNTS)[number]}
-          onChange={(n) => applyDevCommand({ type: 'bots', n: Number(n), route: 'isb-murree' })}
-          options={BOT_COUNTS.map((n) => ({ value: n, label: n }))}
-        />
+        <Card variant="raised">
+          <View style={{ gap: space[3] }}>
+            <AppText variant="caption" tone="text2">
+              {T.botsHint}
+            </AppText>
+            <SegmentedControl
+              testID="bot-count"
+              accessibilityLabel={T.botCount}
+              value={String(sim.bots.count) as (typeof BOT_COUNTS)[number]}
+              onChange={(n) => applyDevCommand({ type: 'bots', n: Number(n), route: 'isb-murree' })}
+              options={BOT_COUNTS.map((n) => ({ value: n, label: n }))}
+            />
+          </View>
+        </Card>
         {sim.bots.states.map((b) => (
           <Card key={b.id} testID={`bot-${b.id}`}>
             <AppText variant="label">{b.name}</AppText>
@@ -130,12 +174,14 @@ export function DevMenu() {
         ))}
 
         <SectionHeader title={T.emergency} />
-        <StatusPill
-          testID="emergency-number"
-          tone={emergency.number ? 'ok' : 'caution'}
-          icon={emergency.number ? 'safe' : 'alert'}
-          label={emergency.number ? T.emergencyTest(emergency.number) : T.emergencyNone}
-        />
+        <Card variant="raised">
+          <StatusPill
+            testID="emergency-number"
+            tone={emergency.number ? 'ok' : 'caution'}
+            icon={emergency.number ? 'safe' : 'alert'}
+            label={emergency.number ? T.emergencyTest(emergency.number) : T.emergencyNone}
+          />
+        </Card>
 
         <Button
           testID="sim-reset"
@@ -150,9 +196,11 @@ export function DevMenu() {
         />
 
         <SectionHeader title={T.links} />
-        <AppText variant="caption" tone="text2" selectable>
-          {'dom://dev/sim?gps=city-commute&speed=10\ndom://dev/crash?trace=simulated-lowside\ndom://dev/bots?n=4&route=isb-murree\ndom://dev/bot/2/fall-behind?m=1500\ndom://dev/reset'}
-        </AppText>
+        <Card variant="raised">
+          <AppText variant="caption" tone="text2" selectable>
+            {'dom://dev/sim?gps=city-commute&speed=10\ndom://dev/crash?trace=simulated-lowside\ndom://dev/bots?n=4&route=isb-murree\ndom://dev/bot/2/fall-behind?m=1500\ndom://dev/reset'}
+          </AppText>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
@@ -202,7 +250,5 @@ function MotionReadout({ name }: { name: string }) {
 }
 
 const styles = StyleSheet.create({
-  // top room so the SIMULATION badge never covers the title
-  content: { padding: 16, paddingTop: 40, gap: 12, paddingBottom: 96 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

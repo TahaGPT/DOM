@@ -7,7 +7,7 @@
  *   ("a greyed-out button without explanation creates a new mystery" — Week 2)
  * - pressed: subtle scale + light haptic
  */
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { haptic } from '../haptics';
@@ -39,10 +39,12 @@ const HEIGHT: Record<ButtonSize, number> = { md: 48, lg: 56, ride: 72 };
 export function Button(props: ButtonProps) {
   const { label, onPress, variant = 'primary', size = 'md', icon, loading = false, accessibilityHint, testID, style, fullWidth } = props;
   const disabled = props.disabled === true;
-  const { colors: c, radius, space } = useTheme();
+  const { name, colors: c, radius, space } = useTheme();
   const { t } = useTranslation();
   const toast = useOptionalToast();
   const busy = useRef(false);
+  const [pressed, setPressed] = useState(false);
+  const isPressed = pressed && !disabled && !loading;
 
   const palette = {
     primary: { bg: c.brand, pressed: c.brandPressed, fg: 'onBrand' as const, border: c.brand },
@@ -75,17 +77,24 @@ export function Button(props: ButtonProps) {
       accessibilityHint={disabled ? props.disabledReason : accessibilityHint}
       accessibilityState={{ disabled, busy: loading }}
       onPress={handlePress}
-      style={({ pressed }) => [
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      style={[
         styles.base,
         {
           minHeight: HEIGHT[size],
           paddingHorizontal: size === 'ride' ? space[6] : space[5],
           borderRadius: radius.md,
-          backgroundColor: pressed && !disabled && !loading ? palette.pressed : palette.bg,
+          backgroundColor: isPressed ? palette.pressed : palette.bg,
           borderColor: palette.border,
           opacity: disabled ? 0.45 : 1,
-          transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],
+          transform: [{ scale: isPressed ? 0.98 : 1 }],
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
+          shadowColor: c.brandInk,
+          shadowOpacity: variant === 'primary' && !disabled ? (name === 'dark' ? 0.22 : 0.14) : 0,
+          shadowRadius: variant === 'primary' ? 10 : 0,
+          shadowOffset: { width: 0, height: isPressed ? 2 : 4 },
+          elevation: variant === 'primary' && !disabled ? (isPressed ? 1 : 3) : 0,
         },
         style,
       ]}

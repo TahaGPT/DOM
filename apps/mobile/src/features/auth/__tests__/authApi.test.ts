@@ -1,4 +1,4 @@
-import { classifyAuthError, parseRedirect } from '../authApi';
+import { canAttemptAuth, classifyAuthError, parseRedirect } from '../authApi';
 
 jest.mock('@/lib/supabase', () => ({ getSupabase: jest.fn(), isSupabaseConfigured: () => true }));
 
@@ -19,5 +19,18 @@ it('reads the PKCE code or the provider error from a redirect URL', () => {
   expect(parseRedirect('exp://192.168.1.2:8081/--/auth/callback?error=access_denied&error_description=Provider+is+not+enabled')).toEqual({
     code: undefined,
     error: 'Provider is not enabled',
+  });
+});
+
+describe('canAttemptAuth', () => {
+  it('allows local auth when internet reachability is false but Supabase is on loopback', () => {
+    expect(canAttemptAuth(false, 'local', 'http://127.0.0.1:54321')).toBe(true);
+    expect(canAttemptAuth(false, 'local', 'http://localhost:54321')).toBe(true);
+  });
+
+  it('still blocks hosted auth offline and all production auth offline', () => {
+    expect(canAttemptAuth(false, 'local', 'https://project.supabase.co')).toBe(false);
+    expect(canAttemptAuth(false, 'prod', 'http://127.0.0.1:54321')).toBe(false);
+    expect(canAttemptAuth(true, 'prod', 'https://project.supabase.co')).toBe(true);
   });
 });

@@ -50,10 +50,10 @@ export function ThemeToggle({ testID = 'theme-toggle' }: { testID?: string }) {
         { width: size, height: size, borderRadius: size / 2, backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.borderStrong },
       ]}
     >
-      <Animated.View style={[styles.glyph, moonStyle]}>
+      <Animated.View testID="theme-toggle-moon-glyph" style={[styles.glyph, moonStyle]}>
         <Icon name="themeDark" size={22} color={c.text1} />
       </Animated.View>
-      <Animated.View style={[styles.glyph, sunStyle]}>
+      <Animated.View testID="theme-toggle-sun-glyph" style={[styles.glyph, sunStyle]}>
         <Icon name="themeLight" size={24} color={c.brandInk} />
       </Animated.View>
     </Pressable>
@@ -138,7 +138,7 @@ export function Switch({ value, onChange, accessibilityLabel, testID }: { value:
 
 const styles = StyleSheet.create({
   round: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  glyph: { position: 'absolute' },
+  glyph: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
   sizeRow: { flexDirection: 'row', alignSelf: 'flex-start', padding: 4, gap: 4, borderWidth: 1 },
   sizeBtn: { alignItems: 'center', justifyContent: 'center' },
   track: { width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, borderWidth: 1, padding: 3, justifyContent: 'center' },

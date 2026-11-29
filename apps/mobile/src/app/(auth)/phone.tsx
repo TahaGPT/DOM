@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useIsOnline } from '@/lib/netinfo';
 import { Button, TextField } from '@/design/components';
-import { classifyAuthError, sendCode } from '@/features/auth/authApi';
+import { canAttemptAuth, classifyAuthError, sendCode } from '@/features/auth/authApi';
 import { markSent, resendRemaining, setDigits, useAuthDraft } from '@/features/auth/draft';
 import { formatNational, nationalDigits, parsePkMobile } from '@/features/auth/phone';
 import { AuthFrame, errorText } from '@/features/auth/ui';
@@ -41,7 +41,7 @@ export default function PhoneScreen() {
     }
   }
 
-  const offline = online ? {} : ({ disabled: true, disabledReason: t('auth.errors.offline') } as const);
+  const offline = canAttemptAuth(online) ? {} : ({ disabled: true, disabledReason: t('auth.errors.offline') } as const);
 
   return (
     <AuthFrame

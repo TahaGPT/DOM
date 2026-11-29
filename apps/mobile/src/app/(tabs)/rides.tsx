@@ -9,27 +9,107 @@
  *  - Recognition (N6): week headers show totals at a glance
  *  - Empty state: informative + direct action link (N4)
  */
+import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Card, EmptyState, Icon } from '@/design/components';
+import { AppText, Button, Card, EmptyState, Icon } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { useRideHistory } from '@/features/activity/useRideHistory';
 import { formatDuration } from '@/features/activity/totals';
 import type { MonthGroup, WeekGroup } from '@/features/activity/totals';
 import type { LocalActivitySummary } from '@/features/ride/rideStorage';
+import { hasResumableDraft, useEventCreateStore } from '@/features/events/createStore';
+import { fetchMyHostedEvents, type HostedEvent } from '@/features/events/api';
 
 export default function RidesTab() {
   const { t } = useTranslation('common');
   const { colors: c, space } = useTheme();
   const { groups, loading, refresh } = useRideHistory();
+  const restoreDraft = useEventCreateStore((s) => s.restoreDraft);
+  const resetDraft = useEventCreateStore((s) => s.resetDraft);
+  const [resumable] = useState(() => hasResumableDraft());
+  const [hosted, setHosted] = useState<HostedEvent[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMyHostedEvents()
+      .then((list) => {
+        if (!cancelled) setHosted(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const topHeader = (
+    <View style={{ paddingHorizontal: space[3], paddingTop: space[2], gap: space[2] }}>
+      <Button
+        testID="rides-create-event"
+        label={t('events.createRideBtn')}
+        variant="primary"
+        icon="add"
+        fullWidth
+        onPress={() => {
+          resetDraft();
+          router.push('/event/create/basics');
+        }}
+      />
+      {resumable ? (
+        <Card testID="rides-resume-draft">
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] }}>
+            <AppText variant="body" style={{ flex: 1 }}>
+              {t('events.resumeDraftTitle')}
+            </AppText>
+            <Button
+              testID="rides-resume-draft-btn"
+              label={t('events.resumeDraftBtn')}
+              variant="secondary"
+              onPress={() => {
+                restoreDraft();
+                router.push('/event/create/basics');
+              }}
+            />
+          </View>
+        </Card>
+      ) : null}
+      {hosted.length > 0 ? (
+        <View style={{ gap: space[2] }}>
+          <AppText variant="label" tone="text2">
+            {t('events.hostedSection')}
+          </AppText>
+          {hosted.map((ev) => (
+            <TouchableOpacity
+              key={ev.id}
+              testID={`hosted-event-${ev.id}`}
+              onPress={() => router.push(`/event/manage/${ev.id}`)}
+            >
+              <Card>
+                <View style={styles.rideRow}>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="label">{ev.title}</AppText>
+                    <AppText variant="caption" tone="text3">
+                      {new Date(ev.startsAt).toLocaleString()} · {ev.status}
+                    </AppText>
+                  </View>
+                  <Icon name="chevron" size={18} color={c.text3} />
+                </View>
+              </Card>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
 
   if (!loading && groups.length === 0) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
         <Header title={t('history.title')} />
+        {topHeader}
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <EmptyState
             icon="bike"
@@ -64,6 +144,7 @@ export default function RidesTab() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
       <Header title={t('history.title')} />
       <FlatList
+        ListHeaderComponent={topHeader}
         data={items}
         keyExtractor={(item, i) => {
           if (item.kind === 'month') return `month-${item.group.monthKey}`;

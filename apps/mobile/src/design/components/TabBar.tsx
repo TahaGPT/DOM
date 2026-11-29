@@ -88,6 +88,11 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                       backgroundColor: pressed ? c.brandPressed : c.brand,
                       borderColor: c.bg,
                       transform: [{ scale: pressed ? 0.96 : 1 }],
+                      shadowColor: c.brandInk,
+                      shadowOpacity: name === 'dark' ? 0.26 : 0.16,
+                      shadowRadius: 14,
+                      shadowOffset: { width: 0, height: pressed ? 2 : 5 },
+                      elevation: pressed ? 3 : 7,
                     },
                   ]}
                 >
@@ -159,12 +164,7 @@ const styles = StyleSheet.create({
   activeLabel: {
     fontWeight: '600',
   },
-  dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    marginTop: 1,
-  },
+  dot: { width: 16, height: 3, borderRadius: 2, marginTop: 3 },
   centreSlot: {
     flex: 1,
     alignItems: 'center',

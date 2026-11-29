@@ -25,7 +25,7 @@ export function Sheet({ visible, title, onClose, children, testID }: SheetProps)
       <View
         testID={testID}
         accessibilityViewIsModal
-        style={[styles.sheet, { backgroundColor: c.surface2, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }]}
+        style={[styles.sheet, { backgroundColor: c.surface2, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderTopWidth: 1, borderTopColor: c.border, paddingBottom: insets.bottom + space[4] }]}
       >
         <View style={[styles.handle, { backgroundColor: c.borderStrong }]} accessible={false} />
         <View style={[styles.header, { paddingHorizontal: space[4] }]}>
@@ -64,7 +64,7 @@ export function Dialog({ visible, title, body, confirmLabel, cancelLabel, onConf
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={[styles.center, { backgroundColor: c.scrim, padding: space[6] }]}>
-        <View testID={testID} accessibilityViewIsModal accessibilityRole="alert" style={[styles.dialog, { backgroundColor: c.surface2, borderRadius: radius.lg, padding: space[6], gap: space[3] }]}>
+        <View testID={testID} accessibilityViewIsModal accessibilityRole="alert" style={[styles.dialog, { backgroundColor: c.surface2, borderColor: c.border, borderWidth: 1, borderRadius: radius.lg, padding: space[6], gap: space[3] }]}>
           <AppText variant="h2" accessibilityRole="header">
             {title}
           </AppText>

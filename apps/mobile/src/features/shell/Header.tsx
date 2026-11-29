@@ -27,7 +27,7 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
   return (
     <View
       testID={testID ?? 'app-header'}
-      style={[styles.bar, { paddingHorizontal: space[4], paddingVertical: space[2], borderBottomColor: c.border, backgroundColor: c.bg }]}
+      style={[styles.bar, { paddingHorizontal: space[4], paddingVertical: space[2], borderBottomColor: c.border, backgroundColor: c.surface }]}
     >
       <View style={styles.left}>
         {showBack ? (
@@ -39,6 +39,7 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
             onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'))}
           />
         ) : null}
+        <View accessible={false} style={[styles.titleAccent, { backgroundColor: c.brandInk }]} />
         <AppText variant="h2" accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </AppText>
@@ -67,15 +68,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    minHeight: 56,
+    minHeight: 60,
   },
   left: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
     paddingRight: 8,
   },
+  titleAccent: { width: 3, height: 20, borderRadius: 2 },
   title: {
     flex: 1,
   },

@@ -16,6 +16,18 @@ describe('Button', () => {
     expect(colors.dark.onBrand).toBe('#000000');
   });
 
+  it('renders its token fill and pressed fill', async () => {
+    await renderUI(<Button label="Start ride" onPress={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Start ride' });
+    expect(flat(button.props.style).backgroundColor).toBe(colors.dark.brand);
+
+    await fireEvent(button, 'pressIn');
+    expect(flat(screen.getByRole('button', { name: 'Start ride' }).props.style).backgroundColor).toBe(colors.dark.brandPressed);
+
+    await fireEvent(button, 'pressOut');
+    expect(flat(screen.getByRole('button', { name: 'Start ride' }).props.style).backgroundColor).toBe(colors.dark.brand);
+  });
+
   it('loading: announced as busy and ignores presses (no duplicate submissions)', async () => {
     const onPress = jest.fn();
     await renderUI(<Button label="Publishing" loading onPress={onPress} />);

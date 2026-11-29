@@ -4,7 +4,7 @@ import { Redirect, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useIsOnline } from '@/lib/netinfo';
 import { AppText, Button, useToast } from '@/design/components';
-import { classifyAuthError, sendCode, verifyCode } from '@/features/auth/authApi';
+import { canAttemptAuth, classifyAuthError, sendCode, verifyCode } from '@/features/auth/authApi';
 import { formatCountdown, markSent, resendRemaining, useAuthDraft } from '@/features/auth/draft';
 import { maskE164 } from '@/features/auth/phone';
 import { AuthFrame, OtpInput, errorText } from '@/features/auth/ui';
@@ -78,7 +78,7 @@ export default function OtpScreen() {
   const resendBlock =
     remaining > 0
       ? ({ disabled: true, disabledReason: t('auth.otp.resendWait', { time }) } as const)
-      : !online
+      : !canAttemptAuth(online)
         ? ({ disabled: true, disabledReason: t('auth.errors.offline') } as const)
         : {};
 

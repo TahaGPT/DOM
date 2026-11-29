@@ -21,19 +21,34 @@ export type CardProps = {
 export function Card({ children, variant = 'default', onPress, accessibilityLabel, testID, style }: CardProps) {
   const { name, colors: c, radius, space } = useTheme();
   const g = variant === 'glow' ? glow(name) : glow(name, 'none');
+  const raised = variant === 'raised';
   const base: ViewStyle = {
     backgroundColor: variant === 'raised' ? c.surface2 : c.surface,
     borderRadius: radius.lg,
     padding: space[4],
     borderWidth: 1,
-    borderColor: variant === 'glow' ? c.brand : c.border,
-    shadowColor: g.shadowColor,
-    shadowOpacity: g.shadowOpacity,
-    shadowRadius: g.shadowRadius,
-    shadowOffset: g.shadowOffset,
-    elevation: g.elevation,
+    borderColor: variant === 'glow' ? c.brandInk : c.border,
+    shadowColor: variant === 'glow' ? g.shadowColor : c.text1,
+    shadowOpacity: variant === 'glow' ? g.shadowOpacity : raised ? (name === 'dark' ? 0.06 : 0.1) : 0,
+    shadowRadius: variant === 'glow' ? g.shadowRadius : raised ? 14 : 0,
+    shadowOffset: variant === 'glow' ? g.shadowOffset : raised ? { width: 0, height: 6 } : { width: 0, height: 0 },
+    elevation: variant === 'glow' ? g.elevation : raised ? 2 : 0,
   };
-  if (!onPress) return <View testID={testID} style={[base, style]}>{children}</View>;
+  const accent = variant === 'glow' ? (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      style={[styles.cardAccent, { start: space[4], backgroundColor: c.brandInk }]}
+    />
+  ) : null;
+  if (!onPress) {
+    return (
+      <View testID={testID} style={[base, style]}>
+        {children}
+        {accent}
+      </View>
+    );
+  }
   return (
     <Pressable
       testID={testID}
@@ -43,14 +58,16 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
       style={({ pressed }) => [base, pressed && { backgroundColor: c.surface3 }, style]}
     >
       {children}
+      {accent}
     </Pressable>
   );
 }
 
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
-  const { space } = useTheme();
+  const { colors: c, space } = useTheme();
   return (
-    <View style={[styles.row, { marginTop: space[6], marginBottom: space[2] }]}>
+    <View style={[styles.row, { marginTop: space[6], marginBottom: space[2], gap: space[2] }]}>
+      <View accessible={false} style={[styles.sectionAccent, { backgroundColor: c.brandInk }]} />
       <AppText variant="h2" accessibilityRole="header" style={styles.flex}>
         {title}
       </AppText>
@@ -139,4 +156,6 @@ export function Badge({ count, accessibilityLabel }: { count: number; accessibil
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
+  cardAccent: { position: 'absolute', top: 0, width: 44, height: 3, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
+  sectionAccent: { width: 3, height: 18, borderRadius: 2 },
 });

@@ -4,6 +4,7 @@
  */
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { APP_ENV, config } from '@/lib/env';
 import { queryClient } from '@/lib/queryClient';
 import { getSupabase } from '@/lib/supabase';
 import { clearDraft } from './draft';
@@ -12,6 +13,11 @@ import { forgetUser, useSession } from './session';
 export type AuthErrorKind = 'badCode' | 'rateLimited' | 'offline' | 'notEnabled' | 'generic';
 
 type ErrLike = { name?: string; status?: number; code?: string; message?: string } | null | undefined;
+
+export function canAttemptAuth(online: boolean, appEnv = APP_ENV, supabaseUrl = config.supabaseUrl): boolean {
+  if (online) return true;
+  return appEnv === 'local' && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/.test(supabaseUrl);
+}
 
 export function classifyAuthError(e: unknown): AuthErrorKind {
   const err = e as ErrLike;

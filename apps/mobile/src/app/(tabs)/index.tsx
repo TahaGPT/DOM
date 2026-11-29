@@ -7,10 +7,11 @@ import { APP_ENV } from '@/lib/env';
 import { registerPushTokenForUser } from '@/lib/notifications';
 import { openAppSettings, requestPermission } from '@/lib/permissions';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, StatusPill, useToast } from '@/design/components';
+import { AppText, Button, Card, Icon, SectionHeader, StatusPill, useToast } from '@/design/components';
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
+import { useActiveBike } from '@/features/garage/useActiveBike';
 import { StopOfferBanner } from '@/features/safety/beacon/StopOfferBanner';
 import { useStopOffer } from '@/features/safety/beacon/useStopOffer';
 
@@ -23,6 +24,7 @@ export default function HomeTab() {
   const toast = useToast();
   const userId = useSession((s) => s.userId);
   const summary = useSetupSummary(userId);
+  const activeBike = useActiveBike();
   const stopOffer = useStopOffer(true);
 
   async function enableNotifications() {
@@ -104,20 +106,31 @@ export default function HomeTab() {
           </Card>
         ) : null}
 
-        <Card>
-          <View style={{ alignItems: 'center', gap: space[3], paddingVertical: space[2] }}>
-            <Image
-              source={name === 'sun' ? emblemLight : emblemDark}
-              accessibilityIgnoresInvertColors
-              accessible={false}
-              style={{ width: 96, height: 96 }}
-            />
-            <AppText variant="h2" align="center">
-              {t('app.tagline')}
+        <Card variant="glow" testID="home-ride-hero">
+          <View style={{ gap: space[4] }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+              <View style={{ flex: 1, gap: space[2] }}>
+                <AppText variant="caption" tone="brandInk">
+                  {t('tabs.startRide')}
+                </AppText>
+                <AppText variant="h1">
+                  {t('app.tagline')}
+                </AppText>
+              </View>
+              <Image
+                source={name === 'sun' ? emblemLight : emblemDark}
+                accessibilityIgnoresInvertColors
+                accessible={false}
+                style={{ width: 76, height: 76 }}
+              />
+            </View>
+            <AppText variant="body" tone="text2">
+              {t('welcome.body')}
             </AppText>
             <Button
               testID="home-start-ride"
               label={t('tabs.startRide')}
+              size="lg"
               icon="bike"
               fullWidth
               onPress={() => router.push('/(tabs)/ride')}
@@ -126,12 +139,75 @@ export default function HomeTab() {
               testID="home-make-visible"
               label={t('beacon.makeMeVisible')}
               variant="secondary"
+              size="lg"
               icon="alert"
               fullWidth
               onPress={() => router.push('/sos/beacon' as never)}
             />
           </View>
         </Card>
+
+        <SectionHeader title={t('garage.title')} />
+        <Card
+          variant="raised"
+          testID="home-garage-card"
+          onPress={() => router.push('/garage')}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: space[3],
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: c.brandTint,
+              }}
+            >
+              <Icon name="bike" size={22} color={c.brandInk} />
+            </View>
+            <View style={{ flex: 1, gap: space[1] }}>
+              <AppText variant="label">
+                {activeBike?.nickname || t('garage.title')}
+              </AppText>
+              <AppText variant="caption" tone="text2">
+                {activeBike
+                  ? t('garage.activeBikeSub', { make: activeBike.make, model: activeBike.model })
+                  : t('garage.emptyShort')}
+              </AppText>
+            </View>
+            <Icon name="chevron" size={20} color={c.text3} />
+          </View>
+        </Card>
+
+        <View style={{ flexDirection: 'row', gap: space[3] }}>
+          <Card
+            variant="raised"
+            style={{ flex: 1 }}
+            accessibilityLabel={t('tabs.rides')}
+            onPress={() => router.push('/(tabs)/rides')}
+          >
+            <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[2] }}>
+              <Icon name="convoy" size={24} color={c.brandInk} />
+              <AppText variant="label" align="center">
+                {t('tabs.rides')}
+              </AppText>
+            </View>
+          </Card>
+          <Card
+            variant="raised"
+            style={{ flex: 1 }}
+            accessibilityLabel={t('tabs.nearby')}
+            onPress={() => router.push('/(tabs)/nearby')}
+          >
+            <View style={{ alignItems: 'center', gap: space[2], paddingVertical: space[2] }}>
+              <Icon name="location" size={24} color={c.brandInk} />
+              <AppText variant="label" align="center">
+                {t('tabs.nearby')}
+              </AppText>
+            </View>
+          </Card>
+        </View>
 
         {APP_ENV !== 'prod' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>

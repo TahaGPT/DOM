@@ -36,10 +36,10 @@ export function TextField({ label, helper, error, maxLength, value, testID, onFo
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: target.min + 4,
-          borderRadius: radius.sm,
+          borderRadius: radius.md,
           borderWidth: focused ? 2 : 1,
           borderColor: error ? c.sosInk : focused ? c.brandInk : c.borderStrong,
-          backgroundColor: c.surface3,
+          backgroundColor: c.surface2,
           paddingHorizontal: space[4] - (focused ? 1 : 0),
           gap: space[2],
         }}

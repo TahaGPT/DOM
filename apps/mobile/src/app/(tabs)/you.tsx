@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Avatar, Card, Divider, Icon, ListItem } from '@/design/components';
+import { AppText, Avatar, Card, Divider, Icon, ListItem, SectionHeader } from '@/design/components';
 import { maskE164 } from '@/features/auth/phone';
 import { useSession } from '@/features/auth/session';
 import { Header } from '@/features/shell/Header';
@@ -26,7 +26,12 @@ export default function YouTab() {
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
 
         {/* Profile header card */}
-        <Card onPress={() => router.push('/you/profile')} accessibilityLabel={t('profile.edit.editProfile')} testID="you-profile-card">
+        <Card
+          variant="glow"
+          onPress={() => router.push('/you/profile')}
+          accessibilityLabel={`${displayName}, ${t('profile.edit.editProfile')}`}
+          testID="you-profile-card"
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <Avatar name={displayName} size={56} />
             <View style={{ flex: 1, gap: space[1] }}>
@@ -38,13 +43,15 @@ export default function YouTab() {
               ) : (
                 <AppText variant="caption" tone="text3">{t('garage.noBike')}</AppText>
               )}
+              <AppText variant="caption" tone="brandInk">{t('profile.edit.editProfile')}</AppText>
             </View>
             <Icon name="chevron" size={20} color={c.text3} />
           </View>
         </Card>
 
         {/* Garage & Emergency contacts */}
-        <Card>
+        <SectionHeader title={t('shell.accountSection')} />
+        <Card variant="raised">
           <ListItem
             testID="you-open-garage"
             title={t('garage.title')}
@@ -73,7 +80,8 @@ export default function YouTab() {
         </Card>
 
         {/* Notifications + Settings */}
-        <Card>
+        <SectionHeader title={t('shell.settings')} />
+        <Card variant="raised">
           <ListItem
             testID="open-notifications"
             title={t('notifications.title')}
