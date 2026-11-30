@@ -172,13 +172,14 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - migration `20261130000004_convoy_sessions.sql`: opt-in sessions (no positions), 12-sharer free cap, 12 h expiry (pg_cron), automatic end on ride end / leaving / removal, channel rules on `realtime.messages`.
     - Tests: 22 app, 28 pgTAP. Also checked with real clients against the local Realtime server: not-opted-in and signed-out clients are refused; a public channel of the same name receives nothing; app ↔ second client in Chrome (positions both ways, Stop, Share again, ride end).
     - **Found and fixed while testing:** Realtime only checks permission on join, so a removed rider kept receiving → the channel now carries a number that changes on removal/leave; a first GPS fix could be dropped and delay appearing by 10 s.
+  - **Hosted ✅ 2026-12-01:** migration `20261130000004` applied. Checked from outside: signed-out visitors are refused by every convoy function and by `convoy_sessions`. (pg_cron expiry and the channel rules are confirmed locally only.)
   - **Known limit:** a rider who is allowed on the channel could send a position under another rider's id with a modified app (one shared channel, as specified). Revisit before gap alerts are trusted for safety (F4.5).
   - **Still open:** hosted migration; online presence (battery and freshness come with each position instead); rider markers inside the RideMode map; sharing with the screen off without a ride recording (device test, development build); R4 pre-check with 5 teammates (a team task); RG-22 on a device.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Deploy F4.4, then continue Phase 4 with F4.5 (convoy engine and gap alerts).
+3. Continue Phase 4 with F4.5 (convoy engine and gap alerts).
 
 ## ⬜ To do
 
@@ -292,3 +293,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-30 | F4.3 Check-in & ride roles built on `main`: ride-day lobby, auto/QR/manual check-in, Lead/Sweep, Start ride with missing-rider names, `ride_started` notification. Tests: unit 9, pgTAP 24 (DB total 188), functions 1. Fixed on the way: lobby said “Turn on location” while GPS was still starting, and offered the host their own QR scanner. Verified rider and host flows in Chrome against the local database. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.3 deployed: migration `20261130000003` on the hosted project and `push-fanout` redeployed; access rules checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.4 Live convoy sharing built on `main`: consent, LIVE pill, convoy screen, private never-stored position channel, caps and automatic ends. Tests: unit 22, pgTAP 28 (DB total 216), plus two-client checks against local Realtime. Fixed before release: removed riders kept receiving on an open channel; first position could be delayed 10 s; sign-out/restart timing races. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | F4.4 deployed: migration `20261130000004` on the hosted project; access rules checked from outside. | Claude (AI-assisted, disclosed) |
