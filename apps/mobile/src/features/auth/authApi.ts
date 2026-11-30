@@ -71,7 +71,10 @@ export async function signInWithProvider(provider: OAuthProvider): Promise<'ok' 
   const redirectTo = Linking.createURL('auth/callback');
   const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error) throw error;
+  // development help for sign-in set-up problems: shows the return address (never the login code)
+  if (__DEV__) console.log(`[auth] ${provider} return address: ${redirectTo}`);
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (__DEV__) console.log(`[auth] browser closed: ${res.type}${res.type === 'success' ? ` → ${res.url.split(/[?#]/)[0]}` : ''}`);
   if (res.type !== 'success') return 'cancelled';
   const { code, error: oauthError } = parseRedirect(res.url);
   if (oauthError || !code) throw Object.assign(new Error(oauthError ?? 'No code returned'), { code: oauthError ? 'provider_disabled' : '' });
