@@ -42,6 +42,7 @@ import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
 import { crashService, startCrashServiceBinding } from '@/features/safety/crashService';
 import { buildIncidentContext } from '@/features/safety/incidentContext';
 import { startLiveSharingBinding } from '@/features/safety/liveSharing';
+import { startConvoyBinding } from '@/features/convoy';
 import { startPendingResolveWorker, useIncidentStore } from '@/features/safety/incidentStore';
 
 // SIMULATION badge + 3-finger dev gesture (F1.7/F1.6/F3.1): required only outside production so the minifier strips them
@@ -68,6 +69,7 @@ export default function RootLayout() {
     const stopSession = startSession();
     const stopCrash = startCrashServiceBinding();
     const stopLiveSharing = startLiveSharingBinding();
+    const stopConvoy = startConvoyBinding();
     const stopResolveRetries = startPendingResolveWorker();
     const unsubCrashTrigger = crashService.subscribeEvents((ev) => {
       if (ev.type !== 'TRIGGER') return;
@@ -82,6 +84,7 @@ export default function RootLayout() {
       stopSession();
       stopCrash();
       stopLiveSharing();
+      stopConvoy();
       stopResolveRetries();
       unsubCrashTrigger();
     };

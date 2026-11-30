@@ -14,7 +14,7 @@ insert into public.events (id, host_id, title, starts_at, meet_lat, meet_lng, me
   ('fe000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', 'Margalla loop', now() + interval '2 days', 33.7215, 73.0433, 'Zero Point', 3, 'public', 'draft', 'chill'),
   ('fe000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000001', 'Approval run', now() + interval '3 days', 33.70, 73.05, 'F-9 Park', null, 'unlisted', 'draft', 'steady'),
   ('fe000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000003', 'Lahore night ride', now() + interval '4 days', 31.5204, 74.3587, 'Liberty', null, 'public', 'draft', 'spirited');
-update public.events set status = 'published';
+update public.events set status = 'published' where id::text like 'fe000000-%';
 update public.events set approval_required = true where id = 'fe000000-0000-4000-8000-000000000002';
 
 set local role authenticated;

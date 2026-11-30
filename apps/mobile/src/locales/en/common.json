@@ -1460,5 +1460,77 @@
       "offline": "You're offline. Check-in needs a connection.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "convoy": {
+    "title": "Convoy",
+    "open": "Open convoy",
+    "join": "Join convoy",
+    "dismiss": "Not now",
+    "started": "You're sharing with the group ✓",
+    "stop": "Stop sharing",
+    "shareAgain": "Share again",
+    "stopped": "Stopped sharing ✓ — the group can't see you.",
+    "notSharing": "You're not sharing — the group can't see where you are, and you can't see them.",
+    "consent": {
+      "title": "Share your live location with this group?",
+      "whoLabel": "Who sees it",
+      "who": "Only riders on “{{title}}” who are checked in and sharing too ({{n}} checked in).",
+      "whatLabel": "What is sent",
+      "what": "Your position, speed, direction and phone battery, every few seconds.",
+      "stopLabel": "When it stops",
+      "stop": "When the ride ends, when you tap Stop, or after 12 hours. If you close DOM or your phone pauses it, sending pauses and others see how old your last position is.",
+      "notSaved": "DOM doesn't save these positions.",
+      "share": "Share with group",
+      "notNow": "Not now"
+    },
+    "pill": {
+      "live": "LIVE · Group",
+      "waitingGps": "LIVE · Waiting for GPS",
+      "reconnecting": "LIVE · Reconnecting",
+      "hint": "Shows who can see you and how to stop",
+      "a11y": {
+        "live": "Live, sharing location with group",
+        "waitingGps": "Sharing with group, waiting for GPS, no recent position sent",
+        "reconnecting": "Sharing with group, reconnecting, positions are not getting through"
+      }
+    },
+    "sheet": {
+      "title": "Live sharing",
+      "body_one": "Sharing on “{{title}}” since {{time}}. {{count}} other rider is sharing.",
+      "body_other": "Sharing on “{{title}}” since {{time}}. {{count}} other riders are sharing.",
+      "waitingGps": "No position has been sent recently. Check that location is on and you can see the sky.",
+      "reconnecting": "No connection to the group right now. DOM keeps trying."
+    },
+    "errors": {
+      "full": "Live sharing is full on this ride (12 riders on the free plan). Ride with the group; the host can add more places with a Crew plan.",
+      "notCheckedIn": "Check in to the ride first.",
+      "notLive": "Sharing starts once the host starts the ride.",
+      "offline": "You're offline. Try again when connected.",
+      "generic": "Couldn't start sharing. Please try again."
+    },
+    "ended": {
+      "notificationTitle": "Sharing ended",
+      "ride_ended": "“{{title}}” has ended. Your location is no longer shared.",
+      "expired": "12 hours are up on “{{title}}”. Your location is no longer shared.",
+      "left": "You're no longer on “{{title}}”. Your location is no longer shared.",
+      "user": "Your location is no longer shared.",
+      "signed_out": "Your location is no longer shared."
+    },
+    "mapWebNote": "The convoy map shows in the phone app. The list below has everyone.",
+    "notStarted": "The convoy opens when the host starts the ride.",
+    "rideOver": "This ride is over. Nobody is sharing.",
+    "locationOff": "Location is off — nothing is being sent",
+    "sharingCount": "Sharing now: {{n}}",
+    "alone": "No other riders on this list yet.",
+    "ageSeconds": "{{n}} s",
+    "ageMinutes": "{{n}} min",
+    "rider": {
+      "notSharing": "Not sharing",
+      "waiting": "Sharing · waiting for their position",
+      "distance": "{{distance}} from you",
+      "updated": "updated {{age}} ago",
+      "lastSeen": "last seen {{age}} ago",
+      "battery": "battery {{n}}%"
+    }
   }
 }

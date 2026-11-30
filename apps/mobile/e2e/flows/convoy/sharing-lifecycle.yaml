@@ -1,0 +1,44 @@
+# RG-22 — Live convoy sharing (F4.4): consent → LIVE pill on every screen → one-tap Stop → Share again → ride ends.
+# Needs: a LIVE ride ${RIDE_CODE}; run signed in as a checked-in rider. A host device joins the convoy and later ends the ride.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-22
+---
+- launchApp
+- openLink: 'dom://r/${RIDE_CODE}'
+- tapOn:
+    id: open-convoy
+- tapOn:
+    id: join-convoy
+- assertVisible: 'Who sees it'
+- assertVisible: 'DOM doesn.t save these positions.'
+- tapOn:
+    id: consent-share
+- assertVisible:
+    id: live-pill
+- assertVisible:
+    id: convoy-list
+# visible elsewhere too
+- tapOn:
+    id: header-back
+- tapOn:
+    id: header-back
+- tapOn:
+    id: tab-nearby
+- assertVisible:
+    id: live-pill
+- tapOn:
+    id: live-pill
+- tapOn:
+    id: stop-sharing
+- assertNotVisible:
+    id: live-pill
+- tapOn: 'Share again'
+- assertVisible:
+    id: live-pill
+# Host device ends the ride now
+- extendedWaitUntil:
+    notVisible:
+      id: live-pill
+    timeout: 90000

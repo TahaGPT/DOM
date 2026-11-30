@@ -9,6 +9,17 @@ import { getSupabase } from '@/lib/supabase';
 import { clearDraft } from './draft';
 import { applySession, forgetUser, useSession } from './session';
 
+/** Required lazily so auth does not pull the whole convoy stack in at import time. Never blocks signing out. */
+async function endConvoySharing() {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { convoy } = require('@/features/convoy') as typeof import('@/features/convoy');
+    await convoy.stopSharing('signed_out');
+  } catch {
+    // the 12-hour limit and the ride ending still close the server session
+  }
+}
+
 export type AuthErrorKind = 'badCode' | 'rateLimited' | 'offline' | 'notEnabled' | 'generic';
 
 type ErrLike = { name?: string; status?: number; code?: string; message?: string } | null | undefined;
@@ -80,6 +91,8 @@ function clearLocalData(uid: string | null) {
 export async function signOut() {
   const uid = useSession.getState().userId;
   const sb = getSupabase();
+  // end live sharing while we can still tell the server (F4.4)
+  await endConvoySharing();
   const { error } = await sb.auth.signOut();
   if (error) await sb.auth.signOut({ scope: 'local' });
   clearLocalData(uid);

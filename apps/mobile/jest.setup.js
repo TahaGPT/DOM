@@ -14,3 +14,5 @@ jest.mock('@/lib/kv', () => {
     },
   };
 });
+// the offline queue opens SQLite as soon as it is imported (the app header reaches it through live sharing)
+jest.mock('@/lib/offlineQueueStore', () => ({ sqliteQueueStore: () => jest.requireActual('@/lib/offlineQueue').memoryStore() }));

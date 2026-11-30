@@ -23,7 +23,7 @@ export type MapPickerProps = {
   testID?: string;
 };
 
-function styleUrl(key: string): string {
+export function styleUrl(key: string): string {
   return key
     ? `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${encodeURIComponent(key)}`
     : JSON.stringify({

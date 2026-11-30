@@ -13,6 +13,7 @@ import { colors as tokenColors } from '@dom/tokens';
 import { useTheme } from '@/design/theme';
 import { AppText, Icon } from '@/design/components';
 import { useRideStore } from '@/features/ride/rideStore';
+import { LivePill } from '@/features/convoy/LivePill';
 
 function formatElapsed(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -70,6 +71,7 @@ export function StatusStrip({ onLongPress }: StatusStripProps) {
   };
 
   return (
+    <View>
     <Pressable
       onLongPress={handleLongPress}
       delayLongPress={600}
@@ -140,5 +142,7 @@ export function StatusStrip({ onLongPress }: StatusStripProps) {
         )}
       </View>
     </Pressable>
+    <LivePill />
+    </View>
   );
 }

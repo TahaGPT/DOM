@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Badge, IconButton } from '@/design/components';
 import { useNotificationsStore } from '@/features/notifications/store';
+import { LivePill } from '@/features/convoy/LivePill';
 import { SosPill } from './SosPill';
 
 export type HeaderProps = {
@@ -25,6 +26,7 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
   const unreadCount = useNotificationsStore((s) => s.items.filter((i) => !i.read).length);
 
   return (
+    <View>
     <View
       testID={testID ?? 'app-header'}
       style={[styles.bar, { paddingHorizontal: space[4], paddingVertical: space[2], borderBottomColor: c.border, backgroundColor: c.bg }]}
@@ -57,6 +59,9 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
         ) : null}
         {!hideSos ? <SosPill /> : null}
       </View>
+    </View>
+    {/* own row: visible on every screen while sharing, without squeezing the title (F4.4) */}
+    <LivePill />
     </View>
   );
 }

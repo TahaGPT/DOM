@@ -143,6 +143,10 @@ export default function EventDetailScreen() {
               <Button testID="open-lobby" label={t('events.lobby.open')} icon="location" fullWidth onPress={() => router.push(`/event/lobby/${event.id}`)} />
             )}
 
+            {event.status === 'live' && ['host', 'going', 'maybe'].includes(stats.myStatus) && (
+              <Button testID="open-convoy" label={t('convoy.open')} icon="convoy" variant="secondary" fullWidth onPress={() => router.push(`/event/convoy/${event.id}`)} />
+            )}
+
             <AppText variant="label" tone="text2" testID="going-count">
               {t('events.page.counts', { going: stats.going, maybe: stats.maybe })}
               {stats.waitlist ? ` · ${t('events.page.waitlist', { n: stats.waitlist })}` : ''}

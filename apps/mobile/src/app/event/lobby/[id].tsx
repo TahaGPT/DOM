@@ -11,6 +11,7 @@ import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, EmptyState, ErrorState, Skeleton, StatusPill, useToast, blockedBy } from '@/design/components';
 import { haptic } from '@/design/haptics';
 import { useSession } from '@/features/auth/session';
+import { ConvoyJoin } from '@/features/convoy/ConvoyJoin';
 import { getEvent } from '@/features/events/api';
 import { CheckinQr } from '@/features/events/CheckinQr';
 import { formatWhen } from '@/features/events/editDiff';
@@ -203,6 +204,9 @@ export default function RideLobby() {
             )}
             {open && me?.checkedInAt && <StatusPill testID="checked-in" tone="ok" icon="check" label={t('events.lobby.checkedIn')} />}
             {scanning && <QrScanner onScan={onScan} onClose={() => setScanning(false)} />}
+            {open && event.status === 'live' && me?.checkedInAt && (
+              <ConvoyJoin eventId={event.id} rideTitle={event.title} checkedIn={riders.filter((r) => r.checkedInAt).length} offerOnce />
+            )}
 
             {open && isHost && <Button testID="show-qr" label={t(showQr ? 'events.lobby.hideQr' : 'events.lobby.showQr')} variant="secondary" fullWidth onPress={() => setShowQr((v) => !v)} />}
             {open && isHost && showQr && <CheckinQr eventId={event.id} />}
