@@ -43,11 +43,10 @@ export type StatusStripProps = {
 export function StatusStrip({ onLongPress }: StatusStripProps) {
   const { t } = useTranslation('common');
   const { colors: c, name: themeName, space } = useTheme();
-  const { stats, lastFix, simulated } = useRideStore((s) => ({
-    stats: s.stats,
-    lastFix: s.lastFix,
-    simulated: s.simulated,
-  }));
+  // one selector per value: a selector that builds a new object on every call makes zustand 5 re-render forever
+  const stats = useRideStore((s) => s.stats);
+  const lastFix = useRideStore((s) => s.lastFix);
+  const simulated = useRideStore((s) => s.simulated);
 
   const [battPct, setBattPct] = useState<number | null>(null);
 

@@ -181,13 +181,13 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - Tests: 25 new engine tests, including the spec's five situations played by the F1.7 bots (falls behind, ahead, signal lost without a behind alert, no-route breadcrumb within 10 %, no flapping).
     - **App side:** the engine runs every 3 s while sharing (`useConvoyEngine`, tested with the bots); alerts are spoken in the rider's language, shown as a banner/caption with the gap haptic, following Settings → Voice → group alerts (Only me / Lead & Sweep (default) / Everyone); the convoy bar marks each rider with icon + words (behind, ahead, signal lost, stopped); Regroup (swipe) and “I'm pulling over” pings travel on the convoy channel; one phone (Lead, else host, else Sweep) asks the server to push to riders who may be backgrounded — the server checks that sender and writes the words (`push-fanout` kind `convoy_alert`); my own crash/SOS shows as “Needs help” instead of a gap.
     - Tests: engine 26, app 7, function 1 (totals: engine 65, app 545, functions 47). Found while testing: without a planned route, riders behind where the Lead's trail began were all placed “at the start”; the trail now extends in a straight line.
-  - **Hosted:** needs `push-fanout` redeployed (not yet).
+  - **Hosted ✅ 2026-12-01:** `push-fanout` redeployed with `convoy_alert` (function-level checks run in unit tests; not exercised online yet).
   - **Still open:** “regroup at {next stop}” suggestion (needs F5.1), dev-menu bot commands (`dom://dev/bot/...`), alerts while DOM is closed (only the push covers that), other riders' crashes feeding the state (needs F3.5 rider-down broadcasts), field test with 4 real riders and the R3 listening check, RG-23 on a device.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Deploy F4.5 (`push-fanout`), then F4.6 (quick messages).
+3. Dev-menu bot commands, then F4.6 (quick messages).
 
 ## ⬜ To do
 
@@ -303,3 +303,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-12-01 | F4.4 deployed: migration `20261130000004` on the hosted project; access rules checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F4.4 convoy migration deployed (see above). F4.5 convoy engine written and tested in `@dom/engine/convoy` (25 tests with bot scenarios); app side not started. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F4.5 app side built: engine loop, spoken/captioned alerts in en/ur, convoy bar states, Regroup/pulling-over pings, Lead-phone push (`convoy_alert`), own-incident override. Tests: engine 65, functions 47, app +12. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | F4.5 `push-fanout` redeployed. Fixed a crash reported on a phone: the RideMode status strip picked three store values with one selector that built a new object every time, so zustand 5 re-rendered forever (“Maximum update depth exceeded”); regression test added. Known: Google sign-in on the hosted project needs the Google client secret pasted into the Supabase Google provider. | Claude (AI-assisted, disclosed) |
