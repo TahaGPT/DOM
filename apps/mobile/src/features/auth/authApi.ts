@@ -2,6 +2,7 @@
  * Auth actions (F1.2). DOM never handles passwords: phone OTP, Google and Apple all go through Supabase Auth.
  * Every failure is classified into something the rider can act on (N9): the screens map the kind to copy.
  */
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { queryClient } from '@/lib/queryClient';
@@ -63,12 +64,22 @@ export function parseRedirect(url: string): { code?: string; error?: string } {
   return { code: out.code, error: out.error_description ?? out.error };
 }
 
+/**
+ * Where the provider sends the rider back. In a development/production build that is dom://auth/callback. In Expo Go
+ * Android only knows exp://, so the address is built from the dev server's host (add `exp://**` to Supabase's
+ * Redirect URLs).
+ */
+export function oauthRedirectUri(): string {
+  const expoGoHost = Constants.expoGoConfig ? Constants.expoConfig?.hostUri : null;
+  return expoGoHost ? `exp://${expoGoHost}/--/auth/callback` : Linking.createURL('auth/callback');
+}
+
 export type OAuthProvider = 'google' | 'apple';
 
 /** Opens the provider in an in-app browser session and exchanges the PKCE code. 'cancelled' if the rider closes it. */
 export async function signInWithProvider(provider: OAuthProvider): Promise<'ok' | 'cancelled'> {
   const sb = getSupabase();
-  const redirectTo = Linking.createURL('auth/callback');
+  const redirectTo = oauthRedirectUri();
   const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
   if (error) throw error;
   // development help for sign-in set-up problems: shows the return address (never the login code)

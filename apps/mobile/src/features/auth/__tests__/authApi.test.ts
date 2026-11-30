@@ -21,3 +21,19 @@ it('reads the PKCE code or the provider error from a redirect URL', () => {
     error: 'Provider is not enabled',
   });
 });
+
+describe('oauthRedirectUri', () => {
+  it('uses the exp:// address in Expo Go and dom:// in a build', () => {
+    jest.isolateModules(() => {
+      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: { developer: {} }, expoConfig: { hostUri: '192.168.1.5:8081' } } }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      expect(require('../authApi').oauthRedirectUri()).toBe('exp://192.168.1.5:8081/--/auth/callback');
+    });
+    jest.isolateModules(() => {
+      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: { hostUri: '192.168.1.5:8081' } } }));
+      jest.doMock('expo-linking', () => ({ createURL: (path: string) => `dom://${path}` }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      expect(require('../authApi').oauthRedirectUri()).toMatch(/^dom:\/\/auth\/callback$/);
+    });
+  });
+});
