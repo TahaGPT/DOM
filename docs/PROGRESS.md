@@ -177,14 +177,17 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Still open:** hosted migration; online presence (battery and freshness come with each position instead); rider markers inside the RideMode map; sharing with the screen off without a ride recording (device test, development build); R4 pre-check with 5 teammates (a team task); RG-22 on a device.
 
 - [ ] 🚧 [F4.5 Convoy engine, gap alerts & regroup](phases/phase-4-group-rides-convoy/F4.5-convoy-engine-gap-alerts.md) — RG-23
-  - **Built 2026-12-01 (engine only, `@dom/engine/convoy`):** progress along the route (150 m off-route rule) and breadcrumb from the Lead's trail, pack detection (500 m split, tie → Lead), threshold (max 1 km, 1 min of riding; exit 0.6×; 20 s sustain), per-rider state (behind / ahead / signal lost after 60 s / stopped off-pack after 2 min / incident), alert decisions (one per change; repeat on +50 % or 5 min; self vs Lead/Sweep wording; spoken distances).
+  - **Built 2026-12-01 (engine `@dom/engine/convoy` + app):** progress along the route (150 m off-route rule) and breadcrumb from the Lead's trail, pack detection (500 m split, tie → Lead), threshold (max 1 km, 1 min of riding; exit 0.6×; 20 s sustain), per-rider state (behind / ahead / signal lost after 60 s / stopped off-pack after 2 min / incident), alert decisions (one per change; repeat on +50 % or 5 min; self vs Lead/Sweep wording; spoken distances).
     - Tests: 25 new engine tests, including the spec's five situations played by the F1.7 bots (falls behind, ahead, signal lost without a behind alert, no-route breadcrumb within 10 %, no flapping).
-  - **Still open (all of the app side):** `useConvoyEngine` + convoy bar, speaking alerts (TTS en/ur, haptic), the “Group alerts” setting, Lead-device push fan-out, Regroup / pulling-over pings and next-stop suggestion, incident override wiring, bot scenarios in the dev menu, RG-23 flow, R3 check with teammates.
+    - **App side:** the engine runs every 3 s while sharing (`useConvoyEngine`, tested with the bots); alerts are spoken in the rider's language, shown as a banner/caption with the gap haptic, following Settings → Voice → group alerts (Only me / Lead & Sweep (default) / Everyone); the convoy bar marks each rider with icon + words (behind, ahead, signal lost, stopped); Regroup (swipe) and “I'm pulling over” pings travel on the convoy channel; one phone (Lead, else host, else Sweep) asks the server to push to riders who may be backgrounded — the server checks that sender and writes the words (`push-fanout` kind `convoy_alert`); my own crash/SOS shows as “Needs help” instead of a gap.
+    - Tests: engine 26, app 7, function 1 (totals: engine 65, app 545, functions 47). Found while testing: without a planned route, riders behind where the Lead's trail began were all placed “at the start”; the trail now extends in a straight line.
+  - **Hosted:** needs `push-fanout` redeployed (not yet).
+  - **Still open:** “regroup at {next stop}” suggestion (needs F5.1), dev-menu bot commands (`dom://dev/bot/...`), alerts while DOM is closed (only the push covers that), other riders' crashes feeding the state (needs F3.5 rider-down broadcasts), field test with 4 real riders and the R3 listening check, RG-23 on a device.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Finish F4.5 (app side of the convoy engine), then F4.6 (quick messages).
+3. Deploy F4.5 (`push-fanout`), then F4.6 (quick messages).
 
 ## ⬜ To do
 
@@ -299,3 +302,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-30 | F4.4 Live convoy sharing built on `main`: consent, LIVE pill, convoy screen, private never-stored position channel, caps and automatic ends. Tests: unit 22, pgTAP 28 (DB total 216), plus two-client checks against local Realtime. Fixed before release: removed riders kept receiving on an open channel; first position could be delayed 10 s; sign-out/restart timing races. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F4.4 deployed: migration `20261130000004` on the hosted project; access rules checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F4.4 convoy migration deployed (see above). F4.5 convoy engine written and tested in `@dom/engine/convoy` (25 tests with bot scenarios); app side not started. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | F4.5 app side built: engine loop, spoken/captioned alerts in en/ur, convoy bar states, Regroup/pulling-over pings, Lead-phone push (`convoy_alert`), own-incident override. Tests: engine 65, functions 47, app +12. | Claude (AI-assisted, disclosed) |

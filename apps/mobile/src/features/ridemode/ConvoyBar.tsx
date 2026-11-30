@@ -24,6 +24,9 @@ export type ConvoyRider = {
   isSweep: boolean;
   progressM: number;      // metres from start (for ordering)
   behindYouByM?: number;  // positive if behind you
+  /** F4.5: the engine's verdict on this rider (with the gap in metres) */
+  state?: 'with_pack' | 'behind' | 'ahead' | 'signal_lost' | 'stopped_offpack' | 'incident';
+  gapM?: number;
 };
 
 export type ConvoyViewModel =
@@ -57,7 +60,10 @@ export function ConvoyBar({ convoy }: ConvoyBarProps) {
       </AppText>
       <View style={[styles.row, { gap: space[3] }]}>
         {ordered.map((rider) => {
-          const isBehind = (rider.behindYouByM ?? 0) > 100;
+          const isBehind = rider.state === undefined && (rider.behindYouByM ?? 0) > 100;
+          const flagged = rider.state === 'behind' || rider.state === 'ahead' || rider.state === 'signal_lost' || rider.state === 'stopped_offpack' || rider.state === 'incident';
+          const stateIcon = { behind: 'alert', ahead: 'alert', signal_lost: 'offline', stopped_offpack: 'clock', incident: 'sos' } as const;
+          const stateInk = isDark ? tokenColors.dark.cautionInk : tokenColors.sun.cautionInk;
           return (
             <View key={rider.id} style={[styles.riderCol, { gap: space[1] }]} testID={`rider-${rider.id}`}>
               {/* Dot — size indicates role */}
@@ -104,6 +110,16 @@ export function ConvoyBar({ convoy }: ConvoyBarProps) {
                   />
                   <AppText variant="caption" style={{ color: isDark ? tokenColors.dark.cautionInk : tokenColors.sun.cautionInk }}>
                     {t('ridemode.behindLabel', { dist: ((rider.behindYouByM ?? 0) / 1000).toFixed(1) })}
+                  </AppText>
+                </View>
+              )}
+
+              {/* Engine state (F4.5): icon + words, never colour alone; "signal lost" is its own state */}
+              {flagged && rider.state && (
+                <View style={[styles.behindChip, { gap: 2 }]} testID={`rider-${rider.id}-${rider.state}`} accessibilityLabel={t(`ridemode.state.${rider.state}`, { dist: ((rider.gapM ?? 0) / 1000).toFixed(1) })}>
+                  <Icon name={stateIcon[rider.state as keyof typeof stateIcon]} size={10} color={stateInk} />
+                  <AppText variant="caption" style={{ color: stateInk }}>
+                    {t(`ridemode.state.${rider.state}`, { dist: ((rider.gapM ?? 0) / 1000).toFixed(1) })}
                   </AppText>
                 </View>
               )}

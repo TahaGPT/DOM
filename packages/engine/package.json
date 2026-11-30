@@ -10,7 +10,8 @@
     "./ride": "./src/ride/index.ts",
     "./crash": "./src/crash/index.ts",
     "./fixtures/*": "./fixtures/*",
-    "./convoy": "./src/convoy/index.ts"
+    "./convoy": "./src/convoy/index.ts",
+    "./route": "./src/route.ts"
   },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",

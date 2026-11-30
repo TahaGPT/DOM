@@ -838,7 +838,14 @@
     "distanceSummary": "فاصلہ {{km}} کلومیٹر",
     "timeSummary": "وقت {{time}}",
     "you": "آپ",
-    "simBadge": "SIM"
+    "simBadge": "SIM",
+    "state": {
+      "behind": "{{dist}} کلومیٹر پیچھے",
+      "ahead": "{{dist}} کلومیٹر آگے",
+      "signal_lost": "سگنل ٹوٹا",
+      "stopped_offpack": "رکے ہوئے",
+      "incident": "مدد درکار"
+    }
   },
   "gestures": {
     "undo": "واپس لیں",
@@ -1531,6 +1538,40 @@
       "updated": "{{age}} پہلے تازہ",
       "lastSeen": "آخری بار {{age}} پہلے",
       "battery": "بیٹری {{n}}%"
+    },
+    "dist": {
+      "metres": "{{n}} میٹر",
+      "km_one": "{{n}} کلومیٹر",
+      "km_other": "{{n}} کلومیٹر"
+    },
+    "alert": {
+      "behind": {
+        "self": "آپ گروپ سے {{distance}} پیچھے ہیں۔",
+        "leadSweep": "{{name}} {{distance}} پیچھے ہیں۔"
+      },
+      "ahead": {
+        "self": "آپ گروپ سے {{distance}} آگے ہیں۔ رفتار کم کریں یا اگلے اسٹاپ پر انتظار کریں۔",
+        "leadSweep": "{{name}} {{distance}} آگے ہیں۔"
+      },
+      "back": {
+        "self": "آپ دوبارہ گروپ کے ساتھ ہیں۔"
+      },
+      "signal_lost": {
+        "leadSweep": "{{name}} کا سگنل ٹوٹ گیا۔ آخری بار {{minutes}} منٹ پہلے نظر آئے۔"
+      },
+      "stopped": {
+        "leadSweep": "{{name}} 2 منٹ سے رکے ہوئے ہیں، گروپ سے {{distance}} دور۔ حال پوچھیں؟"
+      }
+    },
+    "ping": {
+      "regroup": "{{name}} نے دوبارہ اکٹھے ہونے کا کہا ہے۔",
+      "regroup_cancel": "دوبارہ اکٹھے ہونے کا کہنا منسوخ۔",
+      "pulling_over": "{{name}} سائیڈ پر رک رہے ہیں۔",
+      "sendRegroup": "دوبارہ اکٹھے ہوں",
+      "sendPullingOver": "میں سائیڈ پر رک رہا ہوں",
+      "sentRegroup": "گروپ کو بتا دیا گیا",
+      "sentPullingOver": "گروپ کو معلوم ہے کہ آپ رک رہے ہیں",
+      "notSent": "نہیں بھیجا — آپ گروپ سے جڑے نہیں ہیں۔"
     }
   }
 }

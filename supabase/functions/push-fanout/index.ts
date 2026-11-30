@@ -28,6 +28,13 @@ Deno.serve((req) =>
       const { data } = await sb.from('push_tokens').select('token').in('user_id', userIds);
       return (data ?? []).map((r) => String(r.token));
     },
+    async sharingMembers(eventId) {
+      const { data: sessions } = await sb.from('convoy_sessions').select('user_id, expires_at').eq('event_id', eventId).is('stopped_at', null);
+      const active = (sessions ?? []).filter((s) => Date.parse(String(s.expires_at)) > Date.now()).map((s) => String(s.user_id));
+      if (active.length === 0) return [];
+      const { data } = await sb.from('event_attendees').select('user_id, role').eq('event_id', eventId).in('status', ['going', 'maybe']).in('user_id', active);
+      return (data ?? []).map((r) => ({ userId: String(r.user_id), role: String(r.role) }));
+    },
     async checkedIn(eventId) {
       const { data } = await sb.from('event_attendees').select('user_id').eq('event_id', eventId).in('status', ['going', 'maybe']).not('checked_in_at', 'is', null);
       return (data ?? []).map((r) => String(r.user_id));

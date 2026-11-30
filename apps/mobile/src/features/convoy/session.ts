@@ -8,14 +8,14 @@ import type { GpsFix } from '@dom/engine';
 import { createPublisher } from './publisher';
 import { parsePos, type PosMessage } from './protocol';
 import { applyPos, keepSharers } from './subscriber';
-import { initialConvoyState, useConvoy, type EndReason } from './convoyStore';
+import { initialConvoyState, PING_KINDS, useConvoy, type EndReason, type PingKind } from './convoyStore';
 
 export const STATUS_POLL_MS = 10_000;
 const TICK_MS = 1_000;
 
 export type ServerStatus = { active: boolean; stopReason: EndReason | null; topic: string | null; startedAt: string | null; expiresAt: string | null; sharers: string[] };
 
-export type ChannelHandle = { send: (event: 'pos' | 'stopped', payload: unknown) => void; close: () => void };
+export type ChannelHandle = { send: (event: 'pos' | 'stopped' | 'ping', payload: unknown) => void; close: () => void };
 export type ChannelHandlers = { onEvent: (event: string, payload: unknown) => void; onState: (state: 'joined' | 'lost') => void };
 
 export type ConvoyDeps = {
@@ -87,6 +87,14 @@ export function createConvoyController(deps: ConvoyDeps) {
           if (!msg || msg.uid === deps.myId()) return;
           useConvoy.setState((s) => ({ riders: applyPos(s.riders, msg, now()) }));
           if (!useConvoy.getState().sharers.includes(msg.uid)) void check(false); // someone new
+          return;
+        }
+        if (event === 'ping') {
+          const p = payload as { uid?: string; kind?: string } | null;
+          // only people on the channel can send, and only listed sharers count
+          if (p && typeof p.uid === 'string' && p.uid !== deps.myId() && PING_KINDS.includes(p.kind as PingKind) && useConvoy.getState().sharers.includes(p.uid)) {
+            useConvoy.setState({ ping: { kind: p.kind as PingKind, fromId: p.uid, at: now() } });
+          }
           return;
         }
         const uid = (payload as { userId?: string; uid?: string } | null)?.userId ?? (payload as { uid?: string } | null)?.uid;
@@ -195,7 +203,16 @@ export function createConvoyController(deps: ConvoyDeps) {
     if (s.active && before === attempt) await deps.stop(eventId);
   }
 
-  return { startSharing, stopSharing, reconcile, checkNow: () => check(true), activeEventId: () => run?.eventId ?? null };
+  /** Regroup / pulling over: one small message to everyone on the channel. False when not sharing. */
+  function sendPing(kind: PingKind): boolean {
+    const r = run;
+    const me = deps.myId();
+    if (!r?.channel || !me || useConvoy.getState().status !== 'on') return false;
+    r.channel.send('ping', { uid: me, kind, at: now() });
+    return true;
+  }
+
+  return { startSharing, stopSharing, reconcile, sendPing, checkNow: () => check(true), activeEventId: () => run?.eventId ?? null };
 }
 
 export type ConvoyController = ReturnType<typeof createConvoyController>;

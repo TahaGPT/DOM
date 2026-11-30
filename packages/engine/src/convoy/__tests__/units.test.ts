@@ -125,3 +125,11 @@ test('alerts: signal lost goes to Lead/Sweep with the age; incidents produce no 
   assert.equal(lost[0]!.text, 'Lost signal from Ali. Last seen 3 minutes ago.');
   assert.equal(a.decide(1, [st('y', 'incident', 900)]).length, 0);
 });
+
+test('progress: a growing breadcrumb extends in a straight line, so riders behind its start still get a gap', () => {
+  const crumb = buildBreadcrumb(Array.from({ length: 20 }, (_, i) => pointAlong(route, 3000 + i * 50)))!;
+  const behind = pointAlong(route, 3000 - 1200);
+  assert.ok(projectOnRoute(crumb, behind).s < 1, 'clamped without extend');
+  const ext = projectOnRoute(crumb, behind, 150, true).s;
+  assert.ok(ext < -1100 && ext > -1300, `got ${ext}`);
+});

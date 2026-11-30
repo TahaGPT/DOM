@@ -57,8 +57,8 @@ export function createAlertDecider(opts: { selfId: string; rideKey?: string; nam
 
       if ((r.state === 'behind' || r.state === 'ahead') && (changed || grew)) {
         const dir = r.state;
-        if (isSelf) ev(r, dir, 'self', 'high', { distance: spokenDistance(r.gapM) }, dir === 'behind' ? `You're ${spokenDistance(r.gapM)} behind the group.` : `You're ${spokenDistance(r.gapM)} ahead of the group. Ease off or wait at the next stop.`);
-        else ev(r, dir, 'leadSweep', 'high', { name, distance: shortDistance(r.gapM) }, dir === 'behind' ? `${name} is ${shortDistance(r.gapM)} behind.` : `${name} is ${shortDistance(r.gapM)} ahead.`);
+        if (isSelf) ev(r, dir, 'self', 'high', { distance: spokenDistance(r.gapM), gapM: r.gapM }, dir === 'behind' ? `You're ${spokenDistance(r.gapM)} behind the group.` : `You're ${spokenDistance(r.gapM)} ahead of the group. Ease off or wait at the next stop.`);
+        else ev(r, dir, 'leadSweep', 'high', { name, distance: shortDistance(r.gapM), gapM: r.gapM }, dir === 'behind' ? `${name} is ${shortDistance(r.gapM)} behind.` : `${name} is ${shortDistance(r.gapM)} ahead.`);
         last.set(r.id, { state: r.state, gapM: r.gapM, at: now });
       } else if (changed) {
         if (r.state === 'with_pack' && prev && (prev.state === 'behind' || prev.state === 'ahead') && isSelf) {
@@ -66,7 +66,7 @@ export function createAlertDecider(opts: { selfId: string; rideKey?: string; nam
         } else if (r.state === 'signal_lost' && !isSelf) {
           ev(r, 'signal_lost', 'leadSweep', 'normal', { name, minutes: mins(r.lastSeenAgoMs) }, `Lost signal from ${name}. Last seen ${mins(r.lastSeenAgoMs)} ${mins(r.lastSeenAgoMs) === 1 ? 'minute' : 'minutes'} ago.`);
         } else if (r.state === 'stopped_offpack' && !isSelf) {
-          ev(r, 'stopped', 'leadSweep', 'normal', { name, distance: shortDistance(r.gapM) }, `${name} has been stopped for 2 minutes, ${shortDistance(r.gapM)} away from the group. Check on them?`);
+          ev(r, 'stopped', 'leadSweep', 'normal', { name, distance: shortDistance(r.gapM), gapM: r.gapM }, `${name} has been stopped for 2 minutes, ${shortDistance(r.gapM)} away from the group. Check on them?`);
         }
         last.set(r.id, { state: r.state, gapM: r.gapM, at: now });
       }

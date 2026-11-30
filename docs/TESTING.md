@@ -93,7 +93,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-20 | Discover → event detail → RSVP Going → open share link on a 2nd account → join | Discover/RSVP | F4.2 | ⬜ flows written (`e2e/flows/events/discover-rsvp-share.yaml`, `waitlist.yaml`); checked in Chrome on the local DB; device run pending |
 | RG-21 | Lobby: geofence check-in (mocked location) + QR fallback; host assigns Lead/Sweep | Check-in | F4.3 | ⬜ flow written (`e2e/flows/events/lobby-checkin.yaml`); checked in Chrome on the local DB; device run pending |
 | RG-22 | Start convoy sharing → pill visible everywhere → stop in one tap → auto-expiry when the ride ends | Convoy sharing | F4.4 | ⬜ flow written (`e2e/flows/convoy/sharing-lifecycle.yaml`); checked in Chrome with a 2nd client on the local backend; device run pending |
-| RG-23 | Bot convoy: bot falls behind → alerts to rider + Lead/Sweep; bot ahead → alerts; signal lost ≠ behind; Regroup ping | Convoy engine | F4.5 | ⬜ |
+| RG-23 | Bot convoy: bot falls behind → alerts to rider + Lead/Sweep; bot ahead → alerts; signal lost ≠ behind; Regroup ping | Convoy engine | F4.5 | ⬜ flow written (`e2e/flows/convoy/gap-alerts.yaml`); engine scenarios pass with bots; device run pending |
 | RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | ⬜ |
 | RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | ⬜ |
 | RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | ⬜ |

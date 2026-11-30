@@ -5,6 +5,9 @@
  *   rsvp_promoted  { eventId, userIds[] }    any rider; each target must have become 'going' in the last 2 minutes
  *   rsvp_decision  { eventId, userIds[] }    host only; each target gets its current status (going/waitlist/declined)
  *   rsvp_request   { eventId }               the caller must be 'pending'; notifies the host
+
+ *   convoy_alert   { eventId, riderId, state }  only the ride's notifier (Lead, else host, else Sweep, who is sharing);
+ *                  words are written here, never taken from the phone; behind/ahead → that rider, signal_lost/stopped → leaders
  *   ride_started   { eventId }               host only, ride must be live → checked-in riders (F4.3)
  * One message per device token, de-duplicated. Returns how many devices Expo accepted.
  */
@@ -20,6 +23,8 @@ export type FanoutDeps = {
   /** current RSVP rows for these users (status + when it last changed) */
   attendeeStatus: (eventId: string, userIds: string[]) => Promise<{ userId: string; status: string; updatedAt: string }[]>;
   displayName: (userId: string) => Promise<string>;
+  /** the people on a live ride who are sharing right now (active convoy session, going/maybe) with their role */
+  sharingMembers: (eventId: string) => Promise<{ userId: string; role: string }[]>;
   now?: () => number;
   send: (messages: { to: string; title: string; body: string; data: Record<string, unknown> }[]) => Promise<number>;
 };
@@ -30,6 +35,7 @@ const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+const seen = new Set<string>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Response> {
@@ -43,7 +49,7 @@ export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Resp
   } catch {
     return json(400, { error: 'invalid_json' });
   }
-  const kinds = ['event_update', 'rsvp_promoted', 'rsvp_decision', 'rsvp_request', 'ride_started'];
+  const kinds = ['event_update', 'rsvp_promoted', 'rsvp_decision', 'rsvp_request', 'ride_started', 'convoy_alert'];
   if (!kinds.includes(String(body.kind))) return json(400, { error: 'unknown_kind' });
   const eventId = String(body.eventId ?? '');
   if (!UUID.test(eventId)) return json(400, { error: 'invalid_request' });
@@ -61,6 +67,30 @@ export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Resp
     : [];
   const nowMs = deps.now ? deps.now() : Date.now();
 
+  if (body.kind === 'convoy_alert') {
+    if (event.status !== 'live') return json(409, { error: 'not_live' });
+    const b = body as { riderId?: unknown; state?: unknown };
+    const state = String(b.state ?? '');
+    const riderId = String(b.riderId ?? '');
+    if (!UUID.test(riderId) || !['behind', 'ahead', 'signal_lost', 'stopped'].includes(state)) return json(400, { error: 'invalid_request' });
+    const members = await deps.sharingMembers(eventId);
+    const lead = members.find((m) => m.role === 'lead')?.userId;
+    const host = members.find((m) => m.userId === event.hostId)?.userId;
+    const sweep = members.find((m) => m.role === 'sweep')?.userId;
+    const notifier = [lead, host, sweep].find((x): x is string => !!x);
+    if (notifier !== uid) return json(403, { error: 'not_notifier' });
+    if (riderId === uid || !members.some((m) => m.userId === riderId)) return json(400, { error: 'invalid_request' });
+    const name = await deps.displayName(riderId);
+    // one push per (ride, rider, state) every 5 minutes, even if the phone asks again
+    const dedup = `${eventId}|${riderId}|${state}|${Math.floor(nowMs / 300_000)}`;
+    if (seen.has(dedup)) return json(200, { sent: 0, devices: 0, duplicate: true });
+    seen.add(dedup);
+    if (seen.size > 500) seen.clear();
+    if (state === 'behind') return pushTo([riderId], 'You are falling behind the group.', { riderId, state });
+    if (state === 'ahead') return pushTo([riderId], 'You are well ahead of the group. Ease off or wait at the next stop.', { riderId, state });
+    const leaders = [...new Set([lead, host, sweep].filter((x): x is string => !!x && x !== uid))];
+    return pushTo(leaders, state === 'signal_lost' ? `Lost signal from ${name}.` : `${name} has been stopped for a while, away from the group.`, { riderId, state });
+  }
   if (body.kind === 'ride_started') {
     if (event.hostId !== uid) return json(403, { error: 'not_host' });
     if (event.status !== 'live') return json(409, { error: 'not_live' });

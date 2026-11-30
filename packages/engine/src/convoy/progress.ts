@@ -6,8 +6,12 @@ export const OFF_ROUTE_M = 150;
 
 export type Progress = { /** metres along the route */ s: number; /** metres from the route line */ offM: number; offRoute: boolean };
 
-/** Nearest point on the route polyline (per-segment projection in a local flat frame, fine at segment scale). */
-export function projectOnRoute(route: Route, p: LatLng, maxOffM = OFF_ROUTE_M): Progress {
+/**
+ * Nearest point on the route polyline. With `extend` (a breadcrumb that is still growing) the line continues straight
+ * past its first and last points, so a rider behind where the trail began gets a negative `s` instead of "at the start".
+ */
+/* Nearest point on the route polyline (per-segment projection in a local flat frame, fine at segment scale). */
+export function projectOnRoute(route: Route, p: LatLng, maxOffM = OFF_ROUTE_M, extend = false): Progress {
   let best = { s: 0, offM: Infinity };
   for (let i = 0; i < route.points.length - 1; i++) {
     const a = route.points[i]!;
@@ -19,7 +23,8 @@ export function projectOnRoute(route: Route, p: LatLng, maxOffM = OFF_ROUTE_M): 
     const px = (p.lng - a.lng) * kx;
     const py = (p.lat - a.lat) * ky;
     const len2 = bx * bx + by * by;
-    const f = len2 === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / len2));
+    const raw = len2 === 0 ? 0 : (px * bx + py * by) / len2;
+    const f = Math.max(extend && i === 0 ? -Infinity : 0, Math.min(extend && i === route.points.length - 2 ? Infinity : 1, raw));
     const off = Math.hypot(px - f * bx, py - f * by);
     if (off < best.offM) best = { s: route.cum[i]! + f * (route.cum[i + 1]! - route.cum[i]!), offM: off };
   }

@@ -24,13 +24,17 @@ import { buildIncidentContext } from '@/features/safety/incidentContext';
 import { useIncidentStore } from '@/features/safety/incidentStore';
 import { StatusStrip } from '@/features/ridemode/StatusStrip';
 import { HudStats } from '@/features/ridemode/HudStats';
-import { ConvoyBar, type ConvoyViewModel } from '@/features/ridemode/ConvoyBar';
+import { ConvoyBar } from '@/features/ridemode/ConvoyBar';
 import { AlertProvider, useAlertLayer } from '@/features/ridemode/AlertLayer';
 import { HintChips } from '@/features/ridemode/HintChips';
 import { StopHold } from '@/features/ridemode/StopHold';
 import { GestureLayer } from '@/features/ridemode/gestures/GestureLayer';
 import { createQuickFindController, defaultPlacesNearby } from '@/features/ridemode/gestures/QuickFind';
 import { createRegroupController } from '@/features/ridemode/gestures/Regroup';
+import { convoy } from '@/features/convoy';
+import { deliverAlert, pingText } from '@/features/convoy/alertDelivery';
+import { isSharing, useConvoy } from '@/features/convoy/convoyStore';
+import { useConvoyEngine } from '@/features/convoy/useConvoyEngine';
 import { UndoBar } from '@/features/ridemode/gestures/UndoBar';
 import type { GestureContext } from '@/features/ridemode/gestures/actions';
 import { speak } from '@/features/voice/tts';
@@ -54,7 +58,6 @@ function MapPanel() {
   );
 }
 
-const SOLO_CONVOY: ConvoyViewModel = { mode: 'solo' };
 
 export type RideModeHudProps = {
   initialRainLock?: boolean;
@@ -119,10 +122,8 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   const regroup = useMemo(
     () =>
       createRegroupController({
-        isGroupRide: () => useRideStore.getState().mode === 'group',
-        sendBroadcast: () => {
-          // Wired to Realtime channel in F4.5
-        },
+        isGroupRide: () => useRideStore.getState().mode === 'group' || isSharing(useConvoy.getState()),
+        sendBroadcast: (payload) => void convoy.sendPing(payload.kind),
         playGroupPingHaptic: () => playSignature('groupPing'),
         speak: (text) => speakWithPrefs(text, 'high'),
         onUndoStateChange: setUndoVisible,
@@ -131,6 +132,18 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
     [speakWithPrefs, t],
   );
 
+  // F4.5: convoy engine alerts and pings from the group
+  const convoyVm = useConvoyEngine({
+    scope: voiceSettings.gapAlertScope,
+    onAlert: (e) =>
+      deliverAlert(e, { t: (k, o) => String(t(k as never, o as never)), showAlert, speak: (text, priority) => speakWithPrefs(text, priority), audible: voiceSettings.enabled }),
+    onPing: (kind, name) => {
+      const text = pingText(kind, name, (k, o) => String(t(k as never, o as never)));
+      showAlert({ level: 'gap', text, speak: false, haptic: false, ttl: 8000 });
+      if (voiceSettings.enabled) speakWithPrefs(text, 'high');
+      playSignature('groupPing');
+    },
+  });
   const handleSosSend = useCallback(() => {
     void useIncidentStore
       .getState()
@@ -289,12 +302,12 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
                 {activePanel === 0 && (
                   <View style={styles.panel} testID="stats-panel">
                     <HudStats />
-                    <ConvoyBar convoy={SOLO_CONVOY} />
+                    <ConvoyBar convoy={convoyVm} />
                   </View>
                 )}
                 {activePanel === 1 && (
                   <View style={styles.panel} testID="convoy-panel">
-                    <ConvoyBar convoy={SOLO_CONVOY} />
+                    <ConvoyBar convoy={convoyVm} />
                   </View>
                 )}
                 {activePanel === 2 && <MapPanel />}

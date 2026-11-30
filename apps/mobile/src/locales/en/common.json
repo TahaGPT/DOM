@@ -838,7 +838,14 @@
     "distanceSummary": "distance {{km}} kilometres",
     "timeSummary": "time {{time}}",
     "you": "YOU",
-    "simBadge": "SIM"
+    "simBadge": "SIM",
+    "state": {
+      "behind": "{{dist}} km behind",
+      "ahead": "{{dist}} km ahead",
+      "signal_lost": "Signal lost",
+      "stopped_offpack": "Stopped",
+      "incident": "Needs help"
+    }
   },
   "gestures": {
     "undo": "UNDO",
@@ -1531,6 +1538,40 @@
       "updated": "updated {{age}} ago",
       "lastSeen": "last seen {{age}} ago",
       "battery": "battery {{n}}%"
+    },
+    "dist": {
+      "metres": "{{n}} metres",
+      "km_one": "{{n}} kilometre",
+      "km_other": "{{n}} kilometres"
+    },
+    "alert": {
+      "behind": {
+        "self": "You're {{distance}} behind the group.",
+        "leadSweep": "{{name}} is {{distance}} behind."
+      },
+      "ahead": {
+        "self": "You're {{distance}} ahead of the group. Ease off or wait at the next stop.",
+        "leadSweep": "{{name}} is {{distance}} ahead."
+      },
+      "back": {
+        "self": "You're back with the group."
+      },
+      "signal_lost": {
+        "leadSweep": "Lost signal from {{name}}. Last seen {{minutes}} min ago."
+      },
+      "stopped": {
+        "leadSweep": "{{name}} has been stopped for 2 minutes, {{distance}} from the group. Check on them?"
+      }
+    },
+    "ping": {
+      "regroup": "Regroup called by {{name}}.",
+      "regroup_cancel": "Regroup cancelled.",
+      "pulling_over": "{{name}} is pulling over.",
+      "sendRegroup": "Call regroup",
+      "sendPullingOver": "I'm pulling over",
+      "sentRegroup": "Regroup sent to the group",
+      "sentPullingOver": "The group knows you're pulling over",
+      "notSent": "Not sent — you're not connected to the group."
     }
   }
 }

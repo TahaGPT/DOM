@@ -1,0 +1,29 @@
+# RG-23 — Convoy gap alerts (F4.5): a bot falls behind → one spoken alert + caption + marker; signal lost is its own state.
+# Needs: a LIVE ride with 4 bot riders sharing (dev build), this device as the Sweep, and RideMode open on the convoy panel.
+# The dev bot commands (dom://dev/bot/...) are not built yet: until then the host device or a script moves the bots.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-23
+---
+- launchApp
+- openLink: 'dom://r/${RIDE_CODE}'
+- tapOn:
+    id: open-convoy
+- assertVisible:
+    id: live-pill
+# bot 2 drops 1.5 km back (host/script) → within ~25 s the Sweep hears and sees it once
+- extendedWaitUntil:
+    visible: '.*km behind.*'
+    timeout: 60000
+- assertVisible:
+    id: rider-${BOT2_ID}-behind
+# bot 4 goes silent → "Signal lost", and no "behind" alert for that bot
+- extendedWaitUntil:
+    visible: 'Signal lost'
+    timeout: 90000
+- assertNotVisible: '.*Bot 4.* km behind.*'
+# Regroup from the convoy screen reaches the others
+- tapOn:
+    id: ping-regroup
+- assertVisible: 'Regroup sent to the group'

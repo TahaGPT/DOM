@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import type { RiderMap } from './subscriber';
 
 export type EndReason = 'user' | 'expired' | 'ride_ended' | 'left' | 'signed_out';
+export type PingKind = 'regroup' | 'regroup_cancel' | 'pulling_over';
+export const PING_KINDS: PingKind[] = ['regroup', 'regroup_cancel', 'pulling_over'];
 export type ShareStatus = 'off' | 'starting' | 'on' | 'reconnecting';
 
 export type ConvoyState = {
@@ -16,10 +18,12 @@ export type ConvoyState = {
   sharers: string[];
   riders: RiderMap;
   ended: { eventId: string; title: string; reason: EndReason } | null;
+  /** the latest Regroup / pulling-over ping from someone else */
+  ping: { kind: PingKind; fromId: string; at: number } | null;
 };
 
 export const initialConvoyState: ConvoyState = {
-  status: 'off', eventId: null, eventTitle: '', startedAt: null, expiresAt: null, lastSentAt: null, sharers: [], riders: {}, ended: null,
+  status: 'off', eventId: null, eventTitle: '', startedAt: null, expiresAt: null, lastSentAt: null, sharers: [], riders: {}, ended: null, ping: null,
 };
 
 export const useConvoy = create<ConvoyState>(() => initialConvoyState);

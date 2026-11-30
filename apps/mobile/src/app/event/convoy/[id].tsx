@@ -9,7 +9,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { haversineMeters } from '@dom/engine/geo';
 import { useTheme } from '@/design/theme';
-import { AppText, Card, EmptyState, ErrorState, Skeleton, StatusPill } from '@/design/components';
+import { AppText, Button, Card, EmptyState, ErrorState, Skeleton, StatusPill, useToast } from '@/design/components';
+import { convoy } from '@/features/convoy';
 import { useCurrentLocation } from '@/sim/sensors';
 import { useSession } from '@/features/auth/session';
 import { isSharing, useConvoy } from '@/features/convoy/convoyStore';
@@ -30,6 +31,7 @@ export default function ConvoyScreen() {
   const { t } = useTranslation();
   const { colors: c, space } = useTheme();
   const uid = useSession((s) => s.userId);
+  const toast = useToast();
   const sharing = useConvoy((s) => isSharing(s) && s.eventId === id);
   const sharers = useConvoy((s) => s.sharers);
   const positions = useConvoy((s) => s.riders);
@@ -101,6 +103,10 @@ export default function ConvoyScreen() {
           {sharing && (
             <>
               {mine.status === 'permission-denied' && <StatusPill tone="sos" icon="error" label={t('convoy.locationOff')} />}
+              <View style={{ flexDirection: 'row', gap: space[2] }}>
+                <Button testID="ping-regroup" label={t('convoy.ping.sendRegroup')} variant="secondary" onPress={() => toast.show({ message: t(convoy.sendPing('regroup') ? 'convoy.ping.sentRegroup' : 'convoy.ping.notSent'), tone: 'info' })} />
+                <Button testID="ping-pulling-over" label={t('convoy.ping.sendPullingOver')} variant="secondary" onPress={() => toast.show({ message: t(convoy.sendPing('pulling_over') ? 'convoy.ping.sentPullingOver' : 'convoy.ping.notSent'), tone: 'info' })} />
+              </View>
               <ConvoyMap riders={mapRiders} fallbackCenter={event.meet ?? { lat: 33.6844, lng: 73.0479 }} />
               <View style={{ gap: space[2] }} testID="convoy-list">
                 <AppText variant="label" tone="text2" accessibilityLiveRegion="polite">{t('convoy.sharingCount', { n: sharers.length })}</AppText>
