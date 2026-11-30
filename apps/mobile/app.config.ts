@@ -80,6 +80,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         isAndroidForegroundServiceEnabled: true,
       },
     ],
+    // F4.3: scanning the host's ride check-in code (no microphone)
+    ['expo-camera', { cameraPermission: 'DOM uses the camera only to scan the ride host’s check-in code.', recordAudioAndroid: false, microphonePermission: false }],
     'expo-sqlite',
     'expo-localization',
     'expo-secure-store',

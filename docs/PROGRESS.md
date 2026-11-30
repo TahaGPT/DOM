@@ -29,12 +29,12 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 1 — Foundation | 7 | 0 | 7 | 0 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 8 | 0 | 🚧 |
-| 4 — Group Rides & Convoy | 6 | 0 | 2 | 4 | 🚧 |
+| 4 — Group Rides & Convoy | 6 | 0 | 3 | 3 | 🚧 |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **26** | **25** | |
+| **Total** | **51** | **0** | **27** | **24** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -153,10 +153,20 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Hosted ✅ 2026-11-30:** migration `20261130000002` applied, `push-fanout` redeployed, Worker live (`/r/CODE`). Checked from outside: signed-out visitors get only the share card (private/unknown codes → "Ride not found", 404); `rsvp`, `discover_events`, `promote_waitlist` and `push-fanout` refuse them.
   - **Still open:** deferred deep link (needs a store listing); generated OG image per ride (uses the cover or the DOM image instead); RG-20 on a device; R7 timing.
 
+- [ ] 🚧 [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
+  - **Built 2026-11-30 (on `main`):**
+    - ride-day lobby (from 60 min before): Here · On the way · Not checked in, with counts; ▲ LEAD / ▼ SWEEP as words;
+    - auto check-in within 150 m (shared GPS hub), host's rotating QR + rider scanner (`expo-camera`), host "Mark here";
+    - "On my way" with minutes; host Options per rider (Lead, Sweep, mark, remove); Start ride from 15 min early, naming who's missing;
+    - migration `20261130000003_checkin_roles.sql`: all rules in the database (200 m check, time window, QR code signed with a per-ride secret and valid about 2 minutes, one Lead + one Sweep, leaving clears role/check-in);
+    - `push-fanout` kind `ride_started` (host only, live ride, checked-in riders).
+    - Tests: 9 app, 24 pgTAP, 1 function. Verified in Chrome with a simulated position: rider arrives → auto check-in; host QR → Sweep → "Start anyway?" names the missing rider → live.
+  - **Still open:** hosted migration + `push-fanout` redeploy; background geofencing with the app closed (development build); live online presence (the list refreshes every 10 s); marshals (Crew, F7.3); camera scan and RG-21 on a device.
+
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Continue Phase 4 with F4.3 (check-in and ride roles).
+3. Deploy F4.3, then continue Phase 4 with F4.4 (live convoy sharing).
 
 ## ⬜ To do
 
@@ -169,7 +179,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
-- [ ] [F4.3 Check-in & ride roles](phases/phase-4-group-rides-convoy/F4.3-checkin-ride-roles.md) — RG-21
 - [ ] [F4.4 Live convoy sharing](phases/phase-4-group-rides-convoy/F4.4-live-convoy-sharing.md) — RG-22
 - [ ] [F4.5 Convoy engine, gap alerts & regroup](phases/phase-4-group-rides-convoy/F4.5-convoy-engine-gap-alerts.md) — RG-23
 - [ ] [F4.6 Quick messages](phases/phase-4-group-rides-convoy/F4.6-quick-messages.md) — RG-45 · *new 2026-11-28*
@@ -269,3 +278,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-11-30 | F4.1 deployed to the hosted project: events migration + `push-fanout`; access rules checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.2 Discover, RSVP & share built on `main`: Discover + My rides, ride page with sticky RSVP bar, waitlist/approval rules in the database, host approvals, calendar + reminders, offline RSVP, `/r/CODE` share page on the Cloudflare Worker. Tests: unit 22, pgTAP 24 (DB total 164), functions 3, live 2. Verified host → rider flow in Chrome against the local database. | Claude (AI-assisted, disclosed) |
 | 2026-11-30 | F4.2 deployed: migration `20261130000002` on the hosted project, `push-fanout` redeployed, `/r/CODE` share page live on Cloudflare; access rules checked from outside. | Claude (AI-assisted, disclosed) |
+| 2026-11-30 | F4.3 Check-in & ride roles built on `main`: ride-day lobby, auto/QR/manual check-in, Lead/Sweep, Start ride with missing-rider names, `ride_started` notification. Tests: unit 9, pgTAP 24 (DB total 188), functions 1. Fixed on the way: lobby said “Turn on location” while GPS was still starting, and offered the host their own QR scanner. Verified rider and host flows in Chrome against the local database. | Claude (AI-assisted, disclosed) |

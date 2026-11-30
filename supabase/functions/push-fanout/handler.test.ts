@@ -14,6 +14,7 @@ function deps(over: Partial<FanoutDeps> = {}) {
     getUpdates: async () => [{ id: U1, body: 'Meeting point moved to Shell' }],
     getAudience: async () => ['host', 'r1', 'r2'],
     tokensFor: async () => ['T1', 'T2', 'T1'],
+    checkedIn: async () => ['host', 'r1'],
     attendeeStatus: async (_e, ids) => ids.map((userId) => ({ userId, status: 'going', updatedAt: new Date(1_000_000).toISOString() })),
     displayName: async () => 'Ali',
     now: () => 1_000_000 + 30_000,
@@ -73,4 +74,17 @@ test('RSVP notices are only sent when the database agrees they are true', async 
   await handleFanout(post({ kind: 'rsvp_request', eventId: EV }, 'Bearer rider'), pending.d);
   assert.deepEqual(askedFor, ['host']);
   assert.match(pending.sent[0]!.body, /^Ali asked to join/);
+});
+
+test('ride_started: host only, only once live, only to checked-in riders', async () => {
+  const live = { getEvent: async () => ({ hostId: 'host', title: 'Murree run', status: 'live' }) };
+  let asked: string[] = [];
+  const ok = deps({ ...live, tokensFor: async (ids) => ((asked = ids), ['T9']) });
+  await handleFanout(post({ kind: 'ride_started', eventId: EV }), ok.d);
+  assert.deepEqual(asked, ['r1']);
+  assert.match(ok.sent[0]!.body, /started/);
+  assert.equal((await handleFanout(post({ kind: 'ride_started', eventId: EV }, 'Bearer rider'), deps(live).d)).status, 403);
+  const early = deps({ getEvent: async () => ({ hostId: 'host', title: 'Murree run', status: 'published' }) });
+  assert.equal((await handleFanout(post({ kind: 'ride_started', eventId: EV }), early.d)).status, 409);
+  assert.equal(early.sent.length, 0);
 });

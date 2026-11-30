@@ -1,0 +1,33 @@
+# RG-21 — Ride-day lobby (F4.3): far away → walk into the geofence → auto check-in; roles; start with a missing rider.
+# Needs: a published ride starting in about 10 minutes with meeting point ${MEET_LAT},${MEET_LNG}, hosted by rider 1
+# (+92 300 0000001). Run signed in as rider 2 (+92 300 0000002, RSVP "Going"). Host steps are on a 2nd device.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-21
+---
+- launchApp
+- openLink: 'dom://r/${RIDE_CODE}'
+- tapOn:
+    id: open-lobby
+- assertVisible:
+    id: my-checkin
+# about 2.4 km north of the meeting point
+- setLocation:
+    latitude: ${FAR_LAT}
+    longitude: ${MEET_LNG}
+- assertVisible: '.*km away.*'
+- setLocation:
+    latitude: ${MEET_LAT}
+    longitude: ${MEET_LNG}
+- extendedWaitUntil:
+    visible:
+      id: checked-in
+    timeout: 30000
+- assertVisible: '.*Here \(1\).*'
+# Host device: Options → Make Sweep on rider 2 → Start ride → the dialog names missing riders → Start anyway
+- extendedWaitUntil:
+    visible:
+      id: ride-live
+    timeout: 120000
+- assertVisible: '▼ SWEEP'

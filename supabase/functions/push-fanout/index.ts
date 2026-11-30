@@ -12,8 +12,8 @@ Deno.serve((req) =>
       return error ? null : (data.user?.id ?? null);
     },
     async getEvent(eventId) {
-      const { data } = await sb.from('events').select('host_id, title').eq('id', eventId).maybeSingle();
-      return data ? { hostId: String(data.host_id), title: String(data.title) } : null;
+      const { data } = await sb.from('events').select('host_id, title, status').eq('id', eventId).maybeSingle();
+      return data ? { hostId: String(data.host_id), title: String(data.title), status: String(data.status) } : null;
     },
     async getUpdates(eventId, ids) {
       const { data } = await sb.from('event_updates').select('id, body').eq('event_id', eventId).in('id', ids);
@@ -27,6 +27,10 @@ Deno.serve((req) =>
       if (userIds.length === 0) return [];
       const { data } = await sb.from('push_tokens').select('token').in('user_id', userIds);
       return (data ?? []).map((r) => String(r.token));
+    },
+    async checkedIn(eventId) {
+      const { data } = await sb.from('event_attendees').select('user_id').eq('event_id', eventId).in('status', ['going', 'maybe']).not('checked_in_at', 'is', null);
+      return (data ?? []).map((r) => String(r.user_id));
     },
     async attendeeStatus(eventId, userIds) {
       if (userIds.length === 0) return [];

@@ -2,7 +2,7 @@
 
 > **2026-11-29:** Humna built F1.3–F3.8 (PRs #1–#12), and a full code review fixed 33 bugs in them. Read **[REVIEW_2026-11-29.md](REVIEW_2026-11-29.md)** first. It lists what changed and what still needs devices and people. Deploying the live page: **[DEPLOY_LIVE.md](DEPLOY_LIVE.md)**.
 >
-> **2026-11-30:** F4.1 (create and manage group rides) was rebuilt on `main` from the spec. The F4.1 commit on `humna-dev` is **superseded; don't merge it.** F4.2 (discover, RSVP, share) is also built on `main`. Start a fresh branch from the latest `main` for the next feature (F4.3).
+> **2026-11-30:** F4.1 (create and manage group rides) was rebuilt on `main` from the spec. The F4.1 commit on `humna-dev` is **superseded; don't merge it.** F4.2 (discover, RSVP, share) and F4.3 (check-in, ride roles) are also built on `main`. Start a fresh branch from the latest `main` for the next feature (F4.4).
 >
 > **Before continuing on `humna-dev`:**
 > 1. Run `git pull origin main` (expect small conflicts in `HelpCircleFlow`, the locales and `sign-in.tsx`).

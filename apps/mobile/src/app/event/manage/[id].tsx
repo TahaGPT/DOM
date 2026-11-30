@@ -11,7 +11,7 @@ import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, EmptyState, ErrorState, ListItem, SegmentedControl, Skeleton, StatusPill, TextField, useToast, blockedBy } from '@/design/components';
 import { useRideStore } from '@/features/ride/rideStore';
 import { Header } from '@/features/shell/Header';
-import { cancelRide, classifyEventError, getEvent, listAttendees, listUpdates, postUpdate, setLive, shareLink, toDraft } from '@/features/events/api';
+import { cancelRide, classifyEventError, getEvent, listAttendees, listUpdates, postUpdate, endEvent, shareLink, toDraft } from '@/features/events/api';
 import { useCreateRide } from '@/features/events/createStore';
 import { decide } from '@/features/events/rsvp';
 import { formatWhen } from '@/features/events/editDiff';
@@ -105,10 +105,10 @@ export default function ManageRide() {
     }
   };
 
-  const toggleLive = async (live: boolean) => {
+  const endRide = async () => {
     if (!event) return;
     try {
-      await setLive(event.id, live);
+      await endEvent(event.id);
       await reload();
     } catch (e) {
       toast.show({ message: t(`events.errors.${classifyEventError(e)}`), tone: 'error' });
@@ -216,8 +216,8 @@ export default function ManageRide() {
             <View style={{ gap: space[3] }}>
               {event.status === 'cancelled' && <StatusPill tone="sos" icon="error" label={t('events.manage.wasCancelled', { reason: event.cancelReason ?? '—' })} />}
               {active && <Button testID="edit-ride" label={t('events.manage.edit')} variant="secondary" fullWidth icon="route" onPress={edit} />}
-              {event.status === 'published' && <Button testID="start-ride" label={t('events.manage.start')} fullWidth onPress={() => void toggleLive(true)} />}
-              {event.status === 'live' && <Button testID="end-ride" label={t('events.manage.end')} variant="secondary" fullWidth onPress={() => void toggleLive(false)} />}
+              {active && <Button testID="open-lobby" label={t('events.lobby.open')} icon="location" fullWidth onPress={() => router.push(`/event/lobby/${event.id}`)} />}
+              {event.status === 'live' && <Button testID="end-ride" label={t('events.manage.end')} variant="secondary" fullWidth onPress={() => void endRide()} />}
               {active && <Button testID="share" label={t('events.share.button')} variant="secondary" fullWidth icon="convoy" onPress={() => void Share.share({ message: t('events.share.message', { title: event.title, code: event.shareCode, link: shareLink(event.shareCode) }) })} />}
               {active && <Button testID="cancel-ride" label={t('events.manage.cancel')} variant="danger" fullWidth onPress={() => setConfirmCancel(true)} />}
               <EventPreview draft={toDraft(event)} status={event.status} />

@@ -203,8 +203,9 @@ export async function cancelRide(eventId: string, reason: string): Promise<{ not
   return postUpdate(eventId, reason.trim() ? `Ride cancelled: ${reason.trim()}` : 'Ride cancelled', 'system');
 }
 
-export async function setLive(eventId: string, live: boolean): Promise<void> {
-  const { error } = await getSupabase().from('events').update({ status: live ? 'live' : 'ended' }).eq('id', eventId);
+/** Starting a ride goes through `startRide` in lobby.ts (it enforces the start window). */
+export async function endEvent(eventId: string): Promise<void> {
+  const { error } = await getSupabase().from('events').update({ status: 'ended' }).eq('id', eventId);
   if (error) throw error;
 }
 

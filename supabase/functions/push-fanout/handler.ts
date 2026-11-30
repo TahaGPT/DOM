@@ -5,15 +5,18 @@
  *   rsvp_promoted  { eventId, userIds[] }    any rider; each target must have become 'going' in the last 2 minutes
  *   rsvp_decision  { eventId, userIds[] }    host only; each target gets its current status (going/waitlist/declined)
  *   rsvp_request   { eventId }               the caller must be 'pending'; notifies the host
+ *   ride_started   { eventId }               host only, ride must be live → checked-in riders (F4.3)
  * One message per device token, de-duplicated. Returns how many devices Expo accepted.
  */
 export type FanoutDeps = {
   userIdFor: (authorization: string) => Promise<string | null>;
-  getEvent: (eventId: string) => Promise<{ hostId: string; title: string } | null>;
+  getEvent: (eventId: string) => Promise<{ hostId: string; title: string; status?: string } | null>;
   getUpdates: (eventId: string, ids: string[]) => Promise<{ id: string; body: string }[]>;
   /** user ids with status going/maybe */
   getAudience: (eventId: string) => Promise<string[]>;
   tokensFor: (userIds: string[]) => Promise<string[]>;
+  /** user ids who have checked in on ride day */
+  checkedIn: (eventId: string) => Promise<string[]>;
   /** current RSVP rows for these users (status + when it last changed) */
   attendeeStatus: (eventId: string, userIds: string[]) => Promise<{ userId: string; status: string; updatedAt: string }[]>;
   displayName: (userId: string) => Promise<string>;
@@ -40,7 +43,7 @@ export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Resp
   } catch {
     return json(400, { error: 'invalid_json' });
   }
-  const kinds = ['event_update', 'rsvp_promoted', 'rsvp_decision', 'rsvp_request'];
+  const kinds = ['event_update', 'rsvp_promoted', 'rsvp_decision', 'rsvp_request', 'ride_started'];
   if (!kinds.includes(String(body.kind))) return json(400, { error: 'unknown_kind' });
   const eventId = String(body.eventId ?? '');
   if (!UUID.test(eventId)) return json(400, { error: 'invalid_request' });
@@ -58,6 +61,13 @@ export async function handleFanout(req: Request, deps: FanoutDeps): Promise<Resp
     : [];
   const nowMs = deps.now ? deps.now() : Date.now();
 
+  if (body.kind === 'ride_started') {
+    if (event.hostId !== uid) return json(403, { error: 'not_host' });
+    if (event.status !== 'live') return json(409, { error: 'not_live' });
+    const here = (await deps.checkedIn(eventId)).filter((u) => u !== uid);
+    if (here.length === 0) return json(200, { sent: 0, devices: 0 });
+    return pushTo(here, 'The ride has started. Ride safe!');
+  }
   if (body.kind === 'rsvp_promoted') {
     const rows = await deps.attendeeStatus(eventId, targets);
     const fresh = rows.filter((r) => r.status === 'going' && nowMs - Date.parse(r.updatedAt) < 2 * 60_000).map((r) => r.userId);

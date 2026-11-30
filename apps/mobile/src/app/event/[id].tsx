@@ -14,6 +14,7 @@ import { useSession } from '@/features/auth/session';
 import { getEvent, listAttendees, listUpdates, toDraft } from '@/features/events/api';
 import { addToCalendar, calendarPayload } from '@/features/events/calendar';
 import { formatWhen } from '@/features/events/editDiff';
+import { lobbyOpen } from '@/features/events/lobby';
 import { EventPreview } from '@/features/events/EventPreview';
 import { classifyRsvpError, fetchStats, rsvpBar, setRsvp, type RsvpChoice, type RsvpStats } from '@/features/events/rsvp';
 import { shareUrl } from '@/features/events/share';
@@ -137,6 +138,10 @@ export default function EventDetailScreen() {
               <Button testID="add-calendar" label={t('events.calendar.add')} variant="secondary" icon="calendar" onPress={() => void calendar()} />
               <Button testID="share" label={t('events.share.button')} variant="secondary" icon="convoy" onPress={share} />
             </View>
+
+            {lobbyOpen(event) && ['host', 'going', 'maybe'].includes(stats.myStatus) && (
+              <Button testID="open-lobby" label={t('events.lobby.open')} icon="location" fullWidth onPress={() => router.push(`/event/lobby/${event.id}`)} />
+            )}
 
             <AppText variant="label" tone="text2" testID="going-count">
               {t('events.page.counts', { going: stats.going, maybe: stats.maybe })}
