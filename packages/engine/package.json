@@ -9,7 +9,8 @@
     "./geo": "./src/geo.ts",
     "./ride": "./src/ride/index.ts",
     "./crash": "./src/crash/index.ts",
-    "./fixtures/*": "./fixtures/*"
+    "./fixtures/*": "./fixtures/*",
+    "./convoy": "./src/convoy/index.ts"
   },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
