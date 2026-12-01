@@ -1785,7 +1785,8 @@
       }
     },
     "autoWorkshop": "Auto workshop: may also repair bikes",
-    "clinicNote": "Clinic: may not treat emergencies"
+    "clinicNote": "Clinic: may not treat emergencies",
+    "you": "You"
   },
   "parking": {
     "title": "Find my bike",

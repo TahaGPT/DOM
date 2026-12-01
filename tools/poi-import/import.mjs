@@ -23,10 +23,19 @@ const queryFor = (bbox) => `[out:json][timeout:240];area["ISO3166-1"="PK"]["boun
  nwr["name"~"puncture|tyre|tire|پنکچر|ٹائر",i][!"amenity"](area.pk)(${bbox});
 );out center meta;`;
 
-async function overpass(bbox) {
+async function overpass(bbox, maxAttempts = 8) {
   // Overpass is shared and often busy (429/502/503/504): try a few times with a growing pause
-  for (let attempt = 1; attempt <= 8; attempt++) {
-    const res = await fetch(OVERPASS, { method: 'POST', headers: { 'user-agent': 'dom-poi-import/0.1', accept: 'application/json' }, body: new URLSearchParams({ data: queryFor(bbox) }) });
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let res;
+    try {
+      res = await fetch(OVERPASS, { method: 'POST', headers: { 'user-agent': 'dom-poi-import/0.1', accept: 'application/json' }, body: new URLSearchParams({ data: queryFor(bbox) }) });
+    } catch (e) {
+      // the shared server can take longer than Node waits for a reply: that is a retry, then a smaller area, not a crash
+      console.error(`  no answer for ${bbox} (${e.cause?.code ?? e.message}), attempt ${attempt}/${maxAttempts}`);
+      if (attempt === maxAttempts) throw e;
+      await sleep(attempt * 5000);
+      continue;
+    }
     if (res.ok) {
       const body = await res.json();
       // Overpass reports a timeout or memory limit as 200 + a remark: an incomplete tile must not pass as a finished one
@@ -40,6 +49,23 @@ async function overpass(bbox) {
     await sleep(attempt * 10000);
   }
   throw new Error('Overpass stayed busy');
+}
+
+/** One area; if the server cannot answer for it (too big), ask for its four quarters and combine them. */
+async function collect(bbox, depth = 0) {
+  const [s, w, n, e] = bbox.split(',').map(Number);
+  try {
+    return toPlaces(await overpass(bbox, depth === 0 ? 3 : 4));
+  } catch (err) {
+    if (depth >= 2) throw err;
+    console.error(`  splitting ${bbox} into four`);
+    const ms = (s + n) / 2;
+    const mw = (w + e) / 2;
+    const parts = [[s, w, ms, mw], [s, mw, ms, e], [ms, w, n, mw], [ms, mw, n, e]].map((b) => b.map((x) => x.toFixed(3)).join(','));
+    const all = [];
+    for (const p of parts) all.push(...(await collect(p, depth + 1)));
+    return dedupe(all);
+  }
 }
 
 function toPlaces(elements) {
@@ -84,7 +110,7 @@ if (flag('pakistan')) {
       const bbox = `${s.toFixed(2)},${w.toFixed(2)},${Math.min(s + STEP, 37.2).toFixed(2)},${Math.min(w + STEP, 77.9).toFixed(2)}`;
       const name = `${out}/tile-${s}_${w.toFixed(1)}`;
       if (existsSync(`${name}.done`)) continue; // a re-run resumes where the last one stopped
-      const places = toPlaces(await overpass(bbox));
+      const places = await collect(bbox);
       console.log(`tile ${bbox}: ${places.length}`, tally(places));
       if (places.length > 0) writeFileSync(`${name}.sql`, sqlFor(places));
       n++;
@@ -102,7 +128,7 @@ if (!bbox || bbox.split(',').length !== 4) {
   console.error('usage: import.mjs --bbox=south,west,north,east [--dry-run | --sql=FILE]   or   --pakistan --out=DIR');
   process.exit(2);
 }
-const places = toPlaces(await overpass(bbox));
+const places = await collect(bbox);
 console.log(`${places.length} places`, tally(places));
 if (flag('dry-run')) process.exit(0);
 if (arg('sql')) {

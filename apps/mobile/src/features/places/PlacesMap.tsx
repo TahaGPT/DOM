@@ -8,7 +8,7 @@ export function PlacesMap({ places, origin }: { places: Place[]; origin: { lat: 
   const { t } = useTranslation();
   const markers = useMemo<MapRider[]>(
     () => [
-      { id: 'me', label: t('convoy.you'), lat: origin.lat, lng: origin.lng, me: true, stale: false },
+      { id: 'me', label: t('places.you'), lat: origin.lat, lng: origin.lng, me: true, stale: false },
       ...places.map((p, i) => ({ id: p.id, label: String(i + 1), lat: p.lat, lng: p.lng, me: false, stale: false })),
     ],
     [places, origin.lat, origin.lng, t],
