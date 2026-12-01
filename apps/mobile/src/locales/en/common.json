@@ -2212,5 +2212,10 @@
         "why": "A bulge, cut or blowout means the tyre can fail without warning."
       }
     }
+  },
+  "maps": {
+    "view": "Map view",
+    "road": "Road",
+    "satellite": "Satellite"
   }
 }

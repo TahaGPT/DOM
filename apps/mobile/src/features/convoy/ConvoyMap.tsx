@@ -2,14 +2,15 @@
  * Riders on a map (F4.4). Same WebView MapLibre approach as the ride wizard. The list beside it carries the same
  * information in words, so the map is hidden from screen readers. Names are written with textContent (never HTML).
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { config } from '@/lib/env';
 import { useTheme } from '@/design/theme';
 import { AppText } from '@/design/components';
-import { styleUrl } from '@/features/events/MapPicker';
+import { BaseMapToggle } from '@/features/maps/BaseMapToggle';
+import { getBaseMap, setBaseMap, styleUrl, type BaseMap } from '@/features/maps/baseMap';
 import type { LatLng } from '@/features/events/types';
 
 export type MapRider = LatLng & { id: string; label: string; me: boolean; stale: boolean };
@@ -31,6 +32,7 @@ window.update=function(riders){
  Object.keys(marks).forEach(k=>{if(!seen[k]){marks[k].remove();delete marks[k];}});
  if(!fitted&&riders.length){fitted=true;if(riders.length===1)map.jumpTo({center:[riders[0].lng,riders[0].lat],zoom:14});else{const b=new maplibregl.LngLatBounds();riders.forEach(r=>b.extend([r.lng,r.lat]));map.fitBounds(b,{padding:48,maxZoom:15,duration:0});}}
 };
+window.setBase=function(u){map.setStyle(u,{diff:false});};
 map.on('load',()=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('ready'));
 </script></body></html>`;
 }
@@ -40,9 +42,15 @@ export function ConvoyMap({ riders, fallbackCenter, height = 260 }: { riders: Ma
   const { colors: c, radius, space } = useTheme();
   const ref = useRef<WebView<object>>(null);
   const ready = useRef(false);
+  const [base, setBase] = useState<BaseMap>(() => getBaseMap());
   // build once: re-rendering the page would reset the map
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => buildConvoyHtml({ styleUrl: styleUrl(config.maptilerKey), brand: c.brand, ink: c.info, center: fallbackCenter }), []);
+  const html = useMemo(() => buildConvoyHtml({ styleUrl: styleUrl(config.maptilerKey, base), brand: c.brand, ink: c.info, center: fallbackCenter }), []);
+  const changeBase = (b: BaseMap) => {
+    setBase(b);
+    setBaseMap(b);
+    if (ready.current) ref.current?.injectJavaScript(`window.setBase(${JSON.stringify(styleUrl(config.maptilerKey, b))});true;`);
+  };
   const state = JSON.stringify(riders);
 
   useEffect(() => {
@@ -62,8 +70,11 @@ export function ConvoyMap({ riders, fallbackCenter, height = 260 }: { riders: Ma
     ref.current?.injectJavaScript(`window.update(${state});true;`);
   };
   return (
-    <View testID="convoy-map" style={{ height, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: c.border }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <WebView<object> ref={ref} originWhitelist={['*']} source={{ html }} onMessage={onMessage} javaScriptEnabled style={{ backgroundColor: c.surface }} />
+    <View style={{ gap: 8 }}>
+      <BaseMapToggle value={base} onChange={changeBase} testID="convoy-base-map" />
+      <View testID="convoy-map" style={{ height, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: c.border }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <WebView<object> ref={ref} originWhitelist={['*']} source={{ html }} onMessage={onMessage} javaScriptEnabled style={{ backgroundColor: c.surface }} />
+      </View>
     </View>
   );
 }
