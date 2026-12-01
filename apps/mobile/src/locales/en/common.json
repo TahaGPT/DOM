@@ -2044,7 +2044,6 @@
     "exportRides": "Share my rides (CSV)",
     "exportBike": "Share my bike costs (CSV)",
     "exportNone": "Nothing to export yet.",
-    "phoneOnly": "Fuel and service costs are saved on this phone only.",
-    "simNote": "Simulated rides are not counted."
+    "phoneOnly": "Fuel and service costs are saved on this phone only."
   }
 }

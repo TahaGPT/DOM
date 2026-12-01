@@ -37,7 +37,6 @@ export default function StatsScreen() {
           <AppText variant="h2">{t('stats.allTime')}</AppText>
           <AppText variant="body" testID="stats-alltime">{`${t('stats.km', { n: km(period.allTime.distanceM) })} · ${t('stats.hours', { n: hours(period.allTime.movingS) })} · ${t('stats.ridesN', { count: period.allTime.rides })}`}</AppText>
           <AppText variant="body" tone="text2" testID="stats-longest">{`${t('stats.longest')}: ${t('stats.km', { n: km(period.longestM) })}`}</AppText>
-          <AppText variant="caption" tone="text3">{t('stats.simNote')}</AppText>
         </Card>
 
         <Card style={{ gap: space[3] }}>
