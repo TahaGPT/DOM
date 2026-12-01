@@ -579,10 +579,10 @@
           "hint": "Swipe up to hear the nearest petrol pump or charger. Swipe up again within 5 seconds to go.",
           "confirmed": "Nice — that's Find fuel"
         },
-        "help": {
-          "title": "Quick help",
-          "hint": "Double-tap to send a non-urgent stop alert (puncture or fuel).",
-          "confirmed": "Nice — that's Quick help"
+        "status": {
+          "title": "Hear your status",
+          "hint": "Double-tap anywhere to hear your speed and your group's position.",
+          "confirmed": "Nice — that's Hear your status"
         },
         "summary": {
           "title": "Ride Summary",
@@ -669,10 +669,10 @@
           "rainSuggestion": "Rain likely during your ride.",
           "turnOnRainLock": "Turn on rain lock"
         },
-        "voice": {
-          "title": "Voice / Mute",
-          "hint": "Swipe sideways to toggle spoken group updates.",
-          "confirmed": "Nice — that's Voice"
+        "panels": {
+          "title": "Switch panels",
+          "hint": "Swipe sideways to move between stats, convoy and map.",
+          "confirmed": "Nice — that's Switch panels"
         },
         "sos": {
           "title": "SOS",

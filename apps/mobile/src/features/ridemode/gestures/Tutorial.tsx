@@ -22,8 +22,8 @@ export type TutorialCardSpec = {
 export const TUTORIAL_CARDS: readonly TutorialCardSpec[] = [
   { id: 'regroup', icon: 'convoy', arrow: '↓' },
   { id: 'quickFind', icon: 'fuel', arrow: '↑' },
-  { id: 'help', icon: 'mechanic', arrow: '2×' },
-  { id: 'voice', icon: 'live', arrow: '↔' },
+  { id: 'status', icon: 'live', arrow: '2×' },
+  { id: 'panels', icon: 'route', arrow: '↔' },
   { id: 'sos', icon: 'sos', arrow: '3s' },
 ];
 
