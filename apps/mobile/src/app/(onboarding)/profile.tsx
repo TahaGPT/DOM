@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Avatar, Button, TextField } from '@/design/components';
 import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
+import { useSession } from '@/features/auth/session';
+import { formatNational, nationalDigits, parsePkMobile } from '@/features/auth/phone';
 import { updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
 
 export default function OnboardingProfile() {
@@ -20,6 +22,10 @@ export default function OnboardingProfile() {
   const [city, setCity] = useState(draft.city);
   const [avatarUri, setAvatarUri] = useState<string | null>(draft.avatarUri);
   const [error, setError] = useState<string | null>(null);
+  // riders who signed in with a phone number already have one on file; everyone else is asked (and may skip)
+  const hasLoginPhone = useSession((s) => !!s.phone);
+  const [ownDigits, setOwnDigits] = useState(draft.ownPhoneDigits);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   async function pickPhoto() {
     try {
@@ -44,8 +50,13 @@ export default function OnboardingProfile() {
       setError(t('onboarding.profile.nameRequired'));
       return;
     }
+    if (!hasLoginPhone && ownDigits && !parsePkMobile(ownDigits).ok) {
+      setPhoneError(t('auth.phone.invalid'));
+      return;
+    }
     updateOnboardingDraft({
       displayName: trimmed,
+      ownPhoneDigits: hasLoginPhone ? '' : ownDigits,
       city: city.trim(),
       avatarUri,
       step: 'bike',
@@ -54,7 +65,7 @@ export default function OnboardingProfile() {
   }
 
   function handleBack() {
-    updateOnboardingDraft({ displayName, city, avatarUri, step: 'welcome' });
+    updateOnboardingDraft({ displayName, ownPhoneDigits: ownDigits, city, avatarUri, step: 'welcome' });
     router.back();
   }
 
@@ -101,6 +112,26 @@ export default function OnboardingProfile() {
               if (error) setError(null);
             }}
           />
+
+          {!hasLoginPhone && (
+            <TextField
+              testID="profile-phone-input"
+              label={t('onboarding.profile.phoneLabel')}
+              prefix="+92"
+              helper={t('onboarding.profile.phoneHelp')}
+              error={phoneError}
+              value={formatNational(ownDigits)}
+              placeholder={t('auth.phone.placeholder')}
+              keyboardType="phone-pad"
+              inputMode="tel"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              onChangeText={(v) => {
+                setOwnDigits(nationalDigits(v));
+                if (phoneError) setPhoneError(null);
+              }}
+            />
+          )}
 
           <TextField
             testID="profile-city-input"

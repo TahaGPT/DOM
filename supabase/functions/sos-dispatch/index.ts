@@ -73,13 +73,14 @@ Deno.serve((req) =>
     async getRiderProfile(uid): Promise<RiderProfile> {
       const { data: prof } = await admin
         .from('profiles')
-        .select('display_name, language')
+        .select('display_name, language, contact_phone')
         .eq('id', uid)
         .maybeSingle();
       const { data: authUser } = await admin.auth.admin.getUserById(uid);
       return {
         name: (prof?.display_name as string | undefined) ?? 'DOM Rider',
-        phone: authUser?.user?.phone ?? '',
+        // the login's own number (phone sign-in), else the one the rider typed in (email / Google sign-in)
+        phone: authUser?.user?.phone ? `+${String(authUser.user.phone).replace(/^\+/, '')}` : ((prof?.contact_phone as string | undefined) ?? ''),
         language: prof?.language === 'ur' ? 'ur' : 'en',
       };
     },

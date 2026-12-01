@@ -290,3 +290,16 @@ test('a failed SMS is recorded as failed, and bad ids or locations are refused',
   assert.equal((await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 95, lng: 73 } }), h.deps)).status, 400);
   assert.equal((await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33 } }), h.deps)).status, 400);
 });
+
+test('a rider with no number (email or Google sign-in) still gets a clean text: no blank number, and with a number it is shown', async () => {
+  const none = makeHarness();
+  none.deps.getRiderProfile = async () => ({ name: 'Ali', phone: '', language: 'en' });
+  await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33.68441, lng: 73.04792 } }), none.deps);
+  assert.match(none.smsSent[0]!.body, /Call Ali now\./);
+  assert.doesNotMatch(none.smsSent[0]!.body, /Call Ali: /);
+
+  const some = makeHarness();
+  some.deps.getRiderProfile = async () => ({ name: 'Ali', phone: '+923001234567', language: 'ur' });
+  await handle(post({ incident_id: INC1, type: 'crash', location: { lat: 33.68441, lng: 73.04792 } }), some.deps);
+  assert.match(some.smsSent[0]!.body, /Call Ali: \+923001234567\./);
+});

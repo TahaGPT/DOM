@@ -22,7 +22,8 @@ import {
   avatarUrl,
   type Profile,
 } from '@/features/garage/api';
-import { useSession } from '@/features/auth/session';
+import { setContactPhone, useSession } from '@/features/auth/session';
+import { formatNational, nationalDigits, parsePkMobile } from '@/features/auth/phone';
 
 export type ProfileEditProps = {
   onSaved: () => void;
@@ -34,6 +35,8 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
   const { t } = useTranslation();
   const { colors: c, space } = useTheme();
   const phone = useSession((s) => s.phone);
+  const [ownDigits, setOwnDigits] = useState('');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [displayName, setDisplayName] = useState('');
@@ -59,6 +62,7 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
         setBio(p?.bio ?? '');
         setUnits(p?.units ?? 'km');
         setIsPublic(p?.isPublic ?? false);
+        setOwnDigits(nationalDigits(p?.contactPhone ?? ''));
       })
       .catch(() => {/* ignore */})
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -90,6 +94,12 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
   const handleSave = useCallback(async () => {
     validateName();
     if (!displayName.trim()) return;
+    // riders with a phone login have their number on file already; others may add, change or clear theirs
+    const parsed = phone || !ownDigits ? null : parsePkMobile(ownDigits);
+    if (parsed && !parsed.ok) {
+      setPhoneError(t('auth.phone.invalid'));
+      return;
+    }
 
     setSaving(true);
     setSaveError(null);
@@ -97,7 +107,10 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
       if (localAvatarUri) {
         await uploadAvatar(localAvatarUri);
       }
-      await updateProfile({ displayName, city: city || null, bio: bio || null, units, isPublic });
+      const contactPhone = phone ? undefined : parsed && parsed.ok ? parsed.e164 : null;
+      await updateProfile({ displayName, city: city || null, bio: bio || null, units, isPublic, ...(contactPhone === undefined ? {} : { contactPhone }) });
+      const uid = useSession.getState().userId;
+      if (uid && contactPhone !== undefined) setContactPhone(uid, contactPhone);
       onSaved();
     } catch {
       setSaveError(t('profile.edit.saveError'));
@@ -105,7 +118,7 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
     } finally {
       setSaving(false);
     }
-  }, [displayName, city, bio, units, isPublic, localAvatarUri, onSaved, t, validateName]);
+  }, [displayName, city, bio, units, isPublic, localAvatarUri, ownDigits, phone, onSaved, t, validateName]);
 
   const avatarUri = localAvatarUri
     ? localAvatarUri
@@ -179,6 +192,26 @@ export function ProfileEdit({ onSaved, onCancel, testID }: ProfileEditProps) {
         maxLength={60}
         placeholder={t('profile.edit.cityPlaceholder')}
       />
+
+      {/* Own number: only for riders whose login has none; used only in emergency messages */}
+      {!phone && (
+        <TextField
+          testID={`${testID ?? 'profile-edit'}-phone`}
+          label={t('profile.edit.phone')}
+          prefix="+92"
+          helper={t('profile.edit.phoneHelp')}
+          error={phoneError}
+          value={formatNational(ownDigits)}
+          placeholder={t('auth.phone.placeholder')}
+          keyboardType="phone-pad"
+          inputMode="tel"
+          autoComplete="tel"
+          onChangeText={(v) => {
+            setOwnDigits(nationalDigits(v));
+            if (phoneError) setPhoneError(null);
+          }}
+        />
+      )}
 
       {/* Bio */}
       <TextField

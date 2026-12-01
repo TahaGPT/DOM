@@ -22,6 +22,8 @@ export default function HomeTab() {
   const { name, colors: c, space } = useTheme();
   const toast = useToast();
   const userId = useSession((s) => s.userId);
+  const hasNumber = useSession((s) => !!(s.phone ?? s.contactPhone));
+  const signedInOnboarded = useSession((s) => s.status === 'signedIn' && s.onboarded);
   const summary = useSetupSummary(userId);
   const stopOffer = useStopOffer(true);
 
@@ -99,6 +101,18 @@ export default function HomeTab() {
                     onPress={() => void enableNotifications()}
                   />
                 ) : null}
+              </View>
+            </View>
+          </Card>
+        ) : null}
+
+        {signedInOnboarded && !hasNumber ? (
+          <Card testID="add-number-card">
+            <View style={{ gap: space[2] }}>
+              <AppText variant="label" accessibilityRole="header">{t('shell.addNumberTitle')}</AppText>
+              <AppText variant="body" tone="text2">{t('shell.addNumberBody')}</AppText>
+              <View style={{ flexDirection: 'row' }}>
+                <Button testID="add-number-btn" label={t('shell.addNumber')} variant="secondary" onPress={() => router.push('/you/profile')} />
               </View>
             </View>
           </Card>

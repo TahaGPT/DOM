@@ -48,6 +48,8 @@ export type OnboardingDraft = {
   step: OnboardingStep;
   permissionIndex: number;
   displayName: string;
+  /** own mobile number, national digits (only asked when the login has no number) */
+  ownPhoneDigits: string;
   city: string;
   avatarUri: string | null;
   bike: BikeDraft | null;
@@ -66,6 +68,7 @@ export function createEmptyDraft(): OnboardingDraft {
     step: 'welcome',
     permissionIndex: 0,
     displayName: '',
+    ownPhoneDigits: '',
     city: '',
     avatarUri: null,
     bike: null,

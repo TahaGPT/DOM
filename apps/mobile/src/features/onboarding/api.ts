@@ -11,7 +11,8 @@ import { kv } from '@/lib/kv';
 import { isOnline } from '@/lib/netinfo';
 import { queue, registerQueueHandler } from '@/lib/queue';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
-import { markOnboarded, useSession } from '@/features/auth/session';
+import { markOnboarded, setContactPhone, useSession } from '@/features/auth/session';
+import { parsePkMobile } from '@/features/auth/phone';
 import { writeContactsCache } from '@/features/contacts/cache';
 import { clearOnboardingDraft, type BikeDraft, type EmergencyContactDraft, type OnboardingDraft } from './store';
 
@@ -25,6 +26,8 @@ type OnboardingSyncPayload = {
   bike?: BikeDraft | null;
   contacts?: EmergencyContactDraft[];
   displayName: string;
+  /** E.164, optional */
+  contactPhone?: string | null;
   city: string | null;
   crashDetectionEnabled: boolean;
   sensitivity: 'low' | 'medium' | 'high';
@@ -39,6 +42,8 @@ async function pushToSupabase(payload: OnboardingSyncPayload): Promise<void> {
     .update({
       display_name: payload.displayName.trim() || null,
       city: payload.city?.trim() || null,
+      // only written when given: a retry must never wipe a number saved from the profile screen
+      ...(payload.contactPhone ? { contact_phone: payload.contactPhone } : {}),
       onboarded_at: new Date().toISOString(),
     })
     .eq('id', payload.userId);
@@ -108,11 +113,20 @@ registerQueueHandler('onboarding.sync', async (item) => {
   await pushToSupabase(item.payload as OnboardingSyncPayload);
 });
 
+/** '' (skipped) → null; a valid Pakistani mobile → E.164; anything else → null (the screen checks before this). */
+export const ownPhoneE164 = (digits: string): string | null => {
+  const p = parsePkMobile(digits);
+  return p.ok ? p.e164 : null;
+};
+
 export async function completeOnboarding(userId: string, draft: OnboardingDraft): Promise<'synced' | 'queued'> {
   if (draft.bike) {
     kv.setJson(LOCAL_BIKE_KEY(userId), draft.bike);
   }
   kv.setJson(LOCAL_CONTACTS_KEY(userId), draft.contacts);
+  // available to emergency messages at once, even if the sync below has to wait for a connection
+  const ownPhone = ownPhoneE164(draft.ownPhoneDigits);
+  if (ownPhone) setContactPhone(userId, ownPhone);
   // The offline SOS fallback (native SMS composer) reads this encrypted cache: fill it now, before any sync.
   await writeContactsCache(
     userId,
@@ -138,6 +152,7 @@ export async function completeOnboarding(userId: string, draft: OnboardingDraft)
     bike: draft.bike,
     contacts: draft.contacts,
     displayName: draft.displayName.trim(),
+    contactPhone: ownPhoneE164(draft.ownPhoneDigits),
     city: draft.city.trim() || null,
     crashDetectionEnabled: draft.crashDetectionEnabled,
     sensitivity: draft.sensitivity,

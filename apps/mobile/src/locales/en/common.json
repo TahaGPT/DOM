@@ -200,7 +200,10 @@
     "settings": "Settings",
     "accountSection": "Account",
     "appearanceSection": "Appearance",
-    "developerSection": "Developer tools"
+    "developerSection": "Developer tools",
+    "addNumberTitle": "Add your mobile number",
+    "addNumberBody": "If you have an emergency, the people helping you will see a number to call. Without one, they can only send you a message.",
+    "addNumber": "Add my number"
   },
   "notifications": {
     "title": "Notifications",
@@ -455,7 +458,9 @@
       "namePlaceholder": "e.g. Ayesha Khan",
       "nameRequired": "Enter your name to continue.",
       "cityLabel": "City (optional)",
-      "cityPlaceholder": "e.g. Islamabad"
+      "cityPlaceholder": "e.g. Islamabad",
+      "phoneLabel": "Your mobile number (optional)",
+      "phoneHelp": "So people helping you in an emergency can call you. Only shared in an emergency. You can skip this and add it later."
     },
     "bike": {
       "title": "Your bike",
@@ -765,7 +770,9 @@
       "changeAvatar": "Change photo",
       "avatarAlt": "Profile photo",
       "save": "Save",
-      "saveError": "Couldn't save your profile. Your changes are still here — try again."
+      "saveError": "Couldn't save your profile. Your changes are still here — try again.",
+      "phone": "Your mobile number",
+      "phoneHelp": "Only shared in an emergency, so the people helping you can call you. Leave empty to remove it."
     }
   },
   "contacts": {

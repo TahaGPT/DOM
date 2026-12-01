@@ -6,7 +6,7 @@
 import i18n from 'i18next';
 import { kv } from '@/lib/kv';
 import { locationHub } from '@/sim/sensors';
-import { useSession } from '@/features/auth/session';
+import { reachablePhone, useSession } from '@/features/auth/session';
 import { useRideStore } from '@/features/ride/rideStore';
 import type { IncidentContext } from './incidentStore';
 
@@ -39,7 +39,7 @@ export function buildIncidentContext(type: 'crash' | 'manual', now = Date.now())
     type,
     userId: sess.userId ?? 'anonymous',
     riderName: riderNameFor(sess.userId),
-    riderPhone: sess.phone ?? '',
+    riderPhone: reachablePhone(sess) ?? '',
     language: i18n.language === 'ur' ? 'ur' : 'en',
     eventId: useRideStore.getState().eventId ?? null,
     lat: loc?.lat ?? null,

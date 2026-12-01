@@ -206,6 +206,8 @@ export type ProfilePatch = {
   bio?: string | null;
   units?: 'km' | 'mi';
   isPublic?: boolean;
+  /** E.164 or null to remove */
+  contactPhone?: string | null;
 };
 
 export type Profile = {
@@ -216,6 +218,7 @@ export type Profile = {
   units: 'km' | 'mi';
   isPublic: boolean;
   avatarPath: string | null;
+  contactPhone: string | null;
 };
 
 function profileFromRow(row: any): Profile {
@@ -227,6 +230,7 @@ function profileFromRow(row: any): Profile {
     units: (row.units as 'km' | 'mi') ?? 'km',
     isPublic: row.is_public ?? false,
     avatarPath: row.avatar_path ?? null,
+    contactPhone: row.contact_phone ?? null,
   };
 }
 
@@ -235,7 +239,7 @@ export async function fetchProfile(): Promise<Profile | null> {
   const sb = getSupabase();
   const { data, error } = await sb
     .from('profiles')
-    .select('id, display_name, city, bio, units, is_public, avatar_path')
+    .select('id, display_name, city, bio, units, is_public, avatar_path, contact_phone')
     .eq('id', userId())
     .maybeSingle();
   if (error) throw error;
@@ -251,6 +255,7 @@ export async function updateProfile(patch: ProfilePatch): Promise<void> {
   if (patch.bio !== undefined) dbPatch.bio = patch.bio?.trim() || null;
   if (patch.units !== undefined) dbPatch.units = patch.units;
   if (patch.isPublic !== undefined) dbPatch.is_public = patch.isPublic;
+  if (patch.contactPhone !== undefined) dbPatch.contact_phone = patch.contactPhone;
 
   const { error } = await sb
     .from('profiles')
