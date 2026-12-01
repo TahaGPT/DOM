@@ -1,4 +1,4 @@
-/** Sign in (F1.2): phone first (most familiar in Pakistan), then Google, and Apple on iOS (App Store rule). */
+/** Sign in (F1.2): phone first (most familiar in Pakistan), Google, email + password, and Apple on iOS (App Store rule). */
 import { useState } from 'react';
 import { Image, Platform, View } from 'react-native';
 import { router } from 'expo-router';
@@ -81,6 +81,14 @@ export default function SignIn() {
           onPress={() => void social('google')}
           {...disabled}
         />
+        <View style={{ flexDirection: 'row', gap: space[3] }}>
+          <View style={{ flex: 1 }}>
+            <Button testID="email-sign-up" label={t('auth.email.signUpShort')} accessibilityHint={t('auth.email.signUpTitle')} variant="secondary" size="lg" fullWidth onPress={() => router.push('/sign-up')} {...disabled} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button testID="email-log-in" label={t('auth.email.logInShort')} accessibilityHint={t('auth.email.logInTitle')} variant="secondary" size="lg" fullWidth onPress={() => router.push('/log-in')} {...disabled} />
+          </View>
+        </View>
         {Platform.OS === 'ios' && (
           <Button
             testID="continue-apple"

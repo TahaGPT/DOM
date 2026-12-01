@@ -38,3 +38,11 @@ describe('SOS message templates (F3.2)', () => {
   });
 });
 
+
+it('a rider without a phone number (email or Google sign-in) never produces a blank number', () => {
+  for (const language of ['en', 'ur'] as const) {
+    const body = buildSosSmsText({ language, name: 'Ali', place: 'F-7', link: 'https://x', phone: '', emergencyNum: '1122' });
+    expect(body).toContain('Call Ali now.');
+    expect(body).not.toContain(': -');
+  }
+});

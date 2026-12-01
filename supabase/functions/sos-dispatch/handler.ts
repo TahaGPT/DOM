@@ -168,14 +168,16 @@ export function buildAlertSmsBody(params: {
 }): string {
   const safeName = params.name.trim() || 'Rider';
   const safePlace = params.place.trim() || 'their route';
-  const safePhone = params.phone.trim() || '-';
+  // riders who signed in with email or Google may have no number: ask people to call, without a blank number
+  const phone = params.phone.trim();
+  const reach = phone ? `Call ${safeName}: ${phone}.` : `Call ${safeName} now.`;
   const pre = params.prefix ?? '';
   if (params.language === 'ur') {
     const call = params.emergencyNumber ? ` Rabta na ho to ${params.emergencyNumber} par call karein.` : '';
-    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
+    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . ${reach}${call}`;
   }
   const call = params.emergencyNumber ? ` If you can't reach them, call ${params.emergencyNumber}.` : '';
-  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
+  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . ${reach}${call}`;
 }
 
 export function buildSafeFollowupSmsBody(params: {

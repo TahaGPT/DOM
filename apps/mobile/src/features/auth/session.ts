@@ -14,12 +14,13 @@ export type SessionState = {
   status: AuthStatus;
   userId: string | null;
   phone: string | null;
+  email: string | null;
   onboarded: boolean;
   /** false when the build has no Supabase URL/key: sign-in screens explain it instead of failing silently */
   configured: boolean;
 };
 
-const initial: SessionState = { status: 'loading', userId: null, phone: null, onboarded: false, configured: true };
+const initial: SessionState = { status: 'loading', userId: null, phone: null, email: null, onboarded: false, configured: true };
 
 export const useSession = create<SessionState>(() => initial);
 
@@ -27,12 +28,12 @@ const onboardedKey = (uid: string) => `auth.onboarded.${uid}`;
 
 export function applySession(session: Session | null) {
   if (!session) {
-    useSession.setState({ status: 'signedOut', userId: null, phone: null, onboarded: false });
+    useSession.setState({ status: 'signedOut', userId: null, phone: null, email: null, onboarded: false });
     return;
   }
   const uid = session.user.id;
   const phone = session.user.phone ? `+${session.user.phone.replace(/^\+/, '')}` : null;
-  useSession.setState({ status: 'signedIn', userId: uid, phone, onboarded: kv.get(onboardedKey(uid)) === '1' });
+  useSession.setState({ status: 'signedIn', userId: uid, phone, email: session.user.email || null, onboarded: kv.get(onboardedKey(uid)) === '1' });
 }
 
 /** Reads profiles.onboarded_at. Network failures keep the cached value (offline-first). */

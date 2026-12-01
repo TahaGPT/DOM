@@ -210,7 +210,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -259,7 +259,12 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
+      // F1.2: the emails carry a code to type in the app (copy these into the hosted project too, see DEPLOY_EMAIL.md)
+      "template": {
+        "confirmation": { "subject": "Your DOM code", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Reset your DOM password", "content_path": "./supabase/templates/recovery.html" },
+      },
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless

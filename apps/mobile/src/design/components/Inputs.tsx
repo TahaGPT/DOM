@@ -4,7 +4,7 @@
  * the error sits right under its field with an icon, is announced to screen readers, and the typed value is
  * never cleared (Prototype lecture: Recovery). Outline uses borderStrong (≥ 3:1), never the decorative border.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { Switch } from './Toggles';
 import { haptic } from '../haptics';
@@ -20,9 +20,11 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   testID?: string;
   /** fixed text shown inside the field before the input, e.g. a country code ("+92") the rider never has to type */
   prefix?: string;
+  /** a control inside the field, after the input (e.g. show password) */
+  trailing?: ReactNode;
 };
 
-export function TextField({ label, helper, error, maxLength, value, testID, onFocus, onBlur, prefix, ...rest }: TextFieldProps) {
+export function TextField({ label, helper, error, maxLength, value, testID, onFocus, onBlur, prefix, trailing, ...rest }: TextFieldProps) {
   const { colors: c, radius, space, target, text } = useTheme();
   const [focused, setFocused] = useState(false);
   const describedBy = error ?? helper;
@@ -75,6 +77,7 @@ export function TextField({ label, helper, error, maxLength, value, testID, onFo
           }}
           {...rest}
         />
+        {trailing}
       </View>
       <View style={styles.meta}>
         {error ? (

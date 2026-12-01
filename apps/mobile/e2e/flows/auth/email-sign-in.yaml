@@ -1,0 +1,26 @@
+# RG-03 (email) — log in with email + password. Needs a confirmed account: ${EMAIL} / ${PASSWORD}; app signed out.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-03
+---
+- launchApp
+- tapOn:
+    id: email-log-in
+- tapOn:
+    id: email-input
+- inputText: ${EMAIL}
+- tapOn:
+    id: password-input
+- inputText: 'not the password'
+- tapOn:
+    id: submit-log-in
+- assertVisible: 'Email or password is wrong.*'
+- tapOn:
+    id: password-input
+- eraseText
+- inputText: ${PASSWORD}
+- tapOn:
+    id: submit-log-in
+- assertNotVisible:
+    id: log-in-screen

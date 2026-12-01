@@ -17,6 +17,7 @@ export default function SettingsScreen() {
   const { colors: c, space } = useTheme();
   const toast = useToast();
   const phone = useSession((s) => s.phone);
+  const email = useSession((s) => s.email);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -63,7 +64,7 @@ export default function SettingsScreen() {
         <Card>
           <View style={{ gap: space[3] }}>
             <AppText variant="body" tone="text2" testID="settings-signed-in-as">
-              {phone ? t('home.signedInAs', { phone: maskE164(phone) }) : t('home.signedInOther')}
+              {phone ? t('home.signedInAs', { phone: maskE164(phone) }) : email ? t('home.signedInAs', { phone: email }) : t('home.signedInOther')}
             </AppText>
             <Button
               testID="sign-out"

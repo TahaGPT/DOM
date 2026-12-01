@@ -23,17 +23,19 @@ export function buildSosSmsText(params: {
 }): string {
   const safeName = params.name.trim() || 'Rider';
   const safePlace = params.place.trim() || 'their route';
-  const safePhone = params.phone.trim() || '-';
+  // riders who signed in with email or Google may have no number: ask people to call, without a blank number
+  const phone = params.phone.trim();
+  const reach = phone ? `Call ${safeName}: ${phone}.` : `Call ${safeName} now.`;
   // Test builds never tell a real person to call 1122: they name the test number, or leave the sentence out.
   const emerg = params.emergencyNum ?? emergencyNumber('rescue').number;
   const pre = IS_PROD ? '' : '[TEST] ';
 
   if (params.language === 'ur') {
     const call = emerg ? ` Rabta na ho to ${emerg} par call karein.` : '';
-    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
+    return `${pre}DOM ALERT: ${safeName} ka ${safePlace} ke qareeb hadsa ho sakta hai. Location: ${params.link} . ${reach}${call}`;
   }
   const call = emerg ? ` If you can't reach them, call ${emerg}.` : '';
-  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . Call ${safeName}: ${safePhone}.${call}`;
+  return `${pre}DOM ALERT: ${safeName} may have crashed near ${safePlace}. Location: ${params.link} . ${reach}${call}`;
 }
 
 export function buildSafeFollowupText(params: {
