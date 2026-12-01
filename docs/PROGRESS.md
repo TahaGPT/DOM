@@ -193,12 +193,13 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - receivers hear “Ali says fuel stop” (spoken once), see a 5 s banner and a haptic; nothing is stored;
     - riders with DOM in the background get a push through `push-fanout` kind `quick_msg` (sent only after the undo window; the server checks the sender is sharing on a live ride, writes the words itself, 10 s limit); a push is not shown while DOM is open (the channel already delivered it).
     - Tests: app 23 new (593 total), function 1 (49 total). Checked on the local Realtime server: the other rider received it in 4 ms (target 3 s), the retraction arrived, no echo to the sender.
-  - **Still open:** `push-fanout` redeploy; bot riders that send/receive (needs the dev-menu bot commands, not built); “Undo (5)” countdown number on the bar; voice in wind noise (helmet test); RG-45 on a device.
+  - **Hosted ✅ 2026-12-01:** `push-fanout` redeployed with `quick_msg` (refuses callers without a login; sender checks are covered by unit tests).
+  - **Still open:** bot riders that send/receive (needs the dev-menu bot commands, not built); “Undo (5)” countdown number on the bar; voice in wind noise (helmet test); RG-45 on a device.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Deploy F4.6 (`push-fanout`); device tests for Phase 4; dev-menu bot commands; then Phase 5.
+3. Dev-menu bot commands; device tests for Phase 4; then Phase 5.
 
 ## ⬜ To do
 
