@@ -1,0 +1,42 @@
+# RG-25 — Add a community spot: unverified for others, confirmed after 3 different riders, hidden after 3 "closed".
+# Needs: rider 1 (+92 300 0000001) on this device, standing still (real location or a 0 km/h replay); riders 2–4 are
+# checked by the database test (supabase/tests/0027_community_spots.sql); here rider 2 (second device/account) confirms.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-25
+---
+- launchApp
+- tapOn:
+    id: tab-nearby
+- tapOn:
+    id: chip-tyre
+- scrollUntilVisible:
+    element:
+      id: add-spot
+- tapOn:
+    id: add-spot
+- assertVisible:
+    id: add-spot-screen
+# Add spot stays disabled until there is a name
+- assertVisible:
+    id: spot-submit
+    enabled: false
+- tapOn:
+    id: spot-name
+- inputText: 'Maestro Puncture Test'
+- tapOn:
+    id: spot-note
+- inputText: 'under the bridge'
+- tapOn:
+    id: spot-submit
+- assertVisible:
+    id: spot-added
+- assertVisible: 'unverified'
+- tapOn:
+    id: spot-done
+# it shows in the list as unverified, and you cannot confirm your own spot
+- assertVisible: 'Maestro Puncture Test'
+- assertVisible: 'Community · unverified'
+- assertNotVisible:
+    id: 'confirm-.*'

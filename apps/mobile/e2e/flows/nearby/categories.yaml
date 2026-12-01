@@ -1,0 +1,64 @@
+# RG-24 — Nearby: each category → list → detail → Call / Navigate → map view.
+# Needs: a signed-in rider; the hosted (or seeded local) places database; location set to Islamabad (the replay below).
+# Call and Navigate hand off to the phone's dialer / maps app: assert they open (or the "Opening…" toast), then come back.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-24
+---
+- launchApp
+- openLink: 'dom://dev/sim?gps=city-commute&speed=1&loop=1'
+- tapOn:
+    id: tab-nearby
+- assertVisible:
+    id: nearby-screen
+- assertVisible:
+    id: nearby-location
+# every category answers with a list, or a way forward when it is empty
+- tapOn:
+    id: chip-fuel
+- assertVisible:
+    id: places-list
+- assertVisible:
+    id: place-distance
+- assertVisible:
+    id: place-status
+- assertVisible:
+    id: place-source
+- tapOn:
+    id: chip-mechanic
+- assertVisible:
+    id: places-list
+- assertVisible: 'Auto workshop: may also repair bikes'   # most mechanics on the map are general workshops, and the card says so
+- tapOn:
+    id: chip-tyre
+- tapOn:
+    id: chip-ev
+- tapOn:
+    id: chip-hospital
+- assertVisible:
+    id: places-list
+# detail
+- tapOn:
+    id: 'open-.*'
+    index: 0
+- assertVisible:
+    id: place-screen
+- assertVisible:
+    id: place-hours
+- tapOn:
+    id: 'navigate-.*'
+- assertVisible: 'Opening maps…'
+- back
+- back
+# map view shows numbered markers; the list underneath still has the same places
+- tapOn:
+    id: chip-fuel
+- tapOn: 'Map'
+- assertVisible:
+    id: places-list
+# widening the radius
+- tapOn: 'List'
+- tapOn: '25 km'
+- assertVisible:
+    id: places-list

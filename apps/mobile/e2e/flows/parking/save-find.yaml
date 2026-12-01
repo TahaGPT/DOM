@@ -1,0 +1,44 @@
+# RG-26 — Save parking offline → relaunch → Find my bike → note visible → Got my bike → Undo.
+# Needs: a signed-in rider with a GPS fix (real or the replay below).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-26
+---
+- launchApp
+- openLink: 'dom://dev/sim?gps=city-commute&speed=1&loop=1'
+- setAirplaneMode: true
+- tapOn:
+    id: home-save-parking
+- assertVisible: 'Parking saved ✓'
+- tapOn:
+    id: home-find-bike
+- assertVisible:
+    id: parking-find
+- tapOn:
+    id: parking-note
+- inputText: 'Level B2, pillar 14'
+- hideKeyboard
+# survives a restart
+- stopApp
+- launchApp
+- tapOn:
+    id: home-find-bike
+- assertVisible:
+    id: parking-distance
+- assertVisible:
+    id: parking-note
+- assertVisible: 'Level B2, pillar 14'
+# the walking directions open the maps app
+- tapOn:
+    id: parking-navigate
+- back
+# got my bike → cleared, with undo
+- tapOn:
+    id: parking-got-it
+- assertVisible:
+    id: parking-empty
+- tapOn: 'Undo'
+- assertVisible:
+    id: parking-find
+- setAirplaneMode: false

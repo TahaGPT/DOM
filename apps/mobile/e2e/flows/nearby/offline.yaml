@@ -1,0 +1,34 @@
+# RG-24b — Nearby offline: results saved on the phone are shown with their age; Call still works.
+# Needs: a signed-in rider, location set, and one online visit to Nearby first (that is what saves the results).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-24
+---
+- launchApp
+- openLink: 'dom://dev/sim?gps=city-commute&speed=1&loop=1'
+- tapOn:
+    id: tab-nearby
+- tapOn:
+    id: chip-fuel
+- assertVisible:
+    id: places-list
+- setAirplaneMode: true
+- stopApp
+- launchApp
+- openLink: 'dom://dev/sim?gps=city-commute&speed=1&loop=1'
+- tapOn:
+    id: tab-nearby
+- tapOn:
+    id: chip-fuel
+- assertVisible:
+    id: offline-banner
+- assertVisible: 'Showing results saved'
+- assertVisible:
+    id: places-list
+# a category never visited offline has nothing saved: a way forward, not a blank screen
+- tapOn:
+    id: chip-ev
+- assertVisible: 'Couldn’t load places'
+- assertVisible: 'Try again'
+- setAirplaneMode: false

@@ -94,9 +94,9 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-21 | Lobby: geofence check-in (mocked location) + QR fallback; host assigns Lead/Sweep | Check-in | F4.3 | ⬜ flow written (`e2e/flows/events/lobby-checkin.yaml`); checked in Chrome on the local DB; device run pending |
 | RG-22 | Start convoy sharing → pill visible everywhere → stop in one tap → auto-expiry when the ride ends | Convoy sharing | F4.4 | ⬜ flow written (`e2e/flows/convoy/sharing-lifecycle.yaml`); checked in Chrome with a 2nd client on the local backend; device run pending |
 | RG-23 | Bot convoy: bot falls behind → alerts to rider + Lead/Sweep; bot ahead → alerts; signal lost ≠ behind; Regroup ping | Convoy engine | F4.5 | ⬜ flow written (`e2e/flows/convoy/gap-alerts.yaml`); engine scenarios pass with bots; device run pending |
-| RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | 🚧 built, device run pending |
-| RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | 🚧 built, device run pending |
-| RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 built, device run pending |
+| RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | 🚧 flows written (`nearby/categories.yaml`, `nearby/offline.yaml`), device run pending |
+| RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | 🚧 flow written (`nearby/community-spot.yaml`), device run pending |
+| RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 flow written (`parking/save-find.yaml`), device run pending |
 | RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | ⬜ |
 | RG-30 | AI chat: symptom → questions → advice; safety-critical symptom → "stop riding" escalation; AI offline → fallback | AI | F6.4 | ⬜ |
 | RG-31 | Follow a user → their ride in the feed → give Revs → comment | Social | F7.1 | ⬜ |
