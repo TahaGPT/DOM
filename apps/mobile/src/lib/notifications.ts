@@ -104,12 +104,11 @@ export async function syncPushToken(
 export function configureForegroundNotifications() {
   if (Platform.OS === 'web') return;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (n) => {
+      // quick messages already arrive (and are spoken) through the live convoy channel while DOM is open
+      const quiet = n.request.content.data?.type === 'quick_msg';
+      return { shouldShowBanner: !quiet, shouldShowList: !quiet, shouldPlaySound: !quiet, shouldSetBadge: false };
+    },
   });
 }
 

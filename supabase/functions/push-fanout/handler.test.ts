@@ -11,7 +11,7 @@ const U2 = 'b2222222-2222-4222-8222-222222222222';
 function deps(over: Partial<FanoutDeps> = {}) {
   const sent: { to: string; body: string }[] = [];
   const d: FanoutDeps = {
-    userIdFor: async (a) => (a === 'Bearer host' ? 'host' : a === 'Bearer rider' ? 'rider' : a === 'Bearer lead' ? LEAD : a === 'Bearer sweep' ? SWEEP : null),
+    userIdFor: async (a) => (a === 'Bearer host' ? 'host' : a === 'Bearer rider' ? 'rider' : a === 'Bearer lead' ? LEAD : a === 'Bearer sweep' ? SWEEP : a === 'Bearer rider-u2' ? U2 : null),
     getEvent: async () => ({ hostId: 'host', title: 'Murree run' }),
     getUpdates: async () => [{ id: U1, body: 'Meeting point moved to Shell' }],
     getAudience: async () => ['host', 'r1', 'r2'],
@@ -117,4 +117,30 @@ test('convoy_alert: only the notifier can send, the words come from the server, 
   assert.equal(r.status, 200);
   // a ride that is not live
   assert.equal((await handleFanout(post({ kind: 'convoy_alert', eventId: EV, riderId: U2, state: 'behind' }, 'Bearer lead'), deps().d)).status, 409);
+});
+
+test('quick_msg: only a sharing rider, text written by the server, once per 10 s, Lead-only goes to one phone', async () => {
+  const live = { getEvent: async () => ({ hostId: 'host', title: 'Murree run', status: 'live' }), sharingMembers: async () => [{ userId: 'host', role: 'rider' }, { userId: LEAD, role: 'lead' }, { userId: U2, role: 'rider' }] };
+  let asked: string[] = [];
+  const mk = () => deps({ ...live, tokensFor: async (ids) => ((asked = ids), ['T1']) });
+  const a = mk();
+  const send = (body: Record<string, unknown>, auth = 'Bearer lead') => handleFanout(post({ kind: 'quick_msg', eventId: EV, ...body }, auth), a.d);
+
+  assert.equal((await send({ messageId: 'm0', to: 'all', phrase: 'fuel_stop' }, 'Bearer sweep')).status, 403); // not sharing
+  assert.equal((await send({ messageId: 'm1', to: 'all', phrase: 'nope' })).status, 400); // unknown phrase and no text
+  const ok = (await (await send({ messageId: 'm2', to: 'all', phrase: 'fuel_stop' })).json()) as { sent: number };
+  assert.equal(ok.sent, 1);
+  assert.deepEqual(asked.sort(), ['host', U2].sort()); // everyone sharing except the sender
+  assert.equal(a.sent[0]!.body, 'Ali: Fuel stop'); // words come from the server's own list
+  assert.equal(((await (await send({ messageId: 'm3', to: 'all', phrase: 'slow_down' })).json()) as { duplicate?: boolean }).duplicate, true); // 10 s limit
+
+  // free text is cleaned and cut; a Lead-only message from a rider goes to the Lead alone
+  const b = mk();
+  const sendB = (body: Record<string, unknown>, auth: string) => handleFanout(post({ kind: 'quick_msg', eventId: EV, ...body }, auth), b.d);
+  await sendB({ messageId: 'm4', to: 'lead', text: `  hello\n${'x'.repeat(100)} ` }, 'Bearer rider-u2');
+  assert.deepEqual(asked, [LEAD]);
+  assert.ok(b.sent[0]!.body.length <= 'Ali: '.length + 60);
+  assert.ok(!b.sent[0]!.body.includes('\n'));
+  // no live ride
+  assert.equal((await handleFanout(post({ kind: 'quick_msg', eventId: EV, messageId: 'm5', to: 'all', phrase: 'im_ok' }, 'Bearer lead'), deps().d)).status, 409);
 });

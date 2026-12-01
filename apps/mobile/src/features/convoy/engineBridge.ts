@@ -97,3 +97,10 @@ export function distanceWords(m: number, t: (k: string, o?: Record<string, unkno
 }
 
 export const STATE_WITH_ICON: Partial<Record<ConvoyState, true>> = { behind: true, ahead: true, signal_lost: true, stopped_offpack: true };
+
+/** "Lead only" messages go to the Lead, or to the host when nobody has been given the Lead role (or the Lead isn't sharing). */
+export function leadOrHostId(roster: Roster, sharers: string[]): string | null {
+  const lead = roster.riders.find((r) => r.role === 'lead' && sharers.includes(r.id))?.id;
+  if (lead) return lead;
+  return sharers.includes(roster.hostId) ? roster.hostId : null;
+}

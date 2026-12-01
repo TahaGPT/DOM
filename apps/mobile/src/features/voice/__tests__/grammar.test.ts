@@ -91,3 +91,25 @@ describe('parseVoiceCommand', () => {
   });
 });
 
+
+describe('quick message commands (F4.6)', () => {
+  it.each([
+    ['tell the group fuel stop', 'fuel_stop', 'all'],
+    ['tell everyone police check ahead', 'police_check', 'all'],
+    ['Tell lead I\'m OK', 'im_ok', 'lead'],
+    ['message the group chai break', 'food_break', 'all'],
+    ['send the leader slow down', 'slow_down', 'lead'],
+    ['group ko batao petrol pump', 'fuel_stop', 'all'],
+    ['lead ko bolo wait for me', 'wait_for_me', 'lead'],
+  ])('%s', (said, phrase, to) => {
+    expect(parseVoiceCommand(said)).toMatchObject({ intent: 'quick_msg', phrase, to });
+  });
+
+  it('is not confused with commands that share words, and never guesses', () => {
+    expect(parseVoiceCommand('find fuel')).toMatchObject({ intent: 'find' });
+    expect(parseVoiceCommand("i'm ok")).toMatchObject({ intent: 'im_ok' });
+    expect(parseVoiceCommand('regroup')).toMatchObject({ intent: 'regroup' });
+    expect(parseVoiceCommand('tell the group banana')).toMatchObject({ intent: 'clarify' });
+    expect(parseVoiceCommand('tell the group fuel stop', 0.4)).toMatchObject({ intent: 'clarify' });
+  });
+});

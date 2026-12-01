@@ -8,7 +8,8 @@ import type { ConvoyViewModel } from '@/features/ridemode/ConvoyBar';
 import { useIncidentStore } from '@/features/safety/incidentStore';
 import { locationHub } from '@/sim/sensors';
 import { isSharing, useConvoy, type PingKind } from './convoyStore';
-import { routeFromPolyline, shouldSpeak, type Roster } from './engineBridge';
+import type { QuickMsg } from './quickMessages/phrases';
+import { leadOrHostId, routeFromPolyline, shouldSpeak, type Roster } from './engineBridge';
 import { createEngineLoop } from './engineLoop';
 import { sendConvoyAlert } from './fanout';
 import type { GapAlertScope } from '@/features/voice/settingsStore';
@@ -17,7 +18,7 @@ const TICK_MS = 3_000;
 const ROSTER_MS = 15_000;
 const SOLO: ConvoyViewModel = { mode: 'solo' };
 
-export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing: (kind: PingKind, fromName: string) => void; scope: GapAlertScope }): ConvoyViewModel {
+export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing: (kind: PingKind, fromName: string) => void; onQuick: (msg: QuickMsg, fromName: string) => void; scope: GapAlertScope }): ConvoyViewModel {
   const myId = useSession((s) => s.userId);
   const sharing = useConvoy(isSharing);
   const eventId = useConvoy((s) => s.eventId);
@@ -68,6 +69,12 @@ export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing
     void loadRoster();
     const unsubPing = useConvoy.subscribe((s, prev) => {
       if (s.ping && s.ping !== prev.ping) live.current.onPing(s.ping.kind, roster.riders.find((r) => r.id === s.ping!.fromId)?.name ?? '');
+      if (s.quick && s.quick !== prev.quick) {
+        const m = s.quick.msg;
+        // a message for the Lead is for the Lead's phone only (retractions pass so a shown banner can be removed)
+        if (m.to === 'lead' && !m.retract && leadOrHostId(roster, s.sharers) !== myId) return;
+        live.current.onQuick(m, roster.riders.find((r) => r.id === m.uid)?.name ?? '');
+      }
     });
     const t1 = setInterval(() => loop.tick(Date.now()), TICK_MS);
     const t2 = setInterval(() => void loadRoster(), ROSTER_MS);

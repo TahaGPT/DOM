@@ -1,0 +1,31 @@
+# RG-45 — Quick messages (F4.6): chips only when stopped → send "Fuel stop" → undo within 5 s.
+# Needs: a LIVE ride, this device checked in and sharing, RideMode open on the convoy panel, a second device in the group.
+# Receiver (2nd device): hears "<name> says fuel stop" and sees the banner for 5 s; after Undo the banner disappears.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-45
+---
+- launchApp
+# while moving (sim location replaying at speed) there are no chips, only the voice hint
+- assertVisible:
+    id: quick-hint
+- assertNotVisible:
+    id: quick-fuel_stop
+# stopped → chips appear
+- assertVisible:
+    id: quick-bar
+- tapOn:
+    id: quick-fuel_stop
+- assertVisible:
+    id: quick-undo-bar
+- assertVisible: 'Sent “Fuel stop” to everyone.'
+- tapOn:
+    id: quick-undo-button
+- assertNotVisible:
+    id: quick-undo-bar
+# Lead-only
+- tapOn: 'Lead'
+- tapOn:
+    id: quick-police_check
+- assertVisible: 'Sent “Police check ahead” to the Lead.'

@@ -12,10 +12,12 @@ import { AppText, Icon } from '@/design/components';
 export type UndoBarProps = {
   visible: boolean;
   label?: string;
+  /** testID prefix, so two bars (regroup, quick message) can be told apart */
+  idPrefix?: string;
   onUndo: () => void;
 };
 
-export function UndoBar({ visible, label, onUndo }: UndoBarProps) {
+export function UndoBar({ visible, label, idPrefix = 'regroup', onUndo }: UndoBarProps) {
   const { t } = useTranslation('common');
   const { colors: c, space } = useTheme();
 
@@ -32,10 +34,10 @@ export function UndoBar({ visible, label, onUndo }: UndoBarProps) {
         },
       ]}
       accessibilityRole="alert"
-      testID="regroup-undo-bar"
+      testID={`${idPrefix}-undo-bar`}
     >
       <Icon name="convoy" size={22} color={c.onBrand} />
-      <AppText variant="body" tone="onBrand" style={styles.flex} testID="regroup-undo-label">
+      <AppText variant="body" tone="onBrand" style={styles.flex} testID={`${idPrefix}-undo-label`}>
         {label ?? t('gestures.regroupSent')}
       </AppText>
       <Pressable
@@ -43,7 +45,7 @@ export function UndoBar({ visible, label, onUndo }: UndoBarProps) {
         hitSlop={12}
         accessibilityRole="button"
         accessibilityLabel={t('gestures.undo')}
-        testID="regroup-undo-button"
+        testID={`${idPrefix}-undo-button`}
         style={[
           styles.undoBtn,
           {

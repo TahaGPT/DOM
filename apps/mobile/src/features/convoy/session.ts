@@ -7,6 +7,7 @@
 import type { GpsFix } from '@dom/engine';
 import { createPublisher } from './publisher';
 import { parsePos, type PosMessage } from './protocol';
+import { createThrottle, parseQuickMsg, RECEIVE_GAP_MS, type QuickMsg } from './quickMessages/phrases';
 import { applyPos, keepSharers } from './subscriber';
 import { initialConvoyState, PING_KINDS, useConvoy, type EndReason, type PingKind } from './convoyStore';
 
@@ -15,7 +16,7 @@ const TICK_MS = 1_000;
 
 export type ServerStatus = { active: boolean; stopReason: EndReason | null; topic: string | null; startedAt: string | null; expiresAt: string | null; sharers: string[] };
 
-export type ChannelHandle = { send: (event: 'pos' | 'stopped' | 'ping', payload: unknown) => void; close: () => void };
+export type ChannelHandle = { send: (event: 'pos' | 'stopped' | 'ping' | 'quick_msg', payload: unknown) => void; close: () => void };
 export type ChannelHandlers = { onEvent: (event: string, payload: unknown) => void; onState: (state: 'joined' | 'lost') => void };
 
 export type ConvoyDeps = {
@@ -47,6 +48,7 @@ export function createConvoyController(deps: ConvoyDeps) {
     lastCheck: number;
   };
   let run: Run | null = null;
+  const quickThrottle = createThrottle(RECEIVE_GAP_MS);
   /** goes up on every start and stop, so a start that was overtaken (sign-out, Stop) abandons itself */
   let attempt = 0;
 
@@ -65,6 +67,7 @@ export function createConvoyController(deps: ConvoyDeps) {
     if (!r) return;
     run = null;
     teardown(r);
+    quickThrottle.reset();
     useConvoy.setState({ ...initialConvoyState, ended: { eventId: r.eventId, title: r.title, reason } });
     if (reason !== 'user' && reason !== 'signed_out') deps.notifyEnded(reason, r.title);
   };
@@ -87,6 +90,15 @@ export function createConvoyController(deps: ConvoyDeps) {
           if (!msg || msg.uid === deps.myId()) return;
           useConvoy.setState((s) => ({ riders: applyPos(s.riders, msg, now()) }));
           if (!useConvoy.getState().sharers.includes(msg.uid)) void check(false); // someone new
+          return;
+        }
+        if (event === 'quick_msg') {
+          const q = parseQuickMsg(payload);
+          if (!q || q.uid === deps.myId()) return;
+          if (!useConvoy.getState().sharers.includes(q.uid)) return void check(false); // maybe someone new: look, then they can resend
+          // one message per sender every 10 s; taking one back is always allowed
+          if (!q.retract && !quickThrottle.allow(q.uid, now())) return;
+          useConvoy.setState((s) => ({ quick: { msg: q, receivedAt: now(), seq: (s.quick?.seq ?? 0) + 1 } }));
           return;
         }
         if (event === 'ping') {
@@ -203,6 +215,14 @@ export function createConvoyController(deps: ConvoyDeps) {
     if (s.active && before === attempt) await deps.stop(eventId);
   }
 
+  /** A quick message to the group or the Lead. False when not connected. */
+  function sendQuick(m: QuickMsg): boolean {
+    const r = run;
+    if (!r?.channel || useConvoy.getState().status !== 'on') return false;
+    r.channel.send('quick_msg', m);
+    return true;
+  }
+
   /** Regroup / pulling over: one small message to everyone on the channel. False when not sharing. */
   function sendPing(kind: PingKind): boolean {
     const r = run;
@@ -212,7 +232,7 @@ export function createConvoyController(deps: ConvoyDeps) {
     return true;
   }
 
-  return { startSharing, stopSharing, reconcile, sendPing, checkNow: () => check(true), activeEventId: () => run?.eventId ?? null };
+  return { startSharing, stopSharing, reconcile, sendPing, sendQuick, checkNow: () => check(true), activeEventId: () => run?.eventId ?? null };
 }
 
 export type ConvoyController = ReturnType<typeof createConvoyController>;

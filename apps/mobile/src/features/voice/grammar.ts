@@ -5,6 +5,8 @@
  * Low confidence or unrecognised phrases return `clarify` so failures are never silent.
  */
 
+import { phraseFromSpeech, type PhraseId, type QuickTarget } from '@/features/convoy/quickMessages/phrases';
+
 export type FindSlot = 'fuel' | 'mechanic' | 'tyre' | 'ev' | 'hospital';
 
 export type VoiceIntent =
@@ -12,6 +14,7 @@ export type VoiceIntent =
   | { intent: 'find'; slot: FindSlot; confidence: number }
   | { intent: 'regroup'; confidence: number }
   | { intent: 'im_ok'; confidence: number }
+  | { intent: 'quick_msg'; phrase: PhraseId; to: QuickTarget; confidence: number }
   | { intent: 'cancel'; confidence: number }
   | { intent: 'sos'; confidence: number }
   | { intent: 'stop_ride'; confidence: number }
@@ -50,6 +53,16 @@ export function parseVoiceCommand(raw: string, sttConfidence = 1): VoiceIntent {
   const norm = normalizePhrase(raw);
   if (!norm || sttConfidence < 0.6) {
     return { intent: 'clarify', confidence: sttConfidence, raw };
+  }
+
+  // "tell the group fuel stop" · "tell lead police check" · "group ko batao chai break": checked first, because the
+  // phrase itself may contain words that mean something else on their own (fuel → find, i'm ok → im_ok)
+  const tell = /^(?:tell|message|send|inform|say to)\s+(?:the\s+)?(group|everyone|everybody|all|lead|leader|lead rider)\s+(.+)$/.exec(norm)
+    ?? /^(group|sab|sabko|lead|leader)\s+ko\s+(?:batao|bolo|kaho|bata do)\s+(.+)$/.exec(norm);
+  if (tell) {
+    const to: QuickTarget = /^lead/.test(tell[1]!) ? 'lead' : 'all';
+    const phrase = phraseFromSpeech(tell[2]!);
+    return phrase ? { intent: 'quick_msg', phrase, to, confidence: 0.9 } : { intent: 'clarify', confidence: 0.3, raw };
   }
 
   const stripped = stripFillers(norm);

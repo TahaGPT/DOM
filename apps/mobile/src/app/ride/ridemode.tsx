@@ -35,6 +35,8 @@ import { convoy } from '@/features/convoy';
 import { deliverAlert, pingText } from '@/features/convoy/alertDelivery';
 import { isSharing, useConvoy } from '@/features/convoy/convoyStore';
 import { useConvoyEngine } from '@/features/convoy/useConvoyEngine';
+import { QuickMessageBar } from '@/features/convoy/quickMessages/QuickMessageBar';
+import { useQuickMessages } from '@/features/convoy/quickMessages/useQuickMessages';
 import { UndoBar } from '@/features/ridemode/gestures/UndoBar';
 import type { GestureContext } from '@/features/ridemode/gestures/actions';
 import { speak } from '@/features/voice/tts';
@@ -66,7 +68,7 @@ export type RideModeHudProps = {
 function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
   const { colors: c, setRideSun, name: themeName } = useTheme();
   const { t } = useTranslation('common');
-  const { showAlert } = useAlertLayer();
+  const { showAlert, dismissAlert } = useAlertLayer();
   const activeBike = useActiveBike();
   const voiceSettings = useVoiceSettings();
 
@@ -137,6 +139,15 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
     scope: voiceSettings.gapAlertScope,
     onAlert: (e) =>
       deliverAlert(e, { t: (k, o) => String(t(k as never, o as never)), showAlert, speak: (text, priority) => speakWithPrefs(text, priority), audible: voiceSettings.enabled }),
+    onQuick: (m, name) => {
+      const tt = (k: string, o?: Record<string, unknown>) => String(t(k as never, o as never));
+      if (m.retract) return dismissAlert(`quick-${m.id}`);
+      const who = name || tt('events.manage.rider');
+      const what = m.phrase ? tt(`convoy.quick.phrases.${m.phrase}`) : (m.text ?? '');
+      showAlert({ id: `quick-${m.id}`, level: 'info', text: `${who}: ${what}${m.to === 'lead' ? ` (${tt('convoy.quick.toYou')})` : ''}`, speak: false, haptic: false, ttl: 5000 });
+      if (voiceSettings.enabled) speakWithPrefs(tt('convoy.quick.says', { name: who, phrase: what }), 'normal');
+      playSignature('groupPing');
+    },
     onPing: (kind, name) => {
       const text = pingText(kind, name, (k, o) => String(t(k as never, o as never)));
       showAlert({ level: 'gap', text, speak: false, haptic: false, ttl: 8000 });
@@ -144,6 +155,28 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
       playSignature('groupPing');
     },
   });
+  // F4.6: quick messages (send bar when stopped, voice any time, 5 s undo)
+  const quick = useQuickMessages();
+  const sharingNow = useConvoy(isSharing);
+  const speedKmh = lastFix && lastFix.speed >= 0 ? lastFix.speed * 3.6 : null;
+  const sendQuick = useCallback(
+    (input: Parameters<typeof quick.send>[0]) => {
+      if (!isSharing(useConvoy.getState())) {
+        speakWithPrefs(t('gestures.notInGroup'), 'high');
+        return;
+      }
+      const r = quick.send(input);
+      const word = input.phrase ? String(t(`convoy.quick.phrases.${input.phrase}` as never)) : String(input.text ?? '');
+      if (r === 'sent') {
+        playSignature('confirm');
+        speakWithPrefs(String(t(input.to === 'lead' ? 'convoy.quick.sentLead' : 'convoy.quick.sentAll', { phrase: word } as never)), 'normal');
+      } else {
+        speakWithPrefs(String(t(`convoy.quick.errors.${r}` as never)), 'high');
+      }
+    },
+    [quick, speakWithPrefs, t],
+  );
+
   const handleSosSend = useCallback(() => {
     void useIncidentStore
       .getState()
@@ -243,14 +276,20 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
         case 'stop_ride':
           confirmations.request('stop_ride');
           break;
+        case 'quick_msg':
+          sendQuick({ phrase: intent.phrase, to: intent.to });
+          setVoiceOpen(false);
+          break;
         case 'cancel':
+          // "cancel" takes back a message sent in the last 5 s
+          if (quick.undo()) speakWithPrefs(String(t('convoy.quick.retracted')), 'high');
           setVoiceOpen(false);
           break;
         default:
           break;
       }
     },
-    [confirmations, quickFind, regroup, speakStatus, speakWithPrefs, t],
+    [confirmations, quick, quickFind, regroup, sendQuick, speakStatus, speakWithPrefs, t],
   );
 
   return (
@@ -266,6 +305,12 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
           pointerEvents={rainLock ? 'box-none' : 'auto'}
         >
           <UndoBar visible={undoVisible} onUndo={() => regroup.undo()} />
+          <UndoBar
+            idPrefix="quick"
+            visible={!!quick.undoMsg}
+            label={quick.undoMsg ? String(t(quick.undoMsg.to === 'lead' ? 'convoy.quick.sentLead' : 'convoy.quick.sentAll', { phrase: quick.undoMsg.phrase ? String(t(`convoy.quick.phrases.${quick.undoMsg.phrase}` as never)) : (quick.undoMsg.text ?? '') } as never)) : undefined}
+            onUndo={() => quick.undo()}
+          />
 
           <GestureLayer ctx={gestureCtx}>
             <View
@@ -308,6 +353,7 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
                 {activePanel === 1 && (
                   <View style={styles.panel} testID="convoy-panel">
                     <ConvoyBar convoy={convoyVm} />
+                    {sharingNow && <QuickMessageBar speedKmh={speedKmh} onSend={sendQuick} />}
                   </View>
                 )}
                 {activePanel === 2 && <MapPanel />}

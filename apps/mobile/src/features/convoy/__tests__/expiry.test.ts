@@ -170,3 +170,40 @@ it('a rider who is standing still appears as soon as the channel joins, not 10 s
   await jest.advanceTimersByTimeAsync(10);
   expect(sent).toHaveLength(1);
 });
+
+describe('quick messages from the group', () => {
+  const quick = (uid: string, id: string, extra: object = {}) => ({ uid, id, to: 'all', phrase: 'fuel_stop', sentAt: 1, ...extra });
+  const emit = (h: ReturnType<typeof harness>, payload: unknown) => h.handlers['ride:e1:1']!.onEvent('quick_msg', payload);
+
+  it('shows a message from a sharer, ignores your own and a stranger’s, and limits one sender to one per 10 s', async () => {
+    const h = harness();
+    await h.start();
+    emit(h, quick('me', 'x1')); // my own, echoed
+    emit(h, quick('stranger', 'x2')); // not on the sharing list
+    expect(useConvoy.getState().quick).toBeNull();
+    emit(h, quick('r2', 'a1'));
+    expect(useConvoy.getState().quick).toMatchObject({ msg: { id: 'a1', phrase: 'fuel_stop' }, seq: 1 });
+    await jest.advanceTimersByTimeAsync(3_000);
+    emit(h, quick('r2', 'a2')); // too soon
+    expect(useConvoy.getState().quick!.msg.id).toBe('a1');
+    emit(h, quick('r2', 'a1', { retract: true })); // taking one back is never throttled
+    expect(useConvoy.getState().quick).toMatchObject({ msg: { retract: true }, seq: 2 });
+    await jest.advanceTimersByTimeAsync(8_000);
+    emit(h, quick('r2', 'a3', { phrase: 'slow_down' }));
+    expect(useConvoy.getState().quick!.msg.id).toBe('a3');
+    emit(h, { uid: 'r2', id: 'bad', to: 'all', phrase: 'nope' }); // malformed
+    expect(useConvoy.getState().quick!.msg.id).toBe('a3');
+  });
+
+  it('goes out on the channel only while connected', async () => {
+    const h = harness();
+    const msg = { uid: 'me', id: 'q1', to: 'all' as const, phrase: 'im_ok' as const, text: null, sentAt: 1 };
+    expect(h.c.sendQuick(msg)).toBe(false); // not sharing
+    await h.start();
+    expect(h.c.sendQuick(msg)).toBe(true);
+    expect(h.sent.filter((s) => s.event === 'quick_msg')).toHaveLength(1);
+    h.handlers['ride:e1:1']!.onState('lost');
+    await jest.advanceTimersByTimeAsync(10);
+    expect(h.c.sendQuick(msg)).toBe(false);
+  });
+});

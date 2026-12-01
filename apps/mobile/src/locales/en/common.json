@@ -1628,6 +1628,39 @@
       "sentRegroup": "Regroup sent to the group",
       "sentPullingOver": "The group knows you're pulling over",
       "notSent": "Not sent — you're not connected to the group."
+    },
+    "quick": {
+      "title": "Message the group",
+      "toLabel": "Send to",
+      "to": {
+        "all": "Everyone",
+        "lead": "Lead"
+      },
+      "toYou": "for you, Lead",
+      "hintMoving": "Say “tell the group …” to send a message",
+      "textLabel": "Or write your own (up to 60 characters)",
+      "send": "Send",
+      "writeFirst": "Write a message first.",
+      "notConnected": "You're not connected to the group.",
+      "phrases": {
+        "fuel_stop": "Fuel stop",
+        "pull_over": "Pull over ahead",
+        "police_check": "Police check ahead",
+        "food_break": "Food break",
+        "wait_for_me": "Wait for me",
+        "slow_down": "Slow down",
+        "hazard_ahead": "Hazard ahead",
+        "im_ok": "I'm OK"
+      },
+      "says": "{{name}} says {{phrase}}",
+      "sentAll": "Sent “{{phrase}}” to everyone.",
+      "sentLead": "Sent “{{phrase}}” to the Lead.",
+      "retracted": "Message taken back.",
+      "errors": {
+        "tooFast": "Wait a moment before sending another message.",
+        "notConnected": "Not sent: you're not connected to the group.",
+        "empty": "Nothing to send."
+      }
     }
   }
 }
