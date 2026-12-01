@@ -9,6 +9,7 @@ import { AppText, Avatar, Card, Divider, Icon, ListItem } from '@/design/compone
 import { maskE164 } from '@/features/auth/phone';
 import { useSession } from '@/features/auth/session';
 import { Header } from '@/features/shell/Header';
+import { RidingStatsCard } from '@/features/stats/RidingStatsCard';
 import { useActiveBike } from '@/features/garage/useActiveBike';
 
 export default function YouTab() {
@@ -42,6 +43,8 @@ export default function YouTab() {
             <Icon name="chevron" size={20} color={c.text3} />
           </View>
         </Card>
+
+        <RidingStatsCard />
 
         {/* Garage & Emergency contacts */}
         <Card>

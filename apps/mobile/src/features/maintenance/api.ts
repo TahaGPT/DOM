@@ -1,66 +1,84 @@
-import { getSupabase } from '@/lib/supabase';
+/**
+ * Service history, reminder intervals and the fuel log (F6.3). These are personal records, so they live ON THIS PHONE
+ * (like the papers wallet): they work with no signal and nothing is uploaded. Only the odometer comes from the server,
+ * which adds each recorded ride's distance to the bike. A lost or wiped phone loses this history.
+ * This module must never import Supabase, analytics or the network (checked by a test).
+ */
+import { kv } from '@/lib/kv';
 import type { ServiceType } from '@dom/engine/maintenance';
 
 export type ServiceRecord = { id: string; bikeId: string; type: ServiceType; doneOn: string; odometerKm: number; costPkr: number | null; workshop: string | null; note: string | null };
 export type ReminderRule = { id: string; bikeId: string; type: ServiceType; intervalKm: number | null; intervalDays: number | null; baseKm: number; baseDate: string };
 export type FuelFill = { id: string; bikeId: string; filledOn: string; litres: number; costPkr: number | null; odometerKm: number; fullTank: boolean };
 
-type R = Record<string, unknown>;
-const rec = (r: R): ServiceRecord => ({ id: r.id as string, bikeId: r.bike_id as string, type: r.type as ServiceType, doneOn: r.done_on as string, odometerKm: Number(r.odometer_km), costPkr: (r.cost_pkr as number) ?? null, workshop: (r.workshop as string) ?? null, note: (r.note as string) ?? null });
-const rule = (r: R): ReminderRule => ({ id: r.id as string, bikeId: r.bike_id as string, type: r.type as ServiceType, intervalKm: (r.interval_km as number) ?? null, intervalDays: (r.interval_days as number) ?? null, baseKm: Number(r.base_km), baseDate: r.base_date as string });
-const fill = (r: R): FuelFill => ({ id: r.id as string, bikeId: r.bike_id as string, filledOn: r.filled_on as string, litres: Number(r.litres), costPkr: (r.cost_pkr as number) ?? null, odometerKm: Number(r.odometer_km), fullTank: r.full_tank as boolean });
+type Book = { records: ServiceRecord[]; rules: ReminderRule[]; fills: FuelFill[] };
+const KEY = 'maintenance.v1';
+const EMPTY: Book = { records: [], rules: [], fills: [] };
 
-const uid = async (): Promise<string> => {
-  const { data } = await getSupabase().auth.getUser();
-  if (!data.user) throw new Error('Not signed in');
-  return data.user.id;
+const read = (): Book => {
+  const b = kv.getJson<Book | null>(KEY, null);
+  return b && Array.isArray(b.records) && Array.isArray(b.rules) && Array.isArray(b.fills) ? b : { ...EMPTY };
 };
-const ok = <T,>(res: { data: T | null; error: { message: string } | null }): T => {
-  if (res.error) throw new Error(res.error.message);
-  return res.data as T;
-};
+const write = (b: Book) => kv.set(KEY, JSON.stringify(b));
+const newId = (): string => `m${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 
-export async function fetchMaintenance(bikeId: string): Promise<{ records: ServiceRecord[]; rules: ReminderRule[]; fills: FuelFill[] }> {
-  const sb = getSupabase();
-  const [r, m, f] = await Promise.all([
-    sb.from('maintenance_records').select('*').eq('bike_id', bikeId).order('done_on', { ascending: false }).order('created_at', { ascending: false }),
-    sb.from('maintenance_reminders').select('*').eq('bike_id', bikeId),
-    sb.from('fuel_logs').select('*').eq('bike_id', bikeId).order('odometer_km', { ascending: false }),
-  ]);
-  return { records: (ok(r) as R[]).map(rec), rules: (ok(m) as R[]).map(rule), fills: (ok(f) as R[]).map(fill) };
+/** Everything saved for every bike on this phone (for the stats and export screens). */
+export const readAllMaintenance = (): Book => read();
+
+export async function fetchMaintenance(bikeId: string): Promise<Book> {
+  const b = read();
+  const byDate = <T extends { doneOn?: string; filledOn?: string; odometerKm: number }>(x: T, y: T) => ((y.doneOn ?? y.filledOn ?? '') > (x.doneOn ?? x.filledOn ?? '') ? 1 : (y.doneOn ?? y.filledOn ?? '') < (x.doneOn ?? x.filledOn ?? '') ? -1 : y.odometerKm - x.odometerKm);
+  return {
+    records: b.records.filter((r) => r.bikeId === bikeId).sort(byDate),
+    rules: b.rules.filter((r) => r.bikeId === bikeId),
+    fills: b.fills.filter((f) => f.bikeId === bikeId).sort((x, y) => y.odometerKm - x.odometerKm),
+  };
 }
 
 export async function addRecord(input: Omit<ServiceRecord, 'id'>): Promise<ServiceRecord> {
-  const row = { user_id: await uid(), bike_id: input.bikeId, type: input.type, done_on: input.doneOn, odometer_km: input.odometerKm, cost_pkr: input.costPkr, workshop: input.workshop || null, note: input.note || null };
-  return rec(ok(await getSupabase().from('maintenance_records').insert(row).select().single()) as R);
+  const r: ServiceRecord = { ...input, id: newId(), workshop: input.workshop?.slice(0, 80) || null, note: input.note?.slice(0, 200) || null };
+  const b = read();
+  write({ ...b, records: [...b.records, r] });
+  return r;
 }
 
 export async function deleteRecord(id: string): Promise<void> {
-  ok(await getSupabase().from('maintenance_records').delete().eq('id', id));
+  const b = read();
+  write({ ...b, records: b.records.filter((r) => r.id !== id) });
 }
 
-/** Delete can be undone: the same row (same id) is put back. */
+/** Delete can be undone: the same entry (same id) is put back. */
 export async function restoreRecord(r: ServiceRecord): Promise<void> {
-  await addRecordWithId(r);
-}
-async function addRecordWithId(r: ServiceRecord): Promise<void> {
-  ok(await getSupabase().from('maintenance_records').insert({ id: r.id, user_id: await uid(), bike_id: r.bikeId, type: r.type, done_on: r.doneOn, odometer_km: r.odometerKm, cost_pkr: r.costPkr, workshop: r.workshop, note: r.note }));
+  const b = read();
+  if (!b.records.some((x) => x.id === r.id)) write({ ...b, records: [...b.records, r] });
 }
 
 export async function saveRule(r: { bikeId: string; type: ServiceType; intervalKm: number | null; intervalDays: number | null; baseKm: number; baseDate: string }): Promise<ReminderRule> {
-  const row = { user_id: await uid(), bike_id: r.bikeId, type: r.type, interval_km: r.intervalKm, interval_days: r.intervalDays, base_km: r.baseKm, base_date: r.baseDate };
-  return rule(ok(await getSupabase().from('maintenance_reminders').upsert(row, { onConflict: 'bike_id,type' }).select().single()) as R);
+  const b = read();
+  const old = b.rules.find((x) => x.bikeId === r.bikeId && x.type === r.type);
+  const rule: ReminderRule = { ...r, id: old?.id ?? newId() };
+  write({ ...b, rules: old ? b.rules.map((x) => (x.id === old.id ? rule : x)) : [...b.rules, rule] });
+  return rule;
 }
 
 export async function removeRule(bikeId: string, type: ServiceType): Promise<void> {
-  ok(await getSupabase().from('maintenance_reminders').delete().eq('bike_id', bikeId).eq('type', type));
+  const b = read();
+  write({ ...b, rules: b.rules.filter((x) => !(x.bikeId === bikeId && x.type === type)) });
 }
 
 export async function addFill(input: Omit<FuelFill, 'id'>): Promise<FuelFill> {
-  const row = { user_id: await uid(), bike_id: input.bikeId, filled_on: input.filledOn, litres: input.litres, cost_pkr: input.costPkr, odometer_km: input.odometerKm, full_tank: input.fullTank };
-  return fill(ok(await getSupabase().from('fuel_logs').insert(row).select().single()) as R);
+  const f: FuelFill = { ...input, id: newId() };
+  const b = read();
+  write({ ...b, fills: [...b.fills, f] });
+  return f;
 }
 
 export async function deleteFill(id: string): Promise<void> {
-  ok(await getSupabase().from('fuel_logs').delete().eq('id', id));
+  const b = read();
+  write({ ...b, fills: b.fills.filter((f) => f.id !== id) });
+}
+
+/** "Delete my data" on a shared phone. */
+export function deleteAllMaintenance(): void {
+  write({ ...EMPTY });
 }

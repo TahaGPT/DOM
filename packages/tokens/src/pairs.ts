@@ -62,6 +62,7 @@ export const pairs: Pair[] = [
 
   // Map
   { fg: 'map.label', bg: 'map.land', kind: 'text', use: 'Map label on land' },
+  ...(['surface', 'surface2'] as const).flatMap((bg) => (['chart1', 'chart2'] as const).map((fg): Pair => ({ fg, bg, kind: 'ui', use: `Chart series ${fg} on ${bg}` }))),
   { fg: 'brandInk', bg: 'map.land', kind: 'ui', use: 'Route line on map land' },
   { fg: 'brandInk', bg: 'map.roadMajor', kind: 'ui', use: 'Route line over a major road' },
 ];

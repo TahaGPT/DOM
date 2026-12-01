@@ -8,7 +8,7 @@ jest.mock('expo-router', () => ({ Redirect: () => null, Stack: { Screen: () => n
 it('renders every section and reports all contrast pairs passing', async () => {
   await renderUI(<Gallery />);
   expect(screen.getByTestId('gallery')).toBeTruthy();
-  expect(screen.getByTestId('contrast-summary').props.accessibilityLabel).toBe('All 54 colour pairs pass');
+  expect(screen.getByTestId('contrast-summary').props.accessibilityLabel).toBe('All 58 colour pairs pass');
   for (const h of ['Buttons', 'Chips & status', 'Inputs', 'Cards & lists', 'Sheets, dialogs & toasts', 'RideMode numerals']) {
     expect(screen.getByRole('header', { name: h })).toBeTruthy();
   }
@@ -23,7 +23,7 @@ it('the moon/sun toggle switches to Sun (after the reveal) and Sun still passes 
   await act(async () => { jest.advanceTimersByTime(REVEAL_MS + REVEAL_FADE_MS); });
   expect(screen.getByTestId('theme-toggle').props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByTestId('theme-toggle').props.accessibilityHint).toBe('Switches to the dark theme');
-  expect(screen.getByTestId('contrast-summary').props.accessibilityLabel).toBe('All 54 colour pairs pass');
+  expect(screen.getByTestId('contrast-summary').props.accessibilityLabel).toBe('All 58 colour pairs pass');
   jest.useRealTimers();
 });
 

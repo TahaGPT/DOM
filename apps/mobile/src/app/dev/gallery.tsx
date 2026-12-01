@@ -18,6 +18,8 @@ import {
   ThemeToggle, useToast, type TextScale,
 } from '@/design/components';
 
+import { BarChart } from '@/features/stats/BarChart';
+
 export default function Gallery() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -151,6 +153,26 @@ export default function Gallery() {
         <SectionHeader title={t('gallery.hud')} />
         <HudNumber value="62" unit={t('gallery.kmh')} />
         <HudNumber value="48.3" unit="km" size="l" />
+        <SectionHeader title="Charts" />
+        <BarChart
+          testID="gallery-chart"
+          data={[12, 40, 0, 85.2, 61, 0, 33, 120, 54, 70, 22, 96].map((v, i) => ({ key: `w${i}`, label: `Week of 09-${String(14 + i).padStart(2, '0')}`, axis: `${String(14 + i).padStart(2, '0')}`, segments: [v] }))}
+          series={[{ name: 'Distance', color: theme.colors.chart1 }]}
+          format={(n) => `${Math.round(n * 10) / 10} km`}
+          valueName="Distance"
+          chartLabel="Sample weekly distance"
+          tableLabel={{ show: 'Show as table', hide: 'Show as chart' }}
+        />
+        <BarChart
+          testID="gallery-chart-stacked"
+          data={['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'].map((m, i) => ({ key: m, label: m, axis: m.slice(5), segments: [2000 + i * 400, i % 2 ? 1500 : 0] }))}
+          series={[{ name: 'Fuel', color: theme.colors.chart1 }, { name: 'Service', color: theme.colors.chart2 }]}
+          format={(n) => `PKR ${Math.round(n).toLocaleString()}`}
+          valueName="Cost"
+          chartLabel="Sample monthly cost"
+          labelEvery={1}
+          tableLabel={{ show: 'Show as table', hide: 'Show as chart' }}
+        />
       </ScrollView>
 
       <Sheet visible={sheet} title={t('gallery.sheetTitle')} onClose={() => setSheet(false)} testID="sheet">

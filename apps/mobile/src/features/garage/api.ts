@@ -4,6 +4,7 @@
  */
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/features/auth/session';
+import { kv } from '@/lib/kv';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -82,14 +83,24 @@ function userId(): string {
 export async function fetchBikes(): Promise<Bike[]> {
   if (!isSupabaseConfigured()) return [];
   const sb = getSupabase();
-  const { data, error } = await sb
-    .from('bikes')
-    .select('*')
-    .eq('user_id', userId())
-    .is('deleted_at', null)
-    .order('created_at', { ascending: true });
-  if (error) throw error;
-  return (data ?? []).map(fromRow);
+  const uid = userId();
+  const cacheKey = `bikes.cache.v1.${uid}`;
+  try {
+    const { data, error } = await sb
+      .from('bikes')
+      .select('*')
+      .eq('user_id', uid)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const bikes = (data ?? []).map(fromRow);
+    kv.set(cacheKey, JSON.stringify(bikes)); // so papers, maintenance and the Home card still know the bike with no signal
+    return bikes;
+  } catch (e) {
+    const cached = kv.getJson<Bike[]>(cacheKey, []);
+    if (cached.length > 0) return cached;
+    throw e;
+  }
 }
 
 // ─── Mutations ───────────────────────────────────────────────────────────────

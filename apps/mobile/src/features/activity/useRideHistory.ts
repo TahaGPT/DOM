@@ -24,7 +24,8 @@ type HistoryState = {
   error: string | null;
 };
 
-async function fetchMergedHistory(): Promise<MonthGroup[]> {
+/** Every ride on this phone plus the ones saved to the account, once each, newest first. Offline: this phone's rides only. */
+export async function fetchMergedActivities(): Promise<LocalActivitySummary[]> {
   const local = getRideStorage().listCompletedActivities();
   const localMap = new Map<string, LocalActivitySummary>(
     local.map((a) => [a.clientId, a]),
@@ -60,11 +61,13 @@ async function fetchMergedHistory(): Promise<MonthGroup[]> {
     if (!merged.has(id)) merged.set(id, act);
   }
 
-  const sorted = Array.from(merged.values()).sort(
+  return Array.from(merged.values()).sort(
     (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
   );
+}
 
-  return groupByMonth(sorted);
+async function fetchMergedHistory(): Promise<MonthGroup[]> {
+  return groupByMonth(await fetchMergedActivities());
 }
 
 export function useRideHistory(): UseRideHistoryResult {

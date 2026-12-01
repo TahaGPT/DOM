@@ -56,6 +56,9 @@ const dark = {
 
   // inks: coloured text / icons / lines on plain backgrounds (= fills in dark)
   brandInk: '#FC6B05',
+  // data-viz series (F6.3 charts): validated together (lightness band, colour-blind separation, contrast on surface)
+  chart1: '#FC6B05',
+  chart2: '#3FA0E8',
   sosInk: '#FF5A5F',
   cautionInk: '#FFD60A',
   okInk: '#30D158',
@@ -109,6 +112,8 @@ const sun = {
 
   // inks: deeper shades of the same hues, ONLY for text / thin icons / lines on white
   brandInk: '#B34700',
+  chart1: '#B34700',
+  chart2: '#0A6C99',
   sosInk: '#D70015',
   cautionInk: '#806500',
   okInk: '#1B7F3A',
@@ -138,6 +143,7 @@ export type ThemeColorsShape = {
   sos: ColorValue; onSos: ColorValue; caution: ColorValue; onCaution: ColorValue;
   ok: ColorValue; onOk: ColorValue; info: ColorValue; onInfo: ColorValue;
   brandInk: ColorValue; sosInk: ColorValue; cautionInk: ColorValue; okInk: ColorValue; infoInk: ColorValue;
+  chart1: ColorValue; chart2: ColorValue;
   map: {
     land: ColorValue; water: ColorValue; park: ColorValue; building: ColorValue;
     roadMinor: ColorValue; roadMid: ColorValue; roadMajor: ColorValue; roadMotorway: ColorValue;

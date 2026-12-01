@@ -118,6 +118,7 @@ export default function MaintenanceScreen() {
             </View>
           ))
         )}
+        <AppText variant="caption" tone="text3" testID="maint-privacy">{t('maintenance.privacy')}</AppText>
       </ScrollView>
     </SafeAreaView>
   );
