@@ -441,7 +441,7 @@
         },
         "group": {
           "title": "Never lose your group",
-          "body": "See your convoy live on the map and signal stops or hazards with one swipe."
+          "body": "See your convoy live on the map and tell them to regroup with one swipe."
         },
         "safety": {
           "title": "Help when it matters",
@@ -574,10 +574,10 @@
           "hint": "Swipe down anywhere on RideMode to tell your group to wait up.",
           "confirmed": "Nice — that's Regroup"
         },
-        "hazard": {
-          "title": "Hazard ahead",
-          "hint": "Swipe up to warn riders behind you about gravel, water or traffic.",
-          "confirmed": "Nice — that's Hazard"
+        "quickFind": {
+          "title": "Find fuel",
+          "hint": "Swipe up to hear the nearest petrol pump or charger. Swipe up again within 5 seconds to go.",
+          "confirmed": "Nice — that's Find fuel"
         },
         "help": {
           "title": "Quick help",
@@ -1783,7 +1783,9 @@
         "offline": "No connection. Try again when you're online.",
         "unknown": "Couldn't add the spot. Try again."
       }
-    }
+    },
+    "autoWorkshop": "Auto workshop: may also repair bikes",
+    "clinicNote": "Clinic: may not treat emergencies"
   },
   "parking": {
     "title": "Find my bike",

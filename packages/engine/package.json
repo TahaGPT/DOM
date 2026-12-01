@@ -2,7 +2,7 @@
   "name": "@dom/engine",
   "private": true,
   "version": "0.1.0",
-  "description": "Pure TS ride logic (no React Native): crash detector, convoy engine, ride stats, lean angle, hazard confidence. Filled in from Phase 2.",
+  "description": "Pure TS ride logic (no React Native): crash detector, convoy engine, ride stats, lean angle. Filled in from Phase 2.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

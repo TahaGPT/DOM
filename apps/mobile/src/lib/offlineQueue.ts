@@ -1,7 +1,7 @@
 /**
  * Offline action queue (F1.1; ARCHITECTURE §9).
  *
- * Eligible actions (save ride, report hazard, RSVP, save parking …) are written locally first with a
+ * Eligible actions (save ride, RSVP, save parking …) are written locally first with a
  * client-generated id, then sent when online. The server inserts with `on conflict (client_id) do nothing`, so a
  * retry can never create a duplicate. The UI shows exactly one of:
  *   pending  → "Saved on phone · will send when online"

@@ -4,7 +4,7 @@
  * Semantic rules (enforced by review + tests, see docs/HCI_GUIDE.md):
  *   brand   (orange) → brand + PRIMARY actions only. Text on it is `onBrand` (black in dark theme). Never white-on-#FC6B05.
  *   sos     (red)    → emergency only, ALWAYS with the "SOS" label + octagon shape (orange/red confusable for protanopes).
- *   caution (yellow) → gap alerts, hazards, warnings — always with an icon. Never reuse brand orange for caution.
+ *   caution (yellow) → gap alerts, warnings — always with an icon. Never reuse brand orange for caution.
  *   ok      (green)  → safe / synced / sharing off.
  *   info    (blue)   → neutral information.
  *   border           → DECORATIVE dividers only (low contrast). Meaningful outlines (inputs, chips) use `borderStrong` (≥ 3:1).

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { categorize, isEmergency } from './categorize.ts';
+import { categorize, isEmergency, placeNote, AUTO_WORKSHOP_NOTE, CLINIC_NOTE } from './categorize.ts';
 import { dedupe, similarity, type Candidate } from './dedupe.ts';
 import { cleanName, metresBetween, toE164 } from './normalize.ts';
 
@@ -18,12 +18,24 @@ describe('categorize', () => {
     ['motorcycle shop that repairs', { shop: 'motorcycle', 'service:vehicle:repair': 'yes' }, 'mechanic'],
     ['motorcycle shop that only sells', { shop: 'motorcycle' }, null],
     ['car mechanic with a bike name', { craft: 'mechanic', name: 'Ali Bike Workshop' }, 'mechanic'],
-    ['car mechanic without', { shop: 'car_repair', name: 'Ali Autos' }, null],
+    ['car repair shop is listed as a mechanic', { shop: 'car_repair', name: 'Ali Autos' }, 'mechanic'],
+    ['puncture shop known only by its name', { name: 'Raja Puncture Shop' }, 'tyre'],
+    ['Urdu puncture name', { name: 'علی پنکچر' }, 'tyre'],
+    ['a cafe with tyre in the name is not a tyre shop', { amenity: 'cafe', name: 'Tyre Cafe' }, null],
+    ['a word that only contains tire', { name: 'Retired Colonel Mess' }, null],
     ['unrelated', { amenity: 'cafe' }, null],
   ];
   for (const [label, tags, want] of cases) it(label, () => assert.equal(categorize(tags), want));
-  it('hospitals are emergency unless tagged no; clinics never', () => {
-    assert.equal(isEmergency({ amenity: 'hospital' }), true);
+  it('only unlabelled auto workshops get the "may also repair bikes" note', () => {
+    assert.equal(placeNote({ shop: 'car_repair', name: 'Ali Autos' }), AUTO_WORKSHOP_NOTE);
+    assert.equal(placeNote({ shop: 'car_repair', name: 'Ali Bike Workshop' }), null);
+    assert.equal(placeNote({ shop: 'motorcycle_repair' }), null);
+    assert.equal(placeNote({ shop: 'tyres' }), null);
+  });
+  it('a hospital is emergency only when the map says so; clinics never, and they say they are clinics', () => {
+    assert.equal(isEmergency({ amenity: 'hospital', emergency: 'yes' }), true);
+    assert.equal(isEmergency({ amenity: 'hospital' }), false); // unknown is not yes
+    assert.equal(placeNote({ amenity: 'clinic' }), CLINIC_NOTE);
     assert.equal(isEmergency({ amenity: 'hospital', emergency: 'no' }), false);
     assert.equal(isEmergency({ amenity: 'clinic' }), false);
   });
@@ -52,7 +64,7 @@ describe('normalize', () => {
 });
 
 const c = (over: Partial<Candidate>): Candidate => ({
-  source: 'osm', sourceId: 'a', category: 'fuel', name: 'PSO Petrol Pump', lat: 33.7, lng: 73, phone: null, address: null, openingHours: null, emergency: false, ...over,
+  source: 'osm', sourceId: 'a', category: 'fuel', name: 'PSO Petrol Pump', lat: 33.7, lng: 73, phone: null, address: null, openingHours: null, emergency: false, verifiedAt: '2026-01-01T00:00:00Z', ...over,
 });
 
 describe('dedupe', () => {

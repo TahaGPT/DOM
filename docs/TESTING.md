@@ -13,7 +13,7 @@ Usability evaluation with real people (D5) is a different activity; see [F8.3](p
 
 | Layer | Tool | Where | What it covers |
 |---|---|---|---|
-| Pure-TS package tests (`packages/tokens`, `packages/engine`, `packages/shared`) | **`node:test`**. Node 22 runs TypeScript directly, so no test framework or build step is needed. | `packages/<pkg>/src/**/__tests__/*.test.ts` | Tokens: contrast of every allowed pair in both themes, token shape, typography, Tailwind preset, map style validity. Engine: crash detector, convoy engine, ride stats, lean angle, hazard confidence, geo helpers, all run on **recorded fixtures**. Engine target ≥ 95% line coverage (`--experimental-test-coverage`). |
+| Pure-TS package tests (`packages/tokens`, `packages/engine`, `packages/shared`) | **`node:test`**. Node 22 runs TypeScript directly, so no test framework or build step is needed. | `packages/<pkg>/src/**/__tests__/*.test.ts` | Tokens: contrast of every allowed pair in both themes, token shape, typography, Tailwind preset, map style validity. Engine: crash detector, convoy engine, ride stats, lean angle, geo helpers, all run on **recorded fixtures**. Engine target ≥ 95% line coverage (`--experimental-test-coverage`). |
 | App unit/component tests | Jest + React Native Testing Library | `apps/mobile/src/features/<f>/__tests__/*.test.tsx` | Hooks, stores, components, screen states (loading/empty/error/offline/success), accessibility props |
 | Database tests | pgTAP (`supabase test db`) | `supabase/tests/*.sql` | RLS policies, PostGIS queries, triggers, constraints |
 | Edge Function tests | `node:test` on Node ≥ 22.18 (also runs under `deno test`). Handlers are pure with injected dependencies. | `supabase/functions/<fn>/*.test.ts` | Idempotency, validation, provider calls mocked (Twilio, Expo Push, Claude, RevenueCat) |
@@ -97,8 +97,6 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | 🚧 built, device run pending |
 | RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | 🚧 built, device run pending |
 | RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 built, device run pending |
-| RG-27 | Report pothole while stationary; offline → "Saved on phone" → online → "Sent ✓" | Hazard report | F6.1 | ⬜ |
-| RG-28 | Hazard on the simulated route → audio "hazard ahead" in RideMode; confirm/clear afterwards | Hazard alerts | F6.2 | ⬜ |
 | RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | ⬜ |
 | RG-30 | AI chat: symptom → questions → advice; safety-critical symptom → "stop riding" escalation; AI offline → fallback | AI | F6.4 | ⬜ |
 | RG-31 | Follow a user → their ride in the feed → give Revs → comment | Social | F7.1 | ⬜ |

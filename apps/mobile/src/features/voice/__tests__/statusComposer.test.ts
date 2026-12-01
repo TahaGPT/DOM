@@ -33,17 +33,17 @@ describe('composeSpokenStatus', () => {
     expect(countWords(out)).toBeLessThanOrEqual(18);
   });
 
-  it('drops low-priority distance chunk when hazard + group exceed 18 words', () => {
+  it('drops low-priority distance chunk when low fuel + group exceed 18 words', () => {
     const out = composeSpokenStatus({
       speedKmh: 70,
       distanceKm: 48.3,
       mode: 'group',
       groupGapM: -1400,
-      hazardAhead: true,
+      lowFuel: true,
     });
     expect(out).toContain('70 kilometres an hour.');
     expect(out).toContain('Group 1.4 kilometres behind.');
-    expect(out).toContain('Hazard ahead.');
+    expect(out).toContain('Low fuel.');
     expect(countWords(out)).toBeLessThanOrEqual(18);
   });
 

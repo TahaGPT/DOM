@@ -26,7 +26,7 @@ That causes five problems:
 |---|---|---|
 | **Weekend group rider** (e.g. Islamabad → Murree runs) | Rides with 5–20 friends or a club | Join rides easily, not get left behind, know the route and stops |
 | **Ride organiser / club admin** | Runs a riding club or society | Create events, manage RSVPs and check-in, keep the convoy together, monetise tours |
-| **Daily commuter** | Rides in the city every day | Quick petrol/mechanic lookup, parking saver, maintenance reminders, hazard alerts |
+| **Daily commuter** | Rides in the city every day | Quick petrol/mechanic lookup, parking saver, maintenance reminders |
 | **Touring rider** | Long trips north (Naran, Hunza, Skardu) with patchy signal | Fuel range planning, offline packs, crash detection, family knowing they're safe |
 | **New rider** | Little mechanical knowledge | Guided bike help (AI assistant), checklists, safety net |
 | **Family member / emergency contact** | Not a DOM user | Receives an SMS with a live-location link when something goes wrong |
@@ -37,7 +37,7 @@ That causes five problems:
 
 | Before the ride (stationary) | During the ride (moving) | After the ride (stationary) |
 |---|---|---|
-| Create, join or RSVP to a group ride · plan the route · pre-ride checklist · check hazards on the route | **RideMode**: glanceable HUD, gestures, voice, audio alerts · convoy gap alerts · crash detection · quick-find fuel | Ride summary and share card · history and stats · feed and Revs · maintenance update |
+| Create, join or RSVP to a group ride · plan the route · pre-ride checklist | **RideMode**: glanceable HUD, gestures, voice, audio alerts · convoy gap alerts · crash detection · quick-find fuel | Ride summary and share card · history and stats · feed and Revs · maintenance update |
 
 **Golden rule (from RideMate):** set up, type, browse and make complex decisions while stationary, never while moving.
 
@@ -77,8 +77,6 @@ That causes five problems:
 | F5.2 | Nearby services (petrol, mechanic, tyre, EV, hospital) | 5 | Free |
 | F5.3 | Community spots | 5 | Free |
 | F5.4 | Parking saver | 5 | Free |
-| F6.1 | Hazard reporting | 6 | Free |
-| F6.2 | Hazard lifecycle and alerts | 6 | **Free (safety)** |
 | F6.3 | Maintenance log and reminders | 6 | Free for 1 bike / Pro |
 | F6.4 | AI bike assistant | 6 | 5 chats/month free / Pro unlimited |
 | F6.5 | Bike documents wallet and renewal reminders | 6 | Free |
@@ -104,7 +102,7 @@ That causes five problems:
 | Platform | **React Native + Expo (TypeScript)** | iOS and Android from one codebase. Native sensors for crash, GPS and haptics. A web build is available for D5 accessibility scans. |
 | Backend | **Supabase** (Postgres + PostGIS, Auth, Realtime, Storage, Edge Functions) | One managed platform. Location queries. Access rules enforced in the database (row-level security). |
 | Maps | **MapLibre** + vector tiles with a custom dark style | Full styling, offline packs, no Google terms conflicts |
-| Kept from the RideMate doc | Hazards, maintenance, AI assistant, parking | All four were selected by the team |
+| Kept from the RideMate doc | Maintenance, AI assistant, parking | Selected by the team. Hazards were also selected, then removed on 2026-12-01 (owner decision: needs a large user base to be useful) |
 | Hospital "ping" | **Honest flow + auto-dial 1122 on Android** | No public API exists to notify a hospital directly. DOM alerts the group and SMSes contacts, auto-dials 1122 (Android) or offers a one-tap call (iOS), and lists the nearest hospitals. |
 | Scope | Full product, 6+ weeks; D4 cut line after Phase 5 | Agreed with the team |
 
@@ -156,5 +154,4 @@ That causes five problems:
 | J6 | Crash detected → no response → group + contacts alerted → 1122 auto-dialled (Android) | Every action shown on the status screen |
 | J7 | Manual SOS while wearing gloves | ≤ 5 s, no accidental triggers (R1) |
 | J8 | In RideMode: find the nearest petrol pump and navigate to it | ≤ 2 gestures (R5) |
-| J9 | Stationary: report a pothole | ≤ 20 s (R8) |
 | J10 | Save parking → find the bike later (works offline) | 1 tap to save |

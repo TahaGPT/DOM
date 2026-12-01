@@ -2,7 +2,7 @@
  * AlertLayer.test.tsx (F2.2 §9)
  *
  * Tests that AlertProvider / useAlertLayer:
- * - shows the highest-priority alert (crash > sos > gap > hazard > info)
+ * - shows the highest-priority alert (crash > sos > gap > info)
  * - auto-dismisses at TTL
  */
 import React from 'react';

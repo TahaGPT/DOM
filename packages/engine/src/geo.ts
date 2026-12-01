@@ -1,4 +1,4 @@
-/** Geo helpers shared by ride stats, convoy and hazards (F1.1 scaffold; first real users in F2.1). */
+/** Geo helpers shared by ride stats and convoy (F1.1 scaffold; first real users in F2.1). */
 export const EARTH_RADIUS_M = 6_371_008.8;
 
 export type LatLng = { lat: number; lng: number };

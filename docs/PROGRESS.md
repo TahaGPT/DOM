@@ -30,13 +30,13 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 8 | 0 | 🚧 |
 | 4 — Group Rides & Convoy | 6 | 0 | 6 | 0 | 🚧 |
-| 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
-| 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
+| 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 4 | 0 | 🚧 |
+| 6 — Maintenance & AI | 4 | 0 | 0 | 4 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **30** | **21** | |
+| **Total** | **49** | **0** | **34** | **15** | |
 
-Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
+Regression suite: **0 / 45** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
 ---
 
@@ -56,7 +56,7 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 > - **Not yet on the hosted project:**
 >   - ~~the live page~~ ✅ deployed 2026-11-29 at https://dom.activelang72.workers.dev; `LIVE_BASE_URL` set on the backend (each developer still adds `EXPO_PUBLIC_LIVE_BASE_URL` to `.env.local`);
 >   - an SMS provider (see `docs/DEPLOY_LIVE.md` § SMS providers).
-> - **Nothing below is ✅ yet.** Every feature still needs its device run (0 of 47 regression flows have run on a phone), and the native features also need an EAS development build.
+> - **Nothing below is ✅ yet.** Every feature still needs its device run (0 of 45 regression flows have run on a phone), and the native features also need an EAS development build.
 
 - [ ] 🚧 [F0.1 Brand assets](phases/phase-0-brand-design-system/F0.1-brand-assets.md) — RG-01
   - **Part A (asset production) ✅ 2026-11-24:** 23 assets + pipeline + 13/13 asset tests + brand sheet. Brand orange measured as **#FC6B05**.
@@ -214,14 +214,12 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
 
 ### Phase 5 — Nearby & Parking *(D4 cut line)* · [README](phases/phase-5-nearby-parking/README.md)
-- [~] [F5.1 POI data pipeline](phases/phase-5-nearby-parking/F5.1-poi-data-pipeline.md) — RG-24
-- [~] [F5.2 Nearby services UI](phases/phase-5-nearby-parking/F5.2-nearby-services-ui.md) — RG-24
-- [~] [F5.3 Community spots](phases/phase-5-nearby-parking/F5.3-community-spots.md) — RG-25
-- [~] [F5.4 Parking saver](phases/phase-5-nearby-parking/F5.4-parking-saver.md) — RG-26
+- [ ] 🚧 [F5.1 POI data pipeline](phases/phase-5-nearby-parking/F5.1-poi-data-pipeline.md) — RG-24
+- [ ] 🚧 [F5.2 Nearby services UI](phases/phase-5-nearby-parking/F5.2-nearby-services-ui.md) — RG-24
+- [ ] 🚧 [F5.3 Community spots](phases/phase-5-nearby-parking/F5.3-community-spots.md) — RG-25
+- [ ] 🚧 [F5.4 Parking saver](phases/phase-5-nearby-parking/F5.4-parking-saver.md) — RG-26
 
-### Phase 6 — Hazards, Maintenance & AI · [README](phases/phase-6-hazards-maintenance-ai/README.md)
-- [ ] [F6.1 Hazard reporting](phases/phase-6-hazards-maintenance-ai/F6.1-hazard-reporting.md) — RG-27
-- [ ] [F6.2 Hazard lifecycle & alerts](phases/phase-6-hazards-maintenance-ai/F6.2-hazard-lifecycle-alerts.md) — RG-28
+### Phase 6 — Maintenance & AI · [README](phases/phase-6-hazards-maintenance-ai/README.md)
 - [ ] [F6.3 Maintenance log & reminders](phases/phase-6-hazards-maintenance-ai/F6.3-maintenance-log-reminders.md) — RG-29
 - [ ] [F6.4 AI bike assistant](phases/phase-6-hazards-maintenance-ai/F6.4-ai-bike-assistant.md) — RG-30
 - [ ] [F6.5 Bike documents wallet & renewal reminders](phases/phase-6-hazards-maintenance-ai/F6.5-bike-documents-wallet.md) — RG-46 · *new 2026-11-28*
@@ -249,11 +247,11 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 - [ ] **D4 prototype ready.** Phases 0–5 ✅, RG-01…RG-26 green, tag `d4-prototype`, 5-minute video recorded (user & task → requirement → core workflow → error & recovery → accessibility & limits → one focused question).
 - [ ] **Study Mode + D5 kit ready.** F8.1 ✅, F8.3 templates copied to `docs/evaluation/`, protocol piloted twice.
 - [ ] **D5 Part A done (team).** Independent inspections → combined register incl. accessibility → top 3–5 recommendations → limitations → AI-use note.
-- [ ] **D5 Part B done (team).** Real participants → anonymised evidence → analysis → R1–R8 met/partial/not met → validity limitations → 3–5 five-part recommendations → AI-use note.
+- [ ] **D5 Part B done (team).** Real participants → anonymised evidence → analysis → R1–R10 (R8 retired) met/partial/not met → validity limitations → 3–5 five-part recommendations → AI-use note.
 - [ ] **D6 iteration.** Every change traces to a named D5 finding (link the finding ID in the commit/PR).
-- [ ] **v1.0.0 release.** All 51 features ✅, RG-01…RG-47 green, store approval.
+- [ ] **v1.0.0 release.** All 49 features ✅, RG-01…RG-47 green (RG-27/28 retired), store approval.
 
-## Requirements status (R1–R8, from [HCI_GUIDE §10](HCI_GUIDE.md#10-requirements-with-success-criteria-draft-for-d2-tested-in-d5))
+## Requirements status (R8 retired; from [HCI_GUIDE §10](HCI_GUIDE.md#10-requirements-with-success-criteria-draft-for-d2-tested-in-d5))
 
 | ID | Requirement | Built in | Pre-check (team) | D5 verdict |
 |---|---|---|---|---|
@@ -264,7 +262,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | R5 | Fuel in ≤ 2 gestures | F2.3, F5.2 | ⬜ | — |
 | R6 | Create ride ≤ 90 s | F4.1 | ⬜ | — |
 | R7 | Join from link ≤ 30 s | F4.2 | ⬜ | — |
-| R8 | Report hazard ≤ 20 s | F6.1 | ⬜ | — |
 
 ---
 
@@ -324,3 +321,5 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-12-01 | F5.1 hosted ✅: migrations `20261201000002/3` applied and 488 OpenStreetMap places loaded (Islamabad, Rawalpindi, Murree road: 224 fuel, 191 hospital/clinic, 50 police, 16 tyre, 7 mechanic, 0 EV); signed-out visitors refused. `import.mjs --sql=FILE` writes a load script run with `supabase db query --remote -f`. Mechanic/tyre/EV coverage is thin, as expected: F5.3 community spots is the answer. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | **F5.3 community spots built** (migration `20261201000004`, pgTAP 0027, 21 tests): riders add tyre/mechanic/fuel/EV spots (name, optional phone + note, GPS position; locked while moving; duplicates within 40 m offered first), others confirm (“unverified” until 3 different riders confirm) or report closed (3 distinct → hidden); you cannot confirm your own; 5 spots/day; basic abuse filter. Also the §14 addition: “Open now ✓ / Closed” check-ins within 150 m for ANY place (1/hour), shown for 3 h and beating the listed hours. Deleting an account keeps spots but forgets the author. Not done: photo upload (needs Storage + EXIF strip), offline queue for adding, wrong-location report button, profile contributions count (`my_spot_count()` exists), hosted migration. Moderation query: `select * from pois where source='community' order by created_at desc` in the Supabase SQL editor. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | **F5.4 parking saver built**: Home “Save parking” (one tap, from the latest GPS fix) and “Find my bike” (distance, an arrow that turns with the phone compass, note, photo, walking directions, 30/60/120-min reminder, “Got my bike” with undo). Stored on the phone only (works offline and after a restart; no table, so no RLS test needed). A ride ending now saves its end point automatically as “Last parked” (setting “Remember where I parked”, on by default; a manual save replaces it; simulated rides are skipped). Weak GPS (> 30 m) suggests a photo. Tests: app 709+. Not done: syncing to the account, copying the photo into app storage (it stays where the camera put it), the “Save parking here?” prompt on the ride summary (the automatic save covers it), arrow check by walking around a real spot (device). | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | **Hazard reporting removed from the plan** (owner decision): F6.1, F6.2, R8, RG-27, RG-28, J9 and D5 task T9 retired (IDs not reused); 49 features, 45 flows. Unused hazard code removed (status sentence, AlertLayer level). The quick message “Hazard ahead” (F4.6) stays. **Fixed:** the onboarding tutorial taught swipe up as “warn about hazards”; it really finds fuel, and now says so. Still wrong there: the “Quick help” and “voice” cards do not match the real gestures. F5.3 migration `20261201000004` is on the hosted project. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | F5.1 importer corrected: wider search (named puncture shops, car workshops labelled as such); limited to Pakistan (tiles had covered neighbouring countries, nothing from them was loaded); “Emergency department” only when the map says `emergency=yes` (a missing tag had been treated as yes: 149 hosted rows affected until the reload); clinics say they are clinics; “updated” is the map edit date, not our download date; partial Overpass answers are retried. Tests: app 712, functions 77. | Claude (AI-assisted, disclosed) |

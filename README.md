@@ -23,7 +23,7 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)**: `corepack enable pnpm && pnpm instal
 |---|---|---|
 | 1 | [docs/PRODUCT_OVERVIEW.md](docs/PRODUCT_OVERVIEW.md) | What DOM is, who it's for, every feature, decisions already made |
 | 2 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Tech stack, repo layout, data model, backend services, conventions |
-| 3 | [docs/HCI_GUIDE.md](docs/HCI_GUIDE.md) | Design rules every screen must follow (from the course slides) and requirements R1–R8 |
+| 3 | [docs/HCI_GUIDE.md](docs/HCI_GUIDE.md) | Design rules every screen must follow (from the course slides) and requirements R1–R10 (R8 retired) |
 | 4 | [docs/TESTING.md](docs/TESTING.md) | How we test: unit, end-to-end, the **app-wide regression suite**, devices, accessibility |
 | 5 | [docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md) | Free / DOM Pro / DOM Crew tiers and other revenue streams |
 | 6 | [docs/PROGRESS.md](docs/PROGRESS.md) | **Master checklist**: Done / In progress / To do |
@@ -42,7 +42,7 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)**: `corepack enable pnpm && pnpm instal
 | 3 | Safety: crash detection, SOS, auto-dial | [phase-3-safety](docs/phases/phase-3-safety/README.md) | ✔ |
 | 4 | Group rides & live convoy | [phase-4-group-rides-convoy](docs/phases/phase-4-group-rides-convoy/README.md) | ✔ |
 | 5 | Nearby services & parking | [phase-5-nearby-parking](docs/phases/phase-5-nearby-parking/README.md) | ✔ (D4 cut line) |
-| 6 | Hazards, maintenance, AI assistant | [phase-6-hazards-maintenance-ai](docs/phases/phase-6-hazards-maintenance-ai/README.md) | |
+| 6 | Maintenance, AI assistant | [phase-6-hazards-maintenance-ai](docs/phases/phase-6-hazards-maintenance-ai/README.md) | |
 | 7 | Social & monetisation (Pro / Crew) | [phase-7-social-monetisation](docs/phases/phase-7-social-monetisation/README.md) | |
 | 8 | Evaluation readiness & store release | [phase-8-evaluation-release](docs/phases/phase-8-evaluation-release/README.md) | Study Mode is needed before D5 |
 
@@ -65,7 +65,7 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)**: `corepack enable pnpm && pnpm instal
 
 ## Non-negotiable ground rules
 
-1. **Safety is never paywalled.** Crash detection, SOS, auto-dial, emergency-contact SMS, gap alerts and hazard alerts are free.
+1. **Safety is never paywalled.** Crash detection, SOS, auto-dial, emergency-contact SMS, and gap alerts are free.
 2. **Be honest in emergencies.** The UI never says an ambulance or hospital was notified unless a real integration confirmed it. It shows exactly what happened, with timestamps.
 3. **Development, test and study builds never dial real emergency numbers.** 1122 and 130 are swapped for a test number in those builds.
 4. **No typing or browsing while moving.** Above 10 km/h, RideMode only allows glanceable info, gestures and voice.

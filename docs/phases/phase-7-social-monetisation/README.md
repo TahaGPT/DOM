@@ -20,7 +20,7 @@ Suggested order: F7.3 → F7.1 → F7.5 → F7.7 → F7.6 → F7.2 → F7.4.
 
 ## Exit criteria
 - [ ] A sandbox purchase unlocks Pro on both platforms; Restore works; cancel instructions are linked
-- [ ] RG-33 proves crash, SOS, gap alerts, hazards and nearest hospital work identically for Free users
+- [ ] RG-33 proves crash, SOS, gap alerts and nearest hospital work identically for Free users
 - [ ] Ticketed ride: sandbox payment → ticket → check-in
 - [ ] RG-31 … RG-37 are green
 

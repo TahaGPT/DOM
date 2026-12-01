@@ -50,4 +50,8 @@ describe('PlaceCard', () => {
     await wrap({ ...base, source: 'seed' });
     expect(screen.getByTestId('place-source')).toHaveTextContent(/^Sample data \(not real\)/);
   });
+  it('auto workshops say they may not repair bikes (translated)', async () => {
+    await wrap({ ...base, category: 'mechanic', note: 'Auto workshop: may also repair bikes' });
+    expect(screen.getByTestId('place-note')).toHaveTextContent('Auto workshop: may also repair bikes');
+  });
 });

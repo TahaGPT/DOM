@@ -5,7 +5,7 @@
  * Targets ≤ 6 s of speech (~18 words max) by dropping lower-priority chunks when needed:
  *   1. Speed (always)
  *   2. Convoy position (if in group)
- *   3. Next alert-worthy item (hazard / low fuel)
+ *   3. Next alert-worthy item (low fuel)
  *   4. Ride distance (dropped if word budget exceeded)
  */
 
@@ -15,7 +15,6 @@ export type StatusComposerInput = {
   mode: 'solo' | 'group';
   /** Positive = group ahead of you (m); negative = behind you (m); 0 = with group. */
   groupGapM?: number | null;
-  hazardAhead?: boolean;
   lowFuel?: boolean;
   weatherAlert?: string | null;
   language?: 'en' | 'ur';
@@ -53,9 +52,7 @@ export function composeSpokenStatus(input: StatusComposerInput): string {
     if (input.mode === 'group' && input.groupGapM != null) {
       chunks.push(formatGapUr(input.groupGapM));
     }
-    if (input.hazardAhead) {
-      chunks.push('آگے خطرہ ہے۔');
-    } else if (input.lowFuel) {
+    if (input.lowFuel) {
       chunks.push('ایندھن کم ہے۔');
     } else if (input.weatherAlert) {
       chunks.push(input.weatherAlert);
@@ -72,9 +69,7 @@ export function composeSpokenStatus(input: StatusComposerInput): string {
   if (input.mode === 'group' && input.groupGapM != null) {
     chunks.push(formatGapEn(input.groupGapM));
   }
-  if (input.hazardAhead) {
-    chunks.push('Hazard ahead.');
-  } else if (input.lowFuel) {
+  if (input.lowFuel) {
     chunks.push('Low fuel.');
   } else if (input.weatherAlert) {
     chunks.push(input.weatherAlert);

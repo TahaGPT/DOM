@@ -1,68 +1,113 @@
 #!/usr/bin/env node
-// F5.1 — fill the places table from OpenStreetMap (Overpass API) for one area.
-//   node tools/poi-import/import.mjs --bbox=33.55,72.9,33.95,73.45 [--dry-run]
-// bbox = south,west,north,east. Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment (never in the repo).
-// For the whole of Pakistan use the Geofabrik extract + osmium and feed the same functions; Overpass suits city-sized areas.
-import { categorize, isEmergency } from '../../supabase/functions/_shared/poi/categorize.ts';
+// F5.1 — fill the places table from OpenStreetMap (Overpass API).
+//   node tools/poi-import/import.mjs --bbox=S,W,N,E [--dry-run | --sql=FILE]        one area
+//   node tools/poi-import/import.mjs --pakistan --out=DIR                           the whole country as DIR/tile-N.sql, tile by tile
+// Without --dry-run/--sql/--out it writes through the API: needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment (never in the repo).
+// SQL files are loaded with `supabase db query --remote -f FILE`, which needs no key here.
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { categorize, isEmergency, placeNote } from '../../supabase/functions/_shared/poi/categorize.ts';
 import { dedupe } from '../../supabase/functions/_shared/poi/dedupe.ts';
 import { cleanName, toE164 } from '../../supabase/functions/_shared/poi/normalize.ts';
 
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1];
-const dry = process.argv.includes('--dry-run');
+const flag = (n) => process.argv.includes(`--${n}`);
+const OVERPASS = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// the country area keeps Indian, Iranian and Afghan places out of a rectangle that crosses the border
+const queryFor = (bbox) => `[out:json][timeout:240];area["ISO3166-1"="PK"]["boundary"="administrative"]["admin_level"="2"]->.pk;(
+ nwr["amenity"~"^(fuel|charging_station|hospital|clinic|police)$"](area.pk)(${bbox});
+ nwr["shop"~"^(tyres|motorcycle_repair|motorcycle|car_repair)$"](area.pk)(${bbox});
+ nwr["craft"="mechanic"](area.pk)(${bbox});
+ nwr["service:vehicle:tyres"="yes"](area.pk)(${bbox});
+ nwr["name"~"puncture|tyre|tire|پنکچر|ٹائر",i][!"amenity"](area.pk)(${bbox});
+);out center meta;`;
+
+async function overpass(bbox) {
+  // Overpass is shared and often busy (429/502/503/504): try a few times with a growing pause
+  for (let attempt = 1; attempt <= 8; attempt++) {
+    const res = await fetch(OVERPASS, { method: 'POST', headers: { 'user-agent': 'dom-poi-import/0.1', accept: 'application/json' }, body: new URLSearchParams({ data: queryFor(bbox) }) });
+    if (res.ok) {
+      const body = await res.json();
+      // Overpass reports a timeout or memory limit as 200 + a remark: an incomplete tile must not pass as a finished one
+      if (!/error/i.test(body.remark ?? '')) return body.elements;
+      console.error(`  ${body.remark}`);
+      await sleep(attempt * 10000);
+      continue;
+    }
+    if (![429, 502, 503, 504].includes(res.status)) throw new Error(`Overpass answered ${res.status}`);
+    console.error(`  Overpass answered ${res.status}, retrying (${attempt}/8)…`);
+    await sleep(attempt * 10000);
+  }
+  throw new Error('Overpass stayed busy');
+}
+
+function toPlaces(elements) {
+  const found = [];
+  for (const el of elements) {
+    const tags = el.tags ?? {};
+    const category = categorize(tags);
+    const lat = el.lat ?? el.center?.lat;
+    const lng = el.lon ?? el.center?.lon;
+    const name = cleanName(tags.name ?? tags.brand ?? tags.operator);
+    if (!category || lat == null || lng == null || !name) continue;
+    found.push({
+      source: 'osm', sourceId: `${el.type}/${el.id}`, category, name, lat, lng,
+      phone: toE164(tags.phone ?? tags['contact:phone'] ?? tags['contact:mobile']),
+      address: [tags['addr:street'], tags['addr:suburb'] ?? tags['addr:city']].filter(Boolean).join(', ').slice(0, 200) || null,
+      openingHours: tags.opening_hours?.slice(0, 300) ?? null,
+      emergency: isEmergency(tags),
+      note: placeNote(tags),
+      verifiedAt: el.timestamp,
+    });
+  }
+  return dedupe(found);
+}
+
+const q = (v) => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
+function sqlFor(places) {
+  const rows = places.map((p) => `(${q(p.category)},${q(p.name)},${q(p.phone)},${q(p.address)},${q(p.openingHours)},${q(p.note)},extensions.st_setsrid(extensions.st_makepoint(${p.lng},${p.lat}),4326)::extensions.geography,'osm',${q(p.sourceId)},${q(p.verifiedAt)},'active',${p.emergency})`);
+  return `insert into public.pois (category,name,phone,address,opening_hours,note,location,source,source_id,verified_at,status,emergency) values\n${rows.join(',\n')}\non conflict (source,source_id) do update set category=excluded.category,name=excluded.name,phone=excluded.phone,address=excluded.address,opening_hours=excluded.opening_hours,note=excluded.note,location=excluded.location,verified_at=excluded.verified_at,status='active',emergency=excluded.emergency;\n`;
+}
+const tally = (places) => places.reduce((m, p) => ({ ...m, [p.category]: (m[p.category] ?? 0) + 1 }), {});
+
+if (flag('pakistan')) {
+  // 2.5° tiles over the country's bounding box; tiles with nothing in them (sea, other countries) simply produce no file
+  const out = arg('out');
+  if (!out) throw new Error('--out=DIR is required with --pakistan');
+  mkdirSync(out, { recursive: true });
+  const STEP = 2.5;
+  let n = 0;
+  let total = 0;
+  for (let s = 23.5; s < 37.2; s += STEP) {
+    for (let w = 60.8; w < 77.9; w += STEP) {
+      const bbox = `${s.toFixed(2)},${w.toFixed(2)},${Math.min(s + STEP, 37.2).toFixed(2)},${Math.min(w + STEP, 77.9).toFixed(2)}`;
+      const name = `${out}/tile-${s}_${w.toFixed(1)}`;
+      if (existsSync(`${name}.done`)) continue; // a re-run resumes where the last one stopped
+      const places = toPlaces(await overpass(bbox));
+      console.log(`tile ${bbox}: ${places.length}`, tally(places));
+      if (places.length > 0) writeFileSync(`${name}.sql`, sqlFor(places));
+      n++;
+      writeFileSync(`${name}.done`, '');
+      total += places.length;
+      await sleep(3000); // be polite to the shared server
+    }
+  }
+  console.log(`done: ${total} places in ${n} tiles in ${out}`);
+  process.exit(0);
+}
+
 const bbox = arg('bbox');
 if (!bbox || bbox.split(',').length !== 4) {
-  console.error('usage: import.mjs --bbox=south,west,north,east [--dry-run]');
+  console.error('usage: import.mjs --bbox=south,west,north,east [--dry-run | --sql=FILE]   or   --pakistan --out=DIR');
   process.exit(2);
 }
-const OVERPASS = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
-
-const query = `[out:json][timeout:120];(
- nwr["amenity"~"^(fuel|charging_station|hospital|clinic|police)$"](${bbox});
- nwr["shop"~"^(tyres|motorcycle_repair|motorcycle|car_repair)$"](${bbox});
- nwr["craft"="mechanic"](${bbox});
- nwr["service:vehicle:tyres"="yes"](${bbox});
-);out center tags;`;
-
-// Overpass is shared and often busy (502/504/429): try a few times with a pause
-let res;
-for (let attempt = 1; attempt <= 4; attempt++) {
-  res = await fetch(OVERPASS, { method: 'POST', headers: { 'user-agent': 'dom-poi-import/0.1', accept: 'application/json' }, body: new URLSearchParams({ data: query }) });
-  if (res.ok || ![429, 502, 503, 504].includes(res.status)) break;
-  console.error(`Overpass answered ${res.status}, retrying (${attempt}/4)…`);
-  await new Promise((r) => setTimeout(r, attempt * 8000));
-}
-if (!res.ok) throw new Error(`Overpass answered ${res.status}`);
-const { elements } = await res.json();
-
-const found = [];
-for (const el of elements) {
-  const tags = el.tags ?? {};
-  const category = categorize(tags);
-  const lat = el.lat ?? el.center?.lat;
-  const lng = el.lon ?? el.center?.lon;
-  const name = cleanName(tags.name ?? tags.brand ?? tags.operator);
-  if (!category || lat == null || lng == null || !name) continue;
-  found.push({
-    source: 'osm', sourceId: `${el.type}/${el.id}`, category, name, lat, lng,
-    phone: toE164(tags.phone ?? tags['contact:phone'] ?? tags['contact:mobile']),
-    address: [tags['addr:street'], tags['addr:suburb'] ?? tags['addr:city']].filter(Boolean).join(', ').slice(0, 200) || null,
-    openingHours: tags.opening_hours?.slice(0, 300) ?? null,
-    emergency: isEmergency(tags),
-  });
-}
-const places = dedupe(found);
-const byCat = places.reduce((m, p) => ({ ...m, [p.category]: (m[p.category] ?? 0) + 1 }), {});
-console.log(`read ${elements.length} map objects → ${places.length} places`, byCat);
-if (dry) process.exit(0);
-
-// --sql=FILE: write an upsert script instead of calling the API (run it with `supabase db query --remote -f FILE`; no key needed here)
-const sqlOut = arg('sql');
-if (sqlOut) {
-  const q = (v) => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
-  const lines = places.map((p) => `(${q(p.category)},${q(p.name)},${q(p.phone)},${q(p.address)},${q(p.openingHours)},extensions.st_setsrid(extensions.st_makepoint(${p.lng},${p.lat}),4326)::extensions.geography,'osm',${q(p.sourceId)},now(),'active',${p.emergency})`);
-  const { writeFileSync } = await import('node:fs');
-  writeFileSync(sqlOut, `insert into public.pois (category,name,phone,address,opening_hours,location,source,source_id,verified_at,status,emergency) values\n${lines.join(',\n')}\non conflict (source,source_id) do update set name=excluded.name,phone=excluded.phone,address=excluded.address,opening_hours=excluded.opening_hours,location=excluded.location,verified_at=excluded.verified_at,status='active',emergency=excluded.emergency;\n`);
-  console.log(`wrote ${places.length} places to ${sqlOut}`);
+const places = toPlaces(await overpass(bbox));
+console.log(`${places.length} places`, tally(places));
+if (flag('dry-run')) process.exit(0);
+if (arg('sql')) {
+  writeFileSync(arg('sql'), sqlFor(places));
+  console.log(`wrote ${arg('sql')}`);
   process.exit(0);
 }
 
@@ -72,21 +117,12 @@ if (!base || !key) throw new Error('set SUPABASE_URL and SUPABASE_SERVICE_ROLE_K
 const headers = { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' };
 const started = new Date().toISOString();
 const rows = places.map((p) => ({
-  category: p.category, name: p.name, phone: p.phone, address: p.address, opening_hours: p.openingHours,
-  location: `SRID=4326;POINT(${p.lng} ${p.lat})`, source: p.source, source_id: p.sourceId,
-  verified_at: started, status: 'active', emergency: p.emergency,
+  category: p.category, name: p.name, phone: p.phone, address: p.address, opening_hours: p.openingHours, note: p.note,
+  location: `SRID=4326;POINT(${p.lng} ${p.lat})`, source: p.source, source_id: p.sourceId, verified_at: p.verifiedAt, status: 'active', emergency: p.emergency,
 }));
 for (let i = 0; i < rows.length; i += 500) {
-  const r = await fetch(`${base}/rest/v1/pois?on_conflict=source,source_id`, {
-    method: 'POST', headers: { ...headers, prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows.slice(i, i + 500)),
-  });
+  const r = await fetch(`${base}/rest/v1/pois?on_conflict=source,source_id`, { method: 'POST', headers: { ...headers, prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows.slice(i, i + 500)) });
   if (!r.ok) throw new Error(`upsert failed: ${r.status} ${await r.text()}`);
 }
-// anything OSM-sourced inside this area that was not seen again is marked stale (deleted after two missed imports by a later job)
-const [s, w, n, e] = bbox.split(',').map(Number);
-const stale = await fetch(`${base}/rest/v1/rpc/poi_mark_stale`, {
-  method: 'POST', headers, body: JSON.stringify({ p_source: 'osm', p_before: started, p_min_lng: w, p_min_lat: s, p_max_lng: e, p_max_lat: n }),
-});
-const marked = stale.ok ? await stale.json() : 0;
-await fetch(`${base}/rest/v1/poi_import_runs`, { method: 'POST', headers, body: JSON.stringify({ source: 'osm', finished_at: new Date().toISOString(), inserted: rows.length, marked_stale: marked, note: bbox }) });
-console.log(`stored ${rows.length} places, marked ${marked} stale`);
+await fetch(`${base}/rest/v1/poi_import_runs`, { method: 'POST', headers, body: JSON.stringify({ source: 'osm', finished_at: new Date().toISOString(), inserted: rows.length, note: bbox }) });
+console.log(`stored ${rows.length} places`);

@@ -1,7 +1,7 @@
 /**
  * AlertLayer (F2.2).
  *
- * Priority queue: crash > sos > gap > hazard > info.
+ * Priority queue: crash > sos > gap > info.
  * Full-width banner at top; crash takes the full screen, others ≤ 25 % height.
  * Auto-dismiss at TTL (default 8 s). Spoken via AccessibilityInfo.announceForAccessibility.
  *
@@ -18,13 +18,12 @@ import { AppText, Icon } from '@/design/components';
 import { haptic } from '@/design/haptics';
 import { subscribeCaptions } from '@/features/voice/tts';
 
-export type AlertLevel = 'crash' | 'sos' | 'gap' | 'hazard' | 'info';
+export type AlertLevel = 'crash' | 'sos' | 'gap' | 'info';
 
 const LEVEL_PRIORITY: Record<AlertLevel, number> = {
   crash: 5,
   sos: 4,
   gap: 3,
-  hazard: 2,
   info: 1,
 };
 
@@ -124,7 +123,6 @@ function alertBg(level: AlertLevel, isDark: boolean): string {
     case 'crash': return t.sos;
     case 'sos':   return t.sos;
     case 'gap':   return t.caution;
-    case 'hazard': return t.caution;
     case 'info':  return t.info;
   }
 }
@@ -135,7 +133,6 @@ function alertFg(level: AlertLevel, isDark: boolean): string {
     case 'crash': return t.onSos;
     case 'sos':   return t.onSos;
     case 'gap':   return t.onCaution;
-    case 'hazard': return t.onCaution;
     case 'info':  return t.onInfo;
   }
 }
@@ -145,7 +142,6 @@ function alertIcon(level: AlertLevel) {
     case 'crash': return 'error' as const;
     case 'sos':   return 'error' as const;
     case 'gap':   return 'alert' as const;
-    case 'hazard': return 'alert' as const;
     case 'info':  return 'info' as const;
   }
 }

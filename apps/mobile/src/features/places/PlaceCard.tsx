@@ -12,6 +12,10 @@ import { compass, etaMinutes, formatDistance, SOURCE_NAMES, updatedLabel } from 
 import { placeStatus } from './status';
 import { PlaceActions } from './PlaceActions';
 import { trustOf } from './trust';
+
+// same text the import writes (supabase/functions/_shared/poi/categorize.ts)
+const AUTO_WORKSHOP_NOTE = 'Auto workshop: may also repair bikes';
+const CLINIC_NOTE = 'Clinic: may not treat emergencies';
 import type { Place } from './types';
 
 export function PlaceCard({ place, index, now, onChanged }: { place: Place; index?: number; now?: Date; onChanged?: () => void }) {
@@ -69,7 +73,7 @@ export function PlaceCard({ place, index, now, onChanged }: { place: Place; inde
           {place.partnerTier && <StatusPill tone="info" icon="check" label={t('places.partner')} />}
           {place.emergency && <StatusPill tone="info" icon="hospital" label={t('places.emergencyDept')} />}
         </View>
-        {place.note && <AppText variant="caption" tone="text2">{place.note}</AppText>}
+        {place.note && <AppText variant="caption" tone="text2" testID="place-note">{place.note === AUTO_WORKSHOP_NOTE ? t('places.autoWorkshop') : place.note === CLINIC_NOTE ? t('places.clinicNote') : place.note}</AppText>}
         <AppText variant="caption" tone="text3" testID="place-source">{sourceLine}</AppText>
       </Pressable>
       <PlaceActions place={place} onChanged={onChanged} />

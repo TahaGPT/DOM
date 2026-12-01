@@ -13,6 +13,9 @@ export type Candidate = {
   address: string | null;
   openingHours: string | null;
   emergency: boolean;
+  note?: string | null;
+  /** when the map object was last edited (shown as "updated"), not when we downloaded it */
+  verifiedAt: string;
 };
 
 const trigrams = (s: string): Set<string> => {
