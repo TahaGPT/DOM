@@ -171,3 +171,13 @@ These numbers are fake and never receive an SMS. Do not add real people's number
 - **Local stack:** already configured in `supabase/config.jsonc` (`auth.sms.test_otp`). After changing it, run `pnpm exec supabase stop && pnpm exec supabase start`.
 - **Hosted project:** Dashboard → Authentication → Providers → Phone → "Test phone numbers": `923000000001=123456,923000000002=123456`.
 - **pgTAP tests** insert their own users with `92000000009x` numbers, so they never clash with these.
+
+## Testing the convoy on ONE phone (simulated convoy, dev builds / Expo Go)
+Needs the dev rider (sign-in screen → “Continue as test rider”) or a real login; no server, no second phone.
+1. Open **Simulation (dev)**, pick **4 bots**. They become your live group (the red LIVE · Group pill appears). Optional: **This phone rides as** a bot, so its commands happen to you (bot 4 = Sweep: the others' gap alerts reach you; bot 2: you hear “You're 1.5 kilometres behind the group”).
+2. Open RideMode (Start a ride). The Stats and Convoy panels show the bots; **Convoy** has the quick-message chips (only when the speed is under 5 km/h: make the bot you ride as **Crash**, or start with it stopped).
+3. Per bot: **Fall behind / Surge ahead / Go silent / Crash / Regroup**, **Says: fuel stop / police check**, **Pulling over ping / Regroup ping**. Wait about 25 s after a gap opens: one alert is spoken and shown, and the convoy bar marks the rider. A silent bot shows “Signal lost” after 60 s and never “behind”.
+4. Anything you send (quick message, Undo, Regroup) shows under **What the bots received from you**.
+5. The same by link (Maestro): `dom://dev/bots?n=4&me=4`, `dom://dev/bot/2/fall-behind?m=1500`, `dom://dev/bot/2/say?phrase=fuel_stop&to=lead`, `dom://dev/bot/1/ping?kind=regroup`, `dom://dev/bots/me?n=2`, `dom://dev/reset`.
+It does not test: the real channel, notifications, background GPS or the camera. Those need a development build and two phones.
+

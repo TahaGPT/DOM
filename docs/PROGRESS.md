@@ -182,7 +182,7 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - **App side:** the engine runs every 3 s while sharing (`useConvoyEngine`, tested with the bots); alerts are spoken in the rider's language, shown as a banner/caption with the gap haptic, following Settings → Voice → group alerts (Only me / Lead & Sweep (default) / Everyone); the convoy bar marks each rider with icon + words (behind, ahead, signal lost, stopped); Regroup (swipe) and “I'm pulling over” pings travel on the convoy channel; one phone (Lead, else host, else Sweep) asks the server to push to riders who may be backgrounded — the server checks that sender and writes the words (`push-fanout` kind `convoy_alert`); my own crash/SOS shows as “Needs help” instead of a gap.
     - Tests: engine 26, app 7, function 1 (totals: engine 65, app 545, functions 47). Found while testing: without a planned route, riders behind where the Lead's trail began were all placed “at the start”; the trail now extends in a straight line.
   - **Hosted ✅ 2026-12-01:** `push-fanout` redeployed with `convoy_alert` (function-level checks run in unit tests; not exercised online yet).
-  - **Still open:** “regroup at {next stop}” suggestion (needs F5.1), dev-menu bot commands (`dom://dev/bot/...`), alerts while DOM is closed (only the push covers that), other riders' crashes feeding the state (needs F3.5 rider-down broadcasts), field test with 4 real riders and the R3 listening check, RG-23 on a device.
+  - **Still open:** “regroup at {next stop}” suggestion (needs F5.1), bots on a second real device (they only act inside one phone), alerts while DOM is closed (only the push covers that), other riders' crashes feeding the state (needs F3.5 rider-down broadcasts), field test with 4 real riders and the R3 listening check, RG-23 on a device.
 
 - [ ] 🚧 [F4.6 Quick messages](phases/phase-4-group-rides-convoy/F4.6-quick-messages.md) — RG-45 · *new 2026-11-28*
   - **Built 2026-12-01 (on `main`):**
@@ -194,12 +194,12 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
     - riders with DOM in the background get a push through `push-fanout` kind `quick_msg` (sent only after the undo window; the server checks the sender is sharing on a live ride, writes the words itself, 10 s limit); a push is not shown while DOM is open (the channel already delivered it).
     - Tests: app 23 new (593 total), function 1 (49 total). Checked on the local Realtime server: the other rider received it in 4 ms (target 3 s), the retraction arrived, no echo to the sender.
   - **Hosted ✅ 2026-12-01:** `push-fanout` redeployed with `quick_msg` (refuses callers without a login; sender checks are covered by unit tests).
-  - **Still open:** bot riders that send/receive (needs the dev-menu bot commands, not built); “Undo (5)” countdown number on the bar; voice in wind noise (helmet test); RG-45 on a device.
+  - **Bots ✅ 2026-12-01** (simulated convoy, see the change log). **Still open:** “Undo (5)” countdown number on the bar; voice in wind noise (helmet test); RG-45 on a device.
 
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Dev-menu bot commands; device tests for Phase 4; then Phase 5.
+3. Device tests for Phase 4 (the simulated convoy lets one phone test most of it: see TESTING.md); then Phase 5.
 
 ## ⬜ To do
 
@@ -319,3 +319,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-12-01 | F1.2: riders who sign in with email or Google can add their own mobile number (optional, skippable): onboarding profile step, Edit profile, and a Home reminder while it is missing. Stored in `profiles.contact_phone` (private, E.164, unverified; migration `20261201000001_contact_phone.sql`, pgTAP 8). Used only in emergency texts and the rider-down Call button; **never** used to match accounts for in-app alerts (that needs a phone-verified number). `sos-dispatch` reads it. Hosted ✅ 2026-12-01: migration applied and `sos-dispatch` redeployed; signed-out visitors are refused. Tests: app 570, DB 224, functions 48. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | Optional own-number feature deployed: migration `20261201000001` and `sos-dispatch` on the hosted project; access checked from outside. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F4.6 Quick messages built on `main`: 8 phrases, chips only when stopped, voice commands, Undo, spoken/bannered receiving with throttle, push for backgrounded riders. Tests: app 593, functions 49; two-client check on local Realtime. All of Phase 4 (F4.1–F4.6) is now built; none is ✅ until the device flows pass. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | **Simulated convoy** (dev builds only): the F1.7 bots now act as a live group on one phone. They appear in the convoy bar and engine (gap alerts, signal lost), can send quick messages and Regroup / pulling-over pings, and receive what the phone sends (logged in the Simulation menu). “Ride as bot N” makes the phone play that bot (its position and speed feed the ride screens, so “fall behind” / “crash” happen to you). Links: `dom://dev/bots?n=4&me=4`, `…/bot/2/say?phrase=fuel_stop`, `…/bot/2/ping?kind=regroup`. Bots now start 2.5 km into the route so “fall behind 1.5 km” always has room. Tests: app 623 (+18). **Found by running it:** spoken alerts read “You're convoy.dist.km behind the group” (a plural key looked up without a count; the old test used a stand-in translator, a new one uses the real translations in en and ur); RideMode crashed in the web build (battery listener, now guarded). Production bundle check: none of 9 markers. | Claude (AI-assisted, disclosed) |
