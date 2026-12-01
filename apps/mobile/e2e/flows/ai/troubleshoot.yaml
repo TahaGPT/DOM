@@ -1,0 +1,61 @@
+# RG-30 — Bike assistant. Parts that need no AI (safety rules) always run; the parts that need the assistant function are
+# marked. Needs: a signed-in rider with one bike; the phone stopped (location 0 km/h); the ai-assistant function deployed
+# with ANTHROPIC_API_KEY for the "needs the assistant" steps (without it the same flow shows the fallback instead).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-30
+---
+- launchApp
+- tapOn:
+    id: tab-you
+- tapOn:
+    id: you-open-garage
+- tapOn:
+    id: 'garage-ai-.*'
+- assertVisible:
+    id: ai-screen
+- assertVisible:
+    id: ai-privacy
+# safety rules: no AI, no network needed
+- tapOn:
+    id: ai-input
+- inputText: 'my brakes feel spongy and fail sometimes'
+- tapOn:
+    id: ai-send
+- assertVisible:
+    id: safety-banner
+- assertVisible: 'Stop riding. Get this inspected before riding again.'
+- assertVisible:
+    id: rules-note
+- assertNotVisible:
+    id: self-checks
+# a normal problem: needs the assistant function. If it is not available the fallback appears and the checklist is shown
+- tapOn:
+    id: ai-reset
+- tapOn:
+    id: ai-input
+- inputText: 'my bike vibrates above 60 km/h'
+- tapOn:
+    id: ai-send
+- assertVisible:
+    id: 'ai-thinking|msg-assistant-1|ai-fallback'
+# with the assistant: answer a question with a chip, then see an assessment with "Find nearby"
+# (skipped by Maestro when the chip is absent)
+- runFlow:
+    when:
+      visible:
+        id: 'opt-.*'
+    commands:
+      - tapOn:
+          id: 'opt-.*'
+          index: 0
+- runFlow:
+    when:
+      visible:
+        id: find-nearby
+    commands:
+      - tapOn:
+          id: find-nearby
+      - assertVisible:
+          id: nearby-screen

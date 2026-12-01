@@ -1,0 +1,1 @@
+{ "name": "@dom/ai-eval", "private": true, "version": "0.1.0", "type": "module", "description": "F6.4 evaluation of the bike assistant against the real model (needs ANTHROPIC_API_KEY)", "dependencies": { "@anthropic-ai/sdk": "1.16.0" } }

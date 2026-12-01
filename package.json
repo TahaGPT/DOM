@@ -28,7 +28,8 @@
     "e2e:regression": "maestro test --include-tags regression apps/mobile/e2e",
     "format": "prettier --write .",
     "verify": "pnpm lint && pnpm typecheck && pnpm test",
-    "bundle:check:prod": "pnpm --filter @dom/mobile bundle:check:prod"
+    "bundle:check:prod": "pnpm --filter @dom/mobile bundle:check:prod",
+    "eval:ai": "node tools/ai-eval/run.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

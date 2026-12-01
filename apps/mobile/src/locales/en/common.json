@@ -2115,5 +2115,102 @@
       "body7": "7 days left. {{renew}}",
       "body1": "Runs out tomorrow. {{renew}}"
     }
+  },
+  "ai": {
+    "title": "Ask about a problem",
+    "homeTile": "Something feels off?",
+    "homeTileBody": "Describe it and get ideas on what to check.",
+    "open": "Ask about a problem",
+    "bikeChip": "{{bike}} · {{km}} km",
+    "intro": "Tell me what you notice, for example “it vibrates above 60 km/h”. I'll ask a few questions, then suggest what to check.",
+    "placeholder": "What's wrong?",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "newChat": "Start over",
+    "privacy": "Your messages and your bike's make and model are sent to an AI service to answer. Your name and location are not.",
+    "disclaimer": "DOM's assistant can be wrong. It is not a mechanic's inspection.",
+    "you": "You",
+    "assistant": "DOM assistant",
+    "orTypeAnswer": "Or type your answer",
+    "moving": "You're moving. Stop somewhere safe to ask a question.",
+    "locked": "Typing is locked while the bike is moving.",
+    "urgency": {
+      "check_soon": "Check soon",
+      "inspect_before_riding": "Get it inspected before riding",
+      "stop_now": "Stop riding"
+    },
+    "stopTitle": "Stop riding. Get this inspected before riding again.",
+    "stopBody": "This sounds like something that could make you crash or start a fire. Park somewhere safe, and don't ride it to a workshop if you can avoid it.",
+    "areas": "Possible areas to check",
+    "selfChecks": "Safe things you can check yourself",
+    "whoToSee": "Who to see",
+    "tyreShop": "A tyre / puncture shop",
+    "mechanic": "A motorcycle mechanic",
+    "findNearby": "Find nearby",
+    "callHelp": "Get help",
+    "reminderOffer": "Add a {{type}} reminder?",
+    "reminderConfirmTitle": "Add reminder?",
+    "reminderConfirmBody": "DOM will remind you about {{type}} using a common starting interval you can edit later.",
+    "reminderConfirm": "Add reminder",
+    "reminderCancel": "Not now",
+    "reminderAdded": "Reminder added ✓",
+    "reminderNone": "There's no standard interval for that one. You can add it yourself in Maintenance.",
+    "reminderNoBike": "Open Maintenance to add it.",
+    "rulesNote": "This warning comes from DOM's safety rules, not from AI.",
+    "errors": {
+      "unavailable": "The assistant isn't available right now.",
+      "offline": "No connection. The assistant needs internet.",
+      "bad_output": "I couldn't put together a reliable answer. Try rephrasing.",
+      "retry": "Try again"
+    },
+    "limit": {
+      "title": "You've used your free chats this month",
+      "body": "The free plan includes {{limit}} conversations a month. It resets on {{date}}. Safety warnings always work.",
+      "bodyNoDate": "The free plan includes a few conversations each month. Safety warnings always work."
+    },
+    "fallback": {
+      "title": "You can still:",
+      "findMechanic": "Find a mechanic",
+      "checklist": "Basic checklist",
+      "checklistTitle": "Basic checks (safe, no tools)",
+      "c1": "Tyre pressure and tyre condition (cuts, bulges, cracks)",
+      "c2": "Chain: not dry, not too loose or too tight",
+      "c3": "Brake levers and pedal feel firm; pads not worn thin",
+      "c4": "Engine oil level on level ground, engine off",
+      "c5": "Lights, indicators and horn work",
+      "c6": "Nothing loose: mirrors, mudguards, mounts",
+      "c7": "No fluid drips under the bike",
+      "c8": "If anything feels wrong in the brakes, steering or fuel system, don't ride. Get it inspected."
+    },
+    "red": {
+      "brakes": {
+        "title": "Brakes (pads, fluid, lines, calipers)",
+        "why": "Brakes that fail, fade or feel like they drop away cannot be trusted. Any of these parts could be involved."
+      },
+      "steering": {
+        "title": "Steering and front end (head bearings, wheel, tyre, forks)",
+        "why": "Wobble or weave at speed can come from several front-end parts and can throw you off the bike."
+      },
+      "fuel": {
+        "title": "Fuel system (tank, cap, tap, fuel lines)",
+        "why": "Petrol that leaks or smells near a hot engine or sparks is a fire risk."
+      },
+      "smoke": {
+        "title": "Engine, exhaust and wiring",
+        "why": "Smoke, sparks or a burning smell can mean an electrical fault or a leak onto something hot, and can turn into a fire."
+      },
+      "power": {
+        "title": "Fuel, ignition and electrical supply",
+        "why": "An engine that dies at speed removes your ability to overtake or keep up with traffic."
+      },
+      "wheel": {
+        "title": "Wheel, rim and spokes",
+        "why": "A cracked, bent or loose wheel can fail suddenly and cause a crash."
+      },
+      "tyre": {
+        "title": "Tyre (sidewall, tube or bead)",
+        "why": "A bulge, cut or blowout means the tyre can fail without warning."
+      }
+    }
   }
 }

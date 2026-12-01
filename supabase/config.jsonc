@@ -472,7 +472,8 @@
     "contact-test-sms": { "verify_jwt": false },
     "delete-account": { "verify_jwt": true },
     "weather": { "verify_jwt": true },
-    "push-fanout": { "verify_jwt": true }
+    "push-fanout": { "verify_jwt": true },
+    "ai-assistant": { "verify_jwt": true }
   },
 
   "edge_runtime": {

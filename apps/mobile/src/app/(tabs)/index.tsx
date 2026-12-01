@@ -220,6 +220,9 @@ export default function HomeTab() {
               }}
             />
             <Button testID="home-papers" label={t('documents.homeButton')} variant="secondary" icon="safe" fullWidth onPress={() => router.push('/papers')} />
+            {maint.bikeId ? (
+              <Button testID="home-ask-ai" label={t('ai.homeTile')} variant="ghost" icon="mechanic" fullWidth onPress={() => router.push({ pathname: '/ai/[id]', params: { id: maint.bikeId! } })} />
+            ) : null}
             <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
         </Card>
