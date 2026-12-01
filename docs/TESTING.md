@@ -95,8 +95,8 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-22 | Start convoy sharing → pill visible everywhere → stop in one tap → auto-expiry when the ride ends | Convoy sharing | F4.4 | ⬜ flow written (`e2e/flows/convoy/sharing-lifecycle.yaml`); checked in Chrome with a 2nd client on the local backend; device run pending |
 | RG-23 | Bot convoy: bot falls behind → alerts to rider + Lead/Sweep; bot ahead → alerts; signal lost ≠ behind; Regroup ping | Convoy engine | F4.5 | ⬜ flow written (`e2e/flows/convoy/gap-alerts.yaml`); engine scenarios pass with bots; device run pending |
 | RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | 🚧 built, device run pending |
-| RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | ⬜ |
-| RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | ⬜ |
+| RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | 🚧 built, device run pending |
+| RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 built, device run pending |
 | RG-27 | Report pothole while stationary; offline → "Saved on phone" → online → "Sent ✓" | Hazard report | F6.1 | ⬜ |
 | RG-28 | Hazard on the simulated route → audio "hazard ahead" in RideMode; confirm/clear afterwards | Hazard alerts | F6.2 | ⬜ |
 | RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | ⬜ |

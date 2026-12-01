@@ -11,8 +11,8 @@
 |---|---|---|---|---|
 | [F5.1](F5.1-poi-data-pipeline.md) | POI data pipeline (OSM + Foursquare OS Places → PostGIS, nearest-N RPC) | Must | F1.1 | 🚧 |
 | [F5.2](F5.2-nearby-services-ui.md) | Nearby services UI (map + list + detail, call/navigate) | Must | F5.1, F0.3 | 🚧 |
-| [F5.3](F5.3-community-spots.md) | Community spots (add, confirm, report closed) | Should | F5.2 | ⬜ |
-| [F5.4](F5.4-parking-saver.md) | Parking saver (offline) | Should | F1.6 | ⬜ |
+| [F5.3](F5.3-community-spots.md) | Community spots (add, confirm, report closed) | Should | F5.2 | 🚧 |
+| [F5.4](F5.4-parking-saver.md) | Parking saver (offline) | Should | F1.6 | 🚧 |
 
 ## Exit criteria
 - [ ] Nearest fuel/mechanic/tyre/EV/hospital returns results in Islamabad, Rawalpindi, Lahore and along the Murree road in < 1 s

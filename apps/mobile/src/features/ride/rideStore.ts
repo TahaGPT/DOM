@@ -12,6 +12,7 @@ import {
   type RideStats,
 } from '@dom/engine/ride';
 import { queue, uuidV4 } from '@/lib/queueExport';
+import { autoSaveParking } from '@/features/parking/store';
 import { ensureActivityQueueHandler, type ActivitySavePayload } from './api';
 import {
   getRideStorage,
@@ -200,6 +201,14 @@ export const useRideStore = create<RideStoreState>((set, get) => ({
     };
 
     storage().saveCompletedActivity(summary);
+    // F5.4: remember where the ride ended, unless the rider turned it off or this was a simulated ride
+    if (!s.simulated) {
+      try {
+        autoSaveParking(points[points.length - 1]);
+      } catch {
+        // parking is a convenience: never let it break saving a ride
+      }
+    }
     storage().clearActiveRide(s.rideLocalId);
     tracker = new RideStatsTracker();
 

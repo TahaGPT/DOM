@@ -12,6 +12,9 @@ jest.mock('@/lib/queueExport', () => ({
   uuidV4: jest.fn(() => 'test-uuid-' + Math.random().toString(36).slice(2, 8)),
 }));
 
+const mockParking = jest.fn();
+jest.mock('@/features/parking/store', () => ({ autoSaveParking: (...a: unknown[]) => mockParking(...a) }));
+
 jest.mock('../api', () => ({
   ensureActivityQueueHandler: jest.fn(),
   saveActivityRemote: jest.fn(),
@@ -182,5 +185,24 @@ describe('rideStore — crash recovery', () => {
     expect(s.rideLocalId).toBeNull();
     expect(s.recoverableRide).toBeNull();
     expect(mem.getActiveRide()).toBeNull();
+  });
+
+  it('F5.4: ending a ride remembers where it ended ("Last parked")', () => {
+    mockParking.mockClear();
+    const store = useRideStore.getState();
+    store.startRide({ bikeId: null, mode: 'solo' });
+    store.pushFix(makeFix({ lat: 33.8, lng: 73.1 }));
+    useRideStore.getState().stopRide();
+    expect(mockParking).toHaveBeenCalledWith(expect.objectContaining({ lat: 33.8, lng: 73.1 }));
+  });
+
+  it('F5.4: a parking failure never stops a ride from saving', () => {
+    mockParking.mockImplementationOnce(() => {
+      throw new Error('storage broke');
+    });
+    const store = useRideStore.getState();
+    store.startRide({ bikeId: null, mode: 'solo' });
+    store.pushFix(makeFix());
+    expect(useRideStore.getState().stopRide()).not.toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { APP_ENV } from '@/lib/env';
 import { registerPushTokenForUser } from '@/lib/notifications';
 import { openAppSettings, requestPermission } from '@/lib/permissions';
 import { useTheme } from '@/design/theme';
+import { saveParkingHere } from '@/features/parking/saveParking';
 import { AppText, Button, Card, StatusPill, useToast } from '@/design/components';
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
@@ -144,6 +145,19 @@ export default function HomeTab() {
               fullWidth
               onPress={() => router.push('/sos/beacon' as never)}
             />
+            <Button
+              testID="home-save-parking"
+              label={t('parking.save')}
+              variant="secondary"
+              icon="location"
+              fullWidth
+              onPress={() => {
+                const spot = saveParkingHere();
+                if (!spot) return toast.show({ message: t('parking.noFix'), tone: 'error' });
+                toast.show({ message: t('parking.savedAddMore'), tone: 'success', action: { label: t('parking.open'), onPress: () => router.push('/parking') } });
+              }}
+            />
+            <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
         </Card>
 

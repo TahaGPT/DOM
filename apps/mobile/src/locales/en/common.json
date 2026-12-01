@@ -1784,5 +1784,37 @@
         "unknown": "Couldn't add the spot. Try again."
       }
     }
+  },
+  "parking": {
+    "title": "Find my bike",
+    "save": "Save parking",
+    "open": "Find my bike",
+    "saved": "Parking saved ✓",
+    "savedAddMore": "Parking saved ✓ Add a photo or note?",
+    "noFix": "Can't save yet: waiting for your position.",
+    "emptyTitle": "No parking saved",
+    "emptyBody": "Tap Save parking when you leave the bike. It's stored on your phone, so it works without signal.",
+    "autoLabel": "Remember where I parked",
+    "autoHint": "When a ride ends, DOM saves that spot. Nothing is tracked while you're away from the bike.",
+    "autoSaved": "Saved automatically when your ride ended",
+    "savedAt": "Saved at {{when}}",
+    "weakGps": "GPS is weak here (±{{acc}} m). A photo will help you find it.",
+    "note": "Note",
+    "notePlaceholder": "e.g. Level B2, pillar 14",
+    "addPhoto": "Add photo",
+    "navigate": "Walk there",
+    "photoLabel": "Photo of where the bike is parked",
+    "arrowLabel": "Arrow pointing {{deg}} degrees from where you're facing",
+    "noCompass": "Compass not available",
+    "cameraDenied": "Camera isn't available. You can still add a note.",
+    "remindMe": "Remind me in",
+    "minutes": "{{min}} min",
+    "reminderSet": "We'll remind you in {{min}} min.",
+    "reminderOff": "Turn on notifications to get reminders.",
+    "reminderTitle": "Parking reminder",
+    "reminderBody": "Your parking time may be nearly up.",
+    "gotIt": "Got my bike",
+    "cleared": "Parking cleared",
+    "saveHere": "Save parking here instead"
   }
 }
