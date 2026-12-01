@@ -29,12 +29,12 @@ This is the **single source of truth** for what's done, what's in progress and w
 | 1 — Foundation | 7 | 0 | 7 | 0 | 🚧 |
 | 2 — Ride & RideMode | 6 | 0 | 6 | 0 | 🚧 |
 | 3 — Safety | 8 | 0 | 8 | 0 | 🚧 |
-| 4 — Group Rides & Convoy | 6 | 0 | 5 | 1 | 🚧 |
+| 4 — Group Rides & Convoy | 6 | 0 | 6 | 0 | 🚧 |
 | 5 — Nearby & Parking *(D4 cut line)* | 4 | 0 | 0 | 4 | ⬜ |
 | 6 — Hazards, Maintenance & AI | 6 | 0 | 0 | 6 | ⬜ |
 | 7 — Social & Monetisation | 7 | 0 | 0 | 7 | ⬜ |
 | 8 — Evaluation & Release | 4 | 0 | 0 | 4 | ⬜ |
-| **Total** | **51** | **0** | **29** | **22** | |
+| **Total** | **51** | **0** | **30** | **21** | |
 
 Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whole-app-regression-suite)).
 
@@ -184,10 +184,21 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
   - **Hosted ✅ 2026-12-01:** `push-fanout` redeployed with `convoy_alert` (function-level checks run in unit tests; not exercised online yet).
   - **Still open:** “regroup at {next stop}” suggestion (needs F5.1), dev-menu bot commands (`dom://dev/bot/...`), alerts while DOM is closed (only the push covers that), other riders' crashes feeding the state (needs F3.5 rider-down broadcasts), field test with 4 real riders and the R3 listening check, RG-23 on a device.
 
+- [ ] 🚧 [F4.6 Quick messages](phases/phase-4-group-rides-convoy/F4.6-quick-messages.md) — RG-45 · *new 2026-11-28*
+  - **Built 2026-12-01 (on `main`):**
+    - 8 fixed phrases (fuel stop, pull over, police check, food break, wait for me, slow down, hazard, I'm OK) in en + ur, same order every time;
+    - “Message the group” chips + free text (≤ 60 characters) in the convoy panel **only below 5 km/h** (unknown speed counts as moving); while moving a hint points to voice;
+    - voice: “tell the group fuel stop”, “tell lead …”, Roman Urdu (“group ko batao chai break”), at any speed; “cancel” takes back a message sent in the last 5 s;
+    - To: Everyone or Lead (Lead = the Lead, else the host); 5 s Undo bar sends a retraction; phone-side limit of one send per 3 s, receiver-side one per sender per 10 s (retractions always pass);
+    - receivers hear “Ali says fuel stop” (spoken once), see a 5 s banner and a haptic; nothing is stored;
+    - riders with DOM in the background get a push through `push-fanout` kind `quick_msg` (sent only after the undo window; the server checks the sender is sharing on a live ride, writes the words itself, 10 s limit); a push is not shown while DOM is open (the channel already delivered it).
+    - Tests: app 23 new (593 total), function 1 (49 total). Checked on the local Realtime server: the other rider received it in 4 ms (target 3 s), the retraction arrived, no echo to the sender.
+  - **Still open:** `push-fanout` redeploy; bot riders that send/receive (needs the dev-menu bot commands, not built); “Undo (5)” countdown number on the bar; voice in wind noise (helmet test); RG-45 on a device.
+
 **Next up:**
 1. Deploy the review fixes and `apps/live`.
 2. Make an EAS development build and run the regression flows on a device.
-3. Dev-menu bot commands, then F4.6 (quick messages).
+3. Deploy F4.6 (`push-fanout`); device tests for Phase 4; dev-menu bot commands; then Phase 5.
 
 ## ⬜ To do
 
@@ -200,7 +211,6 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 ### Phase 3 — Safety · [README](phases/phase-3-safety/README.md)
 
 ### Phase 4 — Group Rides & Convoy · [README](phases/phase-4-group-rides-convoy/README.md)
-- [ ] [F4.6 Quick messages](phases/phase-4-group-rides-convoy/F4.6-quick-messages.md) — RG-45 · *new 2026-11-28*
 
 ### Phase 5 — Nearby & Parking *(D4 cut line)* · [README](phases/phase-5-nearby-parking/README.md)
 - [ ] [F5.1 POI data pipeline](phases/phase-5-nearby-parking/F5.1-poi-data-pipeline.md) — RG-24
@@ -307,3 +317,4 @@ Regression suite: **0 / 47** flows green (see [TESTING.md §4](TESTING.md#4-whol
 | 2026-12-01 | F1.2: email + password added as a backup to Google/phone (owner's decision): sign up, log in, emailed confirmation code, forgot password ([DEPLOY_EMAIL.md](DEPLOY_EMAIL.md)). Verified in Chrome against local Supabase with its test mailbox. Google sign-in now returns to Expo Go's `exp://` address (phone check pending). SOS texts no longer show a blank number for riders without a phone (`sos-dispatch` redeploy pending). | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | F1.2: riders who sign in with email or Google can add their own mobile number (optional, skippable): onboarding profile step, Edit profile, and a Home reminder while it is missing. Stored in `profiles.contact_phone` (private, E.164, unverified; migration `20261201000001_contact_phone.sql`, pgTAP 8). Used only in emergency texts and the rider-down Call button; **never** used to match accounts for in-app alerts (that needs a phone-verified number). `sos-dispatch` reads it. Hosted ✅ 2026-12-01: migration applied and `sos-dispatch` redeployed; signed-out visitors are refused. Tests: app 570, DB 224, functions 48. | Claude (AI-assisted, disclosed) |
 | 2026-12-01 | Optional own-number feature deployed: migration `20261201000001` and `sos-dispatch` on the hosted project; access checked from outside. | Claude (AI-assisted, disclosed) |
+| 2026-12-01 | F4.6 Quick messages built on `main`: 8 phrases, chips only when stopped, voice commands, Undo, spoken/bannered receiving with throttle, push for backgrounded riders. Tests: app 593, functions 49; two-client check on local Realtime. All of Phase 4 (F4.1–F4.6) is now built; none is ✅ until the device flows pass. | Claude (AI-assisted, disclosed) |
