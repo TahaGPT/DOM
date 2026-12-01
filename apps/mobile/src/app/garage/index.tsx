@@ -120,6 +120,12 @@ export default function GarageScreen() {
                         onPress={() => router.push(`/garage/${bike.id}`)}
                         testID={`garage-edit-${bike.id}`}
                       />
+                      <Button
+                        label={t('maintenance.open')}
+                        variant="secondary"
+                        onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: bike.id } })}
+                        testID={`garage-maintenance-${bike.id}`}
+                      />
                       {!bike.isPrimary && (
                         <Button
                           label={t('garage.setAsPrimary')}

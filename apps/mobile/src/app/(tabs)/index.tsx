@@ -8,6 +8,8 @@ import { APP_ENV } from '@/lib/env';
 import { registerPushTokenForUser } from '@/lib/notifications';
 import { openAppSettings, requestPermission } from '@/lib/permissions';
 import { useTheme } from '@/design/theme';
+import { statusText } from '@/features/maintenance/status';
+import { useMaintenanceWatch } from '@/features/maintenance/useMaintenanceWatch';
 import { listDocs } from '@/features/documents/documentsStore';
 import { expiryOf } from '@/features/documents/expiry';
 import { saveParkingHere } from '@/features/parking/saveParking';
@@ -25,6 +27,7 @@ export default function HomeTab() {
   const { t } = useTranslation();
   const { name, colors: c, space } = useTheme();
   const toast = useToast();
+  const maint = useMaintenanceWatch();
   // F6.5: the paper closest to expiring (30 days or fewer, or already expired); read from the phone, so it works offline
   const urgentPaper = useMemo(() => {
     const due = listDocs().map((d) => ({ d, e: expiryOf(d.expiryDate) })).filter((x) => x.e.level === 'caution' || x.e.level === 'sos' || x.e.level === 'expired');
@@ -137,6 +140,21 @@ export default function HomeTab() {
                   : t('documents.home.expiring', { doc: t(`documents.types.${urgentPaper.d.type}`), count: urgentPaper.e.daysLeft ?? 0 })}
             </AppText>
             <Button testID="paper-expiring-open" label={t('documents.home.open')} variant="secondary" onPress={() => router.push('/papers')} />
+          </Card>
+        ) : null}
+
+        {maint.bikeId && maint.due.length > 0 ? (
+          <Card testID="maintenance-due-card" style={{ gap: space[2] }}>
+            <AppText variant="label">{t('maintenance.homeTitle')}</AppText>
+            {maint.due.slice(0, 3).map((s) => {
+              const text = statusText(s.due);
+              return (
+                <AppText key={s.type} variant="body" testID={`maintenance-due-${s.type}`}>
+                  {`${t(`maintenance.types.${s.type}`)}: ${t(text.key, text.params)}`}
+                </AppText>
+              );
+            })}
+            <Button testID="maintenance-due-open" label={t('maintenance.homeMore')} variant="secondary" onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: maint.bikeId! } })} />
           </Card>
         ) : null}
 

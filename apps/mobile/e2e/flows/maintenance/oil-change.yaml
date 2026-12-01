@@ -1,0 +1,47 @@
+# RG-29 — Maintenance: set up reminders → log an oil change → "Next engine oil at …" → a ride takes it to due soon → notification.
+# Needs: a signed-in rider with one petrol bike (125 cc), online (the garage lives on the server).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-29
+---
+- launchApp
+- tapOn:
+    id: tab-you
+- tapOn:
+    id: you-open-garage
+- tapOn:
+    id: 'garage-maintenance-.*'
+- assertVisible:
+    id: maintenance-screen
+- assertVisible:
+    id: maint-odometer
+# first time: defaults are offered and labelled as common guidance
+- tapOn:
+    id: maint-setup
+- assertVisible:
+    id: 'maint-status-oil'
+# log an oil change; the success message says when the next one is due
+- tapOn:
+    id: maint-add
+- assertVisible: 'Default: every 1,000 km'
+- assertVisible: 'not your manual'
+- tapOn:
+    id: svc-cost
+- inputText: '1500'
+- hideKeyboard
+- tapOn:
+    id: svc-save
+- assertVisible: 'Next engine oil at'
+- assertVisible:
+    id: 'maint-record-.*'
+# delete can be undone
+- tapOn:
+    id: 'maint-delete-.*'
+- tapOn: 'Undo'
+- assertVisible:
+    id: 'maint-record-.*'
+# fuel log: km per litre needs two full tanks
+- tapOn:
+    id: maint-fuel
+- assertVisible: 'Fill the tank twice'

@@ -11,7 +11,8 @@
     "./crash": "./src/crash/index.ts",
     "./fixtures/*": "./fixtures/*",
     "./convoy": "./src/convoy/index.ts",
-    "./route": "./src/route.ts"
+    "./route": "./src/route.ts",
+    "./maintenance": "./src/maintenance/index.ts"
   },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",

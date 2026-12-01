@@ -97,7 +97,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-24 | Nearby: each category → list/map → place detail → Call / Navigate intents | Nearby | F5.1, F5.2 | 🚧 flows written (`nearby/categories.yaml`, `nearby/offline.yaml`), device run pending |
 | RG-25 | Add community spot → appears as "Community · unverified" → confirm from a 2nd account | Community | F5.3 | 🚧 flow written (`nearby/community-spot.yaml`), device run pending |
 | RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 flow written (`parking/save-find.yaml`), device run pending |
-| RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | ⬜ |
+| RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | 🚧 flow written (`maintenance/oil-change.yaml`), device run pending |
 | RG-30 | AI chat: symptom → questions → advice; safety-critical symptom → "stop riding" escalation; AI offline → fallback | AI | F6.4 | ⬜ |
 | RG-31 | Follow a user → their ride in the feed → give Revs → comment | Social | F7.1 | ⬜ |
 | RG-32 | Club page → join → club calendar shows its rides | Clubs | F7.2 | ⬜ |
