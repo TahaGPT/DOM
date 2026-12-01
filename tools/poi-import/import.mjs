@@ -55,6 +55,17 @@ const byCat = places.reduce((m, p) => ({ ...m, [p.category]: (m[p.category] ?? 0
 console.log(`read ${elements.length} map objects → ${places.length} places`, byCat);
 if (dry) process.exit(0);
 
+// --sql=FILE: write an upsert script instead of calling the API (run it with `supabase db query --remote -f FILE`; no key needed here)
+const sqlOut = arg('sql');
+if (sqlOut) {
+  const q = (v) => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
+  const lines = places.map((p) => `(${q(p.category)},${q(p.name)},${q(p.phone)},${q(p.address)},${q(p.openingHours)},extensions.st_setsrid(extensions.st_makepoint(${p.lng},${p.lat}),4326)::extensions.geography,'osm',${q(p.sourceId)},now(),'active',${p.emergency})`);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(sqlOut, `insert into public.pois (category,name,phone,address,opening_hours,location,source,source_id,verified_at,status,emergency) values\n${lines.join(',\n')}\non conflict (source,source_id) do update set name=excluded.name,phone=excluded.phone,address=excluded.address,opening_hours=excluded.opening_hours,location=excluded.location,verified_at=excluded.verified_at,status='active',emergency=excluded.emergency;\n`);
+  console.log(`wrote ${places.length} places to ${sqlOut}`);
+  process.exit(0);
+}
+
 const base = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!base || !key) throw new Error('set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
