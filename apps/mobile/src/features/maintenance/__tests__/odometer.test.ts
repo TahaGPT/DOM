@@ -1,4 +1,4 @@
-import { correctOdometer, countOdometer, readOdometer, setOdometerReading } from '../odometer';
+import { correctOdometer, countOdometer, readOdometer, setOdometerReading, shouldSyncOdometer } from '../odometer';
 
 const mockMem = new Map<string, string>();
 jest.mock('@/lib/kv', () => ({
@@ -9,7 +9,7 @@ jest.mock('@/lib/kv', () => ({
   },
 }));
 
-const ride = (startedAt: string, distanceM: number, o: object = {}) => ({ bikeId: 'b1', startedAt, distanceM, simulated: false, ...o }) as never;
+const ride = (endedAt: string, distanceM: number, o: object = {}) => ({ bikeId: 'b1', endedAt, distanceM, simulated: false, ...o }) as never;
 const T0 = '2026-12-01T00:00:00.000Z';
 
 describe('countOdometer', () => {
@@ -56,5 +56,28 @@ describe('readOdometer (remembered on the phone)', () => {
     setOdometerReading(bike, 5300, T0);
     expect(readOdometer(bike, [], '2026-12-02T00:00:00Z')).toBe(5300);
     expect(readOdometer({ id: 'b1', odometerKm: 7000 }, [], '2026-12-03T00:00:00Z')).toBe(7000);
+  });
+});
+
+describe('shouldSyncOdometer (daily copy to the account)', () => {
+  const base = { lastSyncIso: '2026-12-01T08:00:00Z', countedKm: 5100, garageKm: 5000, nowIso: '2026-12-02T09:00:00Z' };
+  it('first time: sync when the count differs', () => expect(shouldSyncOdometer({ ...base, lastSyncIso: null })).toBe(true));
+  it('at most once a day', () => {
+    expect(shouldSyncOdometer({ ...base, nowIso: '2026-12-02T07:59:00Z' })).toBe(false);
+    expect(shouldSyncOdometer(base)).toBe(true);
+  });
+  it('nothing to send when it has not changed (or by less than 1 km)', () => {
+    expect(shouldSyncOdometer({ ...base, countedKm: 5000 })).toBe(false);
+    expect(shouldSyncOdometer({ ...base, countedKm: 5000.6 })).toBe(false);
+  });
+});
+
+describe('a ride that ends while syncing is neither lost nor counted twice', () => {
+  it('rides ended before the baseline moment are inside the synced value; later ones are added', () => {
+    const synced = countOdometer({ baseline: { km: 5000, at: '2026-12-01T00:00:00Z', serverKm: 5000 }, garageKm: 5000, bikeId: 'b1', nowIso: '2026-12-02T10:00:00Z', rides: [ride('2026-12-02T09:00:00Z', 20_000)] });
+    expect(synced.km).toBe(5020);
+    // the baseline written at sync time (10:00) with the synced value; a ride ending at 10:30 is added once
+    const after = countOdometer({ baseline: { km: 5020, at: '2026-12-02T10:00:00Z', serverKm: 5020 }, garageKm: 5020, bikeId: 'b1', nowIso: '2026-12-02T11:00:00Z', rides: [ride('2026-12-02T09:00:00Z', 20_000), ride('2026-12-02T10:30:00Z', 4_000)] });
+    expect(after.km).toBe(5024);
   });
 });

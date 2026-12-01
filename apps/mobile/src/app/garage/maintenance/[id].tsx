@@ -121,6 +121,7 @@ export default function MaintenanceScreen() {
           ))
         )}
         <AppText variant="caption" tone="text3" testID="maint-privacy">{t('maintenance.privacy')}</AppText>
+        <AppText variant="caption" tone="text3" testID="maint-odo-sync">{t('maintenance.odometerSync')}</AppText>
       </ScrollView>
     </SafeAreaView>
   );

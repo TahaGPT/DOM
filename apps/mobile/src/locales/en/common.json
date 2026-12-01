@@ -2008,7 +2008,8 @@
     },
     "homeMore": "Open maintenance",
     "noBike": "Add a bike first.",
-    "privacy": "Saved on this phone only, and it works with no signal. If you lose or wipe the phone, this history goes with it."
+    "privacy": "Saved on this phone only, and it works with no signal. If you lose or wipe the phone, this history goes with it.",
+    "odometerSync": "Only your odometer reading is copied to your account, at most once a day and only when it changes. Service history and fuel stay on this phone."
   },
   "stats": {
     "title": "Your stats",

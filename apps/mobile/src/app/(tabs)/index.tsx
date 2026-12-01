@@ -9,6 +9,7 @@ import { registerPushTokenForUser } from '@/lib/notifications';
 import { openAppSettings, requestPermission } from '@/lib/permissions';
 import { useTheme } from '@/design/theme';
 import { statusText } from '@/features/maintenance/status';
+import { useOdometerSync } from '@/features/maintenance/useOdometerSync';
 import { useMaintenanceWatch } from '@/features/maintenance/useMaintenanceWatch';
 import { listDocs } from '@/features/documents/documentsStore';
 import { expiryOf } from '@/features/documents/expiry';
@@ -27,6 +28,7 @@ export default function HomeTab() {
   const { t } = useTranslation();
   const { name, colors: c, space } = useTheme();
   const toast = useToast();
+  useOdometerSync();
   const maint = useMaintenanceWatch();
   // F6.5: the paper closest to expiring (30 days or fewer, or already expired); read from the phone, so it works offline
   const urgentPaper = useMemo(() => {
