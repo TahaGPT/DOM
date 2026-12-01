@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useActiveBike } from '@/features/garage/useActiveBike';
 import { loadSeen, newlyDue, notifyNow, saveSeen, scheduleDateReminders } from './alerts';
 import type { ServiceStatus } from './status';
+import { useBikeOdometer } from './useBikeOdometer';
 import { useMaintenance } from './useMaintenance';
 
 /**
@@ -12,7 +13,8 @@ import { useMaintenance } from './useMaintenance';
 export function useMaintenanceWatch(): { bikeId: string | null; due: ServiceStatus[]; bikeName: string } {
   const { t } = useTranslation();
   const bike = useActiveBike();
-  const m = useMaintenance(bike?.id, bike?.odometerKm ?? 0);
+  const odo = useBikeOdometer(bike);
+  const m = useMaintenance(bike?.id, odo);
   const bikeName = bike ? bike.nickname || bike.model : '';
 
   const { statuses, loading, error } = m;

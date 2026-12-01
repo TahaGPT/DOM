@@ -6,6 +6,7 @@ import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { BikeForm } from '@/features/garage/BikeForm';
 import { useBikes } from '@/features/garage/useBikes';
+import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
 import { AppText } from '@/design/components';
 import type { BikeFormValues } from '@/features/garage/validation';
 
@@ -16,6 +17,7 @@ export default function EditBikeScreen() {
   const { bikes, update } = useBikes();
 
   const bike = bikes.find((b) => b.id === id);
+  const counted = useBikeOdometer(bike);
 
   if (!bike) {
     return (
@@ -33,7 +35,7 @@ export default function EditBikeScreen() {
     fuelType: bike.fuelType,
     tankLitres: bike.tankLitres != null ? String(bike.tankLitres) : '',
     rangeKm: bike.rangeKm != null ? String(bike.rangeKm) : '',
-    odometerKm: String(bike.odometerKm),
+    odometerKm: String(Math.round(counted)),
     engineCc: bike.engineCc != null ? String(bike.engineCc) : '',
     nickname: bike.nickname ?? '',
     regNumber: bike.regNumber ?? '',
@@ -47,7 +49,7 @@ export default function EditBikeScreen() {
         testID="edit-bike-form"
         submitLabel={t('garage.form.saveChanges')}
         initialValues={initialValues}
-        previousOdometerKm={bike.odometerKm}
+        previousOdometerKm={Math.round(counted)}
         onSubmit={async (input) => {
           await update(bike.id, input);
           router.back();

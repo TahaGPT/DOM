@@ -12,6 +12,8 @@ import { isoDay } from '@/features/documents/expiry';
 import { useBikes } from '@/features/garage/useBikes';
 import { addFill, deleteFill } from '@/features/maintenance/api';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
+import { correctOdometer } from '@/features/maintenance/odometer';
+import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
 
 const num = (s: string): number | null => (s.trim() === '' || Number.isNaN(Number(s)) ? null : Number(s));
 
@@ -22,12 +24,13 @@ export default function FuelLog() {
   const toast = useToast();
   const { bikes } = useBikes();
   const bike = bikes.find((b) => b.id === id);
-  const m = useMaintenance(bike?.id, bike?.odometerKm ?? 0);
+  const counted = useBikeOdometer(bike);
+  const m = useMaintenance(bike?.id, counted);
   const fills = m.fills;
   const load = m.reload;
   const [litres, setLitres] = useState('');
   const [cost, setCost] = useState('');
-  const [odo, setOdo] = useState(bike ? String(Math.round(bike.odometerKm)) : '');
+  const [odo, setOdo] = useState(bike ? String(Math.round(counted)) : '');
   const [full, setFull] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +45,7 @@ export default function FuelLog() {
     setBusy(true);
     setError(null);
     try {
+      correctOdometer(bike, o, counted);
       await addFill({ bikeId: bike.id, filledOn: isoDay(new Date()), litres: l, costPkr: costN, odometerKm: o, fullTank: full });
       setLitres('');
       setCost('');

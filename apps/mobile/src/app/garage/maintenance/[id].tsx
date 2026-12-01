@@ -13,6 +13,7 @@ import { useBikes } from '@/features/garage/useBikes';
 import { deleteRecord, restoreRecord, saveRule, type ServiceRecord } from '@/features/maintenance/api';
 import { statusText, usedFraction } from '@/features/maintenance/status';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
+import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
 
 const TONE = { ok: 'ok', soon: 'caution', due: 'sos', overdue: 'sos' } as const;
 const ICON = { ok: 'check', soon: 'clock', due: 'alert', overdue: 'alert' } as const;
@@ -24,7 +25,8 @@ export default function MaintenanceScreen() {
   const toast = useToast();
   const { bikes } = useBikes();
   const bike = bikes.find((b) => b.id === id);
-  const m = useMaintenance(bike?.id, bike?.odometerKm ?? 0);
+  const odo = useBikeOdometer(bike);
+  const m = useMaintenance(bike?.id, odo);
   const [busy, setBusy] = useState(false);
   const today = isoDay(new Date());
 
@@ -43,7 +45,7 @@ export default function MaintenanceScreen() {
     try {
       for (const type of SERVICE_TYPES) {
         const d = defaultInterval(cls, type);
-        if (d) await saveRule({ bikeId: bike.id, type, intervalKm: d.intervalKm, intervalDays: d.intervalDays, baseKm: bike.odometerKm, baseDate: today });
+        if (d) await saveRule({ bikeId: bike.id, type, intervalKm: d.intervalKm, intervalDays: d.intervalDays, baseKm: odo, baseDate: today });
       }
       m.reload();
     } catch {
@@ -67,7 +69,7 @@ export default function MaintenanceScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="maintenance-screen">
       <Header title={`${t('maintenance.title')} · ${bike.nickname || bike.model}`} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }}>
-        <AppText variant="caption" tone="text2" testID="maint-odometer">{t('maintenance.odometer', { km: Math.round(bike.odometerKm).toLocaleString() })}</AppText>
+        <AppText variant="caption" tone="text2" testID="maint-odometer">{t('maintenance.odometer', { km: Math.round(odo).toLocaleString() })}</AppText>
         <Button testID="maint-add" label={t('maintenance.addService')} icon="add" size="lg" fullWidth onPress={() => router.push({ pathname: '/garage/service/[id]', params: { id: bike.id } })} />
 
         {m.error && <StatusPill testID="maint-error" tone="caution" icon="offline" label={t('maintenance.add.saveFailed')} />}
@@ -84,7 +86,7 @@ export default function MaintenanceScreen() {
         {m.statuses.map((s) => {
           const text = statusText(s.due);
           const label = t(text.key, text.params);
-          const frac = usedFraction(s, bike.odometerKm, today);
+          const frac = usedFraction(s, odo, today);
           return (
             <Card key={s.type} testID={`maint-status-${s.type}`} style={{ gap: space[2] }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space[2] }}>

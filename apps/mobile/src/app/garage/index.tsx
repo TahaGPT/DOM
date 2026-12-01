@@ -18,6 +18,7 @@ import {
 import { Header } from '@/features/shell/Header';
 import { useBikes } from '@/features/garage/useBikes';
 import type { Bike } from '@/features/garage/api';
+import { OdometerKm } from '@/features/maintenance/OdometerKm';
 import { useState } from 'react';
 
 export default function GarageScreen() {
@@ -102,7 +103,7 @@ export default function GarageScreen() {
                     {/* Sub-line */}
                     <AppText variant="caption" tone="text2" testID={`garage-bike-sub-${bike.id}`}>
                       {bike.nickname ? `${bike.make} ${bike.model} · ${bike.year} · ` : ''}
-                      {t('garage.odometer', { km: bike.odometerKm.toLocaleString() })}
+                      <OdometerKm bike={bike} />
                       {bike.fuelType === 'petrol' && bike.tankLitres
                         ? ` · ${bike.tankLitres}L`
                         : bike.fuelType === 'ev' && bike.rangeKm

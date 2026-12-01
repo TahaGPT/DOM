@@ -14,6 +14,8 @@ import { addRecord, fetchMaintenance, saveRule } from '@/features/maintenance/ap
 import { scheduleDateReminders } from '@/features/maintenance/alerts';
 import { buildStatuses } from '@/features/maintenance/status';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
+import { correctOdometer } from '@/features/maintenance/odometer';
+import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
 
 const num = (s: string): number | null => (s.trim() === '' || Number.isNaN(Number(s)) ? null : Number(s));
 
@@ -24,10 +26,11 @@ export default function AddService() {
   const toast = useToast();
   const { bikes } = useBikes();
   const bike = bikes.find((b) => b.id === id);
-  const m = useMaintenance(bike?.id, bike?.odometerKm ?? 0);
+  const counted = useBikeOdometer(bike);
+  const m = useMaintenance(bike?.id, counted);
   const [type, setType] = useState<ServiceType>(SERVICE_TYPES.includes(typeParam as ServiceType) ? (typeParam as ServiceType) : 'oil');
   const [date, setDate] = useState(isoDay(new Date()));
-  const [odo, setOdo] = useState(bike ? String(Math.round(bike.odometerKm)) : '');
+  const [odo, setOdo] = useState(bike ? String(Math.round(counted)) : '');
   const [cost, setCost] = useState('');
   const [workshop, setWorkshop] = useState('');
   const [intervalKm, setIntervalKm] = useState<string | null>(null); // null = not edited yet: show the saved one or the default
@@ -63,10 +66,11 @@ export default function AddService() {
     try {
       const kmN = num(km);
       const daysN = num(days);
+      if (date === isoDay(new Date())) correctOdometer(bike, odoN, counted); // typing a different reading today is a correction: counting restarts from it
       const record = await addRecord({ bikeId: bike.id, type, doneOn: date, odometerKm: odoN, costPkr: costN, workshop: workshop.trim() || null, note: null });
       let ruleToSet = null;
       if (kmN || daysN) ruleToSet = await saveRule({ bikeId: bike.id, type, intervalKm: kmN && kmN > 0 ? Math.round(kmN) : null, intervalDays: daysN && daysN > 0 ? Math.round(daysN) : null, baseKm: saved?.baseKm ?? odoN, baseDate: saved?.baseDate ?? date });
-      const due = ruleToSet ? nextDue({ intervalKm: ruleToSet.intervalKm, intervalDays: ruleToSet.intervalDays, lastKm: record.odometerKm, lastDate: record.doneOn, odometerKm: Math.max(bike.odometerKm, odoN), today: isoDay(new Date()) }) : null;
+      const due = ruleToSet ? nextDue({ intervalKm: ruleToSet.intervalKm, intervalDays: ruleToSet.intervalDays, lastKm: record.odometerKm, lastDate: record.doneOn, odometerKm: Math.max(counted, odoN), today: isoDay(new Date()) }) : null;
       const name = t(`maintenance.types.${type}`).toLowerCase();
       toast.show({
         tone: 'success',
@@ -78,7 +82,7 @@ export default function AddService() {
       // date reminders follow the new due dates
       const fresh = await fetchMaintenance(bike.id);
       const label = bike.nickname || bike.model;
-      await scheduleDateReminders(bike.id, buildStatuses(fresh.rules, fresh.records, Math.max(bike.odometerKm, odoN), isoDay(new Date())), (s) => ({ title: t('maintenance.notify.title', { type: t(`maintenance.types.${s.type}`) }), body: t('maintenance.notify.bodyDate', { type: t(`maintenance.types.${s.type}`), date: s.due.dueDate ?? '', bike: label }) }));
+      await scheduleDateReminders(bike.id, buildStatuses(fresh.rules, fresh.records, Math.max(counted, odoN), isoDay(new Date())), (s) => ({ title: t('maintenance.notify.title', { type: t(`maintenance.types.${s.type}`) }), body: t('maintenance.notify.bodyDate', { type: t(`maintenance.types.${s.type}`), date: s.due.dueDate ?? '', bike: label }) }));
       router.back();
     } catch {
       setError(t('maintenance.add.saveFailed'));
