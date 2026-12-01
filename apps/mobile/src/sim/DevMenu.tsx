@@ -10,6 +10,7 @@ import { emergencyNumber } from '@/lib/env';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Chip, HudNumber, SectionHeader, SegmentedControl, StatusPill, SwitchRow, useToast } from '@/design/components';
 import { applyDevCommand } from './commands';
+import { useSimLog } from './convoyBridge';
 import { GPS_FIXTURE_NAMES, SENSOR_FIXTURE_NAMES } from './devLinks';
 import { DEV_TEXT as T, FIXTURE_LABELS } from './devText';
 import { useCurrentLocation, useCurrentMotion } from './sensors';
@@ -20,6 +21,7 @@ const BOT_COUNTS = ['0', '2', '4', '6'] as const;
 
 export function DevMenu() {
   const sim = useSim();
+  const simLog = useSimLog();
   const { colors: c } = useTheme();
   const toast = useToast();
   const [readReal, setReadReal] = useState(false);
@@ -41,12 +43,13 @@ export function DevMenu() {
         <SegmentedControl<'real' | 'replay'>
           testID="loc-mode"
           accessibilityLabel={T.location}
-          value={loc.mode}
+          value={loc.mode === 'replay' ? 'replay' : 'real'}
           onChange={(m) =>
             applyDevCommand(m === 'real' ? { type: 'gps-real' } : { type: 'gps', fixture: 'city-commute', speed: 10, loop: false })
           }
           options={[{ value: 'real', label: T.real }, { value: 'replay', label: T.replay }]}
         />
+        {loc.mode === 'bot' && <AppText variant="caption" tone="text2" testID="loc-bot">{T.locBot}</AppText>}
         {replaying && (
           <>
             <View style={styles.wrap}>
@@ -106,12 +109,25 @@ export function DevMenu() {
           testID="bot-count"
           accessibilityLabel={T.botCount}
           value={String(sim.bots.count) as (typeof BOT_COUNTS)[number]}
-          onChange={(n) => applyDevCommand({ type: 'bots', n: Number(n), route: 'isb-murree' })}
+          onChange={(n) => applyDevCommand({ type: 'bots', n: Number(n), route: 'isb-murree', me: null })}
           options={BOT_COUNTS.map((n) => ({ value: n, label: n }))}
         />
+        {sim.bots.running && (
+          <>
+            <AppText variant="caption" tone="text2" testID="sim-group-live">{T.groupLive}</AppText>
+            <AppText variant="label">{T.rideAs}</AppText>
+            <AppText variant="caption" tone="text3">{T.rideAsHint}</AppText>
+            <View style={styles.wrap}>
+              <Chip testID="ride-as-none" label={T.rideAsNone} selected={sim.bots.me === null} onPress={() => applyDevCommand({ type: 'bots-me', me: null })} />
+              {sim.bots.states.map((b) => (
+                <Chip key={b.id} testID={`ride-as-${b.id}`} label={`${b.id} · ${b.name}`} selected={sim.bots.me === b.id} onPress={() => applyDevCommand({ type: 'bots-me', me: b.id })} />
+              ))}
+            </View>
+          </>
+        )}
         {sim.bots.states.map((b) => (
           <Card key={b.id} testID={`bot-${b.id}`}>
-            <AppText variant="label">{b.name}</AppText>
+            <AppText variant="label">{b.name}{b.id === sim.bots.me ? ` (${T.iAmBot})` : ''}</AppText>
             <AppText variant="caption" tone="text2">
               {T.botLine(b.progress / 1000, b.speed * 3.6, (b.silent ? T.silentTag : '') + (b.crashed ? T.crashedTag : ''))}
             </AppText>
@@ -125,9 +141,30 @@ export function DevMenu() {
               />
               <Chip label={T.crash} selected={b.crashed} onPress={() => applyDevCommand({ type: 'bot', id: b.id, action: 'crash', metres: 0 })} />
               <Chip label={T.regroup} onPress={() => applyDevCommand({ type: 'bot', id: b.id, action: 'regroup', metres: 0 })} />
+              {b.id !== sim.bots.me && (
+                <>
+                  <Chip testID={`bot-${b.id}-say-fuel`} label={T.botSays('fuel stop')} onPress={() => applyDevCommand({ type: 'bot-say', id: b.id, phrase: 'fuel_stop', to: 'all' })} />
+                  <Chip testID={`bot-${b.id}-say-police`} label={T.botSays('police check')} onPress={() => applyDevCommand({ type: 'bot-say', id: b.id, phrase: 'police_check', to: 'all' })} />
+                  <Chip testID={`bot-${b.id}-ping-pull`} label={T.pingPulling} onPress={() => applyDevCommand({ type: 'bot-ping', id: b.id, kind: 'pulling_over' })} />
+                  <Chip testID={`bot-${b.id}-ping-regroup`} label={T.pingRegroup} onPress={() => applyDevCommand({ type: 'bot-ping', id: b.id, kind: 'regroup' })} />
+                </>
+              )}
             </View>
           </Card>
         ))}
+
+        {sim.bots.running && (
+          <>
+            <SectionHeader title={T.sentToBots} />
+            {simLog.lines.length === 0 ? (
+              <AppText variant="caption" tone="text3">{T.sentNothing}</AppText>
+            ) : (
+              simLog.lines.map((l, i) => (
+                <AppText key={`${i}-${l}`} variant="caption" testID={`sim-log-${i}`}>{l}</AppText>
+              ))
+            )}
+          </>
+        )}
 
         <SectionHeader title={T.emergency} />
         <StatusPill

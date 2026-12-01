@@ -14,6 +14,11 @@ import { createEngineLoop } from './engineLoop';
 import { sendConvoyAlert } from './fanout';
 import type { GapAlertScope } from '@/features/voice/settingsStore';
 
+// dev builds only: a simulated ride takes its roster, route and (optionally) this phone's position from the bots
+const simConvoy: typeof import('@/sim/convoyBridge') | null =
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/convoyBridge') : null;
+
 const TICK_MS = 3_000;
 const ROSTER_MS = 15_000;
 const SOLO: ConvoyViewModel = { mode: 'solo' };
@@ -31,10 +36,12 @@ export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing
   useEffect(() => {
     if (!sharing || !eventId || !myId) return;
     let alive = true;
+    const simmed = !!simConvoy && eventId === simConvoy.SIM_EVENT_ID;
     let roster: Roster = { hostId: '', riders: [] };
     let planned: ReturnType<typeof routeFromPolyline> = null;
+    const rosterNow = (): Roster => (simmed ? simConvoy!.currentSimRoster(myId) : roster);
     const loadRoster = () =>
-      Promise.all([getEvent(eventId), fetchLobby(eventId)])
+      simmed ? Promise.resolve() : Promise.all([getEvent(eventId), fetchLobby(eventId)])
         .then(([ev, list]) => {
           if (!alive || !ev) return;
           planned = routeFromPolyline(ev.route?.polyline);
@@ -45,12 +52,14 @@ export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing
       myId,
       eventId,
       get planned() {
-        return planned;
+        return simmed ? simConvoy!.currentSimRoute() : planned;
       },
-      roster: () => roster,
+      roster: rosterNow,
       sharers: () => useConvoy.getState().sharers,
       riders: () => useConvoy.getState().riders,
       myFix: () => {
+        const simFix = simmed ? simConvoy!.currentSimMyFix() : null;
+        if (simFix) return simFix;
         const f = locationHub.snapshot().latest;
         return f ? { t: f.t, lat: f.lat, lng: f.lng, speed: f.speed } : null;
       },
@@ -59,8 +68,9 @@ export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing
         return new Set(a && (a.phase === 'countdown' || a.phase === 'dispatching' || a.phase === 'dispatched') ? [myId] : []);
       },
       onAlerts: (events) => {
-        const me = roster.riders.find((r) => r.id === myId);
-        const who = { id: myId, role: me?.role ?? 'rider', isHost: roster.hostId === myId } as const;
+        const ros = rosterNow();
+        const me = ros.riders.find((r) => r.id === myId);
+        const who = { id: myId, role: me?.role ?? 'rider', isHost: ros.hostId === myId } as const;
         for (const e of events) if (shouldSpeak(e, who, live.current.scope)) live.current.onAlert(e);
       },
       onViewModel: (next) => alive && setVm(next),
@@ -68,12 +78,12 @@ export function useConvoyEngine(opts: { onAlert: (e: AlertEvent) => void; onPing
     } as Parameters<typeof createEngineLoop>[0]);
     void loadRoster();
     const unsubPing = useConvoy.subscribe((s, prev) => {
-      if (s.ping && s.ping !== prev.ping) live.current.onPing(s.ping.kind, roster.riders.find((r) => r.id === s.ping!.fromId)?.name ?? '');
+      if (s.ping && s.ping !== prev.ping) live.current.onPing(s.ping.kind, rosterNow().riders.find((r) => r.id === s.ping!.fromId)?.name ?? '');
       if (s.quick && s.quick !== prev.quick) {
         const m = s.quick.msg;
         // a message for the Lead is for the Lead's phone only (retractions pass so a shown banner can be removed)
-        if (m.to === 'lead' && !m.retract && leadOrHostId(roster, s.sharers) !== myId) return;
-        live.current.onQuick(m, roster.riders.find((r) => r.id === m.uid)?.name ?? '');
+        if (m.to === 'lead' && !m.retract && leadOrHostId(rosterNow(), s.sharers) !== myId) return;
+        live.current.onQuick(m, rosterNow().riders.find((r) => r.id === m.uid)?.name ?? '');
       }
     });
     const t1 = setInterval(() => loop.tick(Date.now()), TICK_MS);

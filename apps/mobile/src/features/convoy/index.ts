@@ -89,7 +89,13 @@ const deps: ConvoyDeps = {
   },
 };
 
-export const convoy = createConvoyController(deps);
+const realConvoy = createConvoyController(deps);
+// dev builds: while a simulated ride is on, the group is the bot riders (sim/convoyBridge.ts); production keeps the real one
+export const convoy: typeof realConvoy =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod'
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require('@/sim/convoyBridge') as typeof import('@/sim/convoyBridge')).wrapController(realConvoy)
+    : realConvoy;
 
 /** Signing out (or switching rider) ends sharing on this phone. */
 export function startConvoyBinding(): () => void {

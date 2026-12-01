@@ -6,7 +6,7 @@
  * Long-press toggles Sun mode (via ThemeProvider.setRideSun).
  */
 import { useEffect, useState } from 'react';
-import { Pressable, View, type GestureResponderEvent } from 'react-native';
+import { Platform, Pressable, View, type GestureResponderEvent } from 'react-native';
 import * as Battery from 'expo-battery';
 import { useTranslation } from 'react-i18next';
 import { colors as tokenColors } from '@dom/tokens';
@@ -51,6 +51,7 @@ export function StatusStrip({ onLongPress }: StatusStripProps) {
   const [battPct, setBattPct] = useState<number | null>(null);
 
   useEffect(() => {
+    if (Platform.OS === 'web') return; // no battery API in the browser build
     let sub: Battery.Subscription | null = null;
     Battery.getBatteryLevelAsync()
       .then((lvl) => setBattPct(Math.round(lvl * 100)))

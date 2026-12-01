@@ -6,15 +6,15 @@ import { useSyncExternalStore } from 'react';
 import type { BotState } from '@dom/engine';
 
 export type SimState = {
-  location: { mode: 'real' } | { mode: 'replay'; fixture: string; speed: number; loop: boolean };
+  location: { mode: 'real' } | { mode: 'replay'; fixture: string; speed: number; loop: boolean } | { mode: 'bot' };
   motion: { mode: 'real' } | { mode: 'replay'; fixture: string };
-  bots: { running: boolean; route: string; count: number; states: BotState[] };
+  bots: { running: boolean; route: string; count: number; states: BotState[]; /** the bot this phone plays ("Ride as bot N"), or null */ me: number | null };
 };
 
 export const INITIAL_SIM: SimState = {
   location: { mode: 'real' },
   motion: { mode: 'real' },
-  bots: { running: false, route: 'isb-murree', count: 0, states: [] },
+  bots: { running: false, route: 'isb-murree', count: 0, states: [], me: null },
 };
 
 /** Dot access so Expo inlines the value and the minifier can drop dev-only branches from production bundles. */

@@ -19,6 +19,11 @@ function pickLocation(): StartSource<GpsFix> {
     const { replayLocation } = require('./sources/replay') as typeof import('./sources/replay');
     return replayLocation(cfg.fixture, cfg.speed, cfg.loop);
   }
+  if (process.env.EXPO_PUBLIC_APP_ENV !== 'prod' && cfg.mode === 'bot') {
+    // "ride as bot N": the simulated convoy feeds this phone's position
+    const { botLocation } = require('./sources/botLocation') as typeof import('./sources/botLocation');
+    return botLocation;
+  }
   return startRealLocation;
 }
 

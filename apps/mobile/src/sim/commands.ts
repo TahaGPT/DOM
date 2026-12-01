@@ -1,5 +1,6 @@
 /** Applies a DevCommand to the harness (F1.7, dev builds only). Shared by the dev menu and the dom://dev links. */
-import { botCommand, startBots, stopBots } from './bots';
+import { botCommand, setMeBot, startBots, stopBots } from './bots';
+import { botPings, botSays, clearSimLog, enableSimConvoy } from './convoyBridge';
 import type { DevCommand } from './devLinks';
 import { resetSim, setSim } from './simStore';
 
@@ -14,12 +15,24 @@ export function applyDevCommand(cmd: DevCommand) {
     case 'crash':
       return setSim((s) => ({ ...s, motion: { mode: 'replay', fixture: cmd.trace } }));
     case 'bots':
-      return cmd.n === 0 ? stopBots() : startBots(cmd.n, cmd.route);
+      if (cmd.n === 0) return stopBots();
+      startBots(cmd.n, cmd.route, 50, cmd.me ?? null);
+      clearSimLog();
+      return enableSimConvoy();
+    case 'bots-me':
+      return setMeBot(cmd.me);
+    case 'bot-say':
+      botSays(cmd.id, cmd.phrase, cmd.to);
+      return;
+    case 'bot-ping':
+      botPings(cmd.id, cmd.kind);
+      return;
     case 'bot':
       botCommand(cmd.id, cmd.action, cmd.metres);
       return;
     case 'reset':
       stopBots();
+      clearSimLog();
       return resetSim();
   }
 }

@@ -50,6 +50,8 @@ const SimBadge: () => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimBadge').SimBadge : () => null;
 const DevGesture: ({ children }: { children: ReactNode }) => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevGesture').DevGesture : ({ children }) => children;
+const SimConvoy: () => ReactNode =
+  process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/SimConvoy').SimConvoy : () => null;
 const DevCrashOverlay: () => ReactNode =
   process.env.EXPO_PUBLIC_APP_ENV !== 'prod' ? require('@/sim/DevCrashOverlay').DevCrashOverlay : () => null;
 
@@ -164,6 +166,7 @@ function AppShell() {
       <AuthGate />
       <RideLocationBridge />
       <SimBadge />
+      <SimConvoy />
       <DevCrashOverlay />
       {!splashDone && <AnimatedSplash onReady={hideNativeSplash} onFinish={finishSplash} />}
     </ThemeRoot>

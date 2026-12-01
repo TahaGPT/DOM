@@ -93,7 +93,8 @@ export const wantsFanout = (e: AlertEvent, myId: string) => FANOUT_KINDS.include
 export function distanceWords(m: number, t: (k: string, o?: Record<string, unknown>) => string): string {
   if (m < 1000) return t('convoy.dist.metres', { n: Math.max(100, Math.round(m / 100) * 100) });
   const km = Math.round(m / 100) / 10;
-  return t('convoy.dist.km', { n: km });
+  // `count` picks "1 kilometre" / "2.4 kilometres"; without it the plural key is not found and the key itself is spoken
+  return t('convoy.dist.km', { count: km, n: km });
 }
 
 export const STATE_WITH_ICON: Partial<Record<ConvoyState, true>> = { behind: true, ahead: true, signal_lost: true, stopped_offpack: true };
