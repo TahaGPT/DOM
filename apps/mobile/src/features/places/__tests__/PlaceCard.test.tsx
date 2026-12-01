@@ -8,7 +8,7 @@ jest.mock('../intents', () => ({ openCall: jest.fn(), openNavigation: jest.fn(as
 
 const base: Place = {
   id: '11111111-1111-4111-8111-111111111111', name: 'PSO Petrol', category: 'fuel', distanceM: 1200, bearingDeg: 45, lat: 33.7, lng: 73,
-  phone: '+923001234567', address: null, openingHours: '24/7', source: 'osm', verifiedAt: '2026-10-05T00:00:00Z', partnerTier: null, emergency: false,
+  phone: '+923001234567', address: null, openingHours: '24/7', source: 'osm', verifiedAt: '2026-10-05T00:00:00Z', partnerTier: null, emergency: false, note: null, confirmCount: 0, lastConfirmedAt: null, mine: false, checkinState: null, checkinAt: null,
 };
 const wrap = (p: Place) => renderUI(<PlaceCard place={p} index={0} now={new Date('2026-12-02T10:00:00Z')} />);
 

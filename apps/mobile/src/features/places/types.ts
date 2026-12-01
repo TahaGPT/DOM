@@ -19,6 +19,14 @@ export type Place = {
   verifiedAt: string;
   partnerTier: string | null;
   emergency: boolean;
+  note: string | null;
+  confirmCount: number;
+  lastConfirmedAt: string | null;
+  /** true when the signed-in rider added this community spot */
+  mine: boolean;
+  /** latest rider check-in from the last 3 hours */
+  checkinState: 'open' | 'closed' | null;
+  checkinAt: string | null;
 };
 
 export const RADII_KM = [5, 10, 25] as const;

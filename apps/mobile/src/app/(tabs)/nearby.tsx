@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
@@ -92,6 +92,7 @@ export default function NearbyTab() {
         {(status === 'ready' || status === 'offline') && shown.length === 0 && (
           <View style={{ gap: space[2] }} testID="places-empty">
             <EmptyState icon={category} title={t('places.emptyTitle', { what: what.toLowerCase(), km: radius })} body={t('places.emptyBody')} />
+            <Button testID="add-spot-empty" label={t('places.knowAPlace')} variant="ghost" icon="add" fullWidth onPress={() => router.push(`/place/add?category=${category}`)} />
             {nextRadius && <Button testID="widen" label={t('places.widen', { km: nextRadius })} variant="secondary" fullWidth onPress={() => setRadius(nextRadius)} />}
             {emergency && <AppText variant="caption" tone="text2" align="center">{t('places.safety', { number: emergency })}</AppText>}
           </View>
@@ -103,7 +104,7 @@ export default function NearbyTab() {
           ) : (
             <View style={{ gap: space[3] }} accessibilityRole="list" testID="places-list">
               {shown.map((p, i) => (
-                <PlaceCard key={p.id} place={p} index={i} />
+                <PlaceCard key={p.id} place={p} index={i} onChanged={retry} />
               ))}
             </View>
           )
@@ -111,11 +112,12 @@ export default function NearbyTab() {
         {(status === 'ready' || status === 'offline') && shown.length > 0 && view === 'map' && (
           <View style={{ gap: space[3] }}>
             {shown.map((p, i) => (
-              <PlaceCard key={p.id} place={p} index={i} />
+              <PlaceCard key={p.id} place={p} index={i} onChanged={retry} />
             ))}
           </View>
         )}
 
+        <Button testID="add-spot" label={t('places.addSpot')} variant="secondary" icon="add" fullWidth onPress={() => router.push(`/place/add?category=${category}`)} />
         <AppText variant="caption" tone="text3" testID="attribution">{t('places.attribution')}</AppText>
       </ScrollView>
     </SafeAreaView>

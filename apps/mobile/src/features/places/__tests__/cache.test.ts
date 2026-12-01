@@ -11,7 +11,7 @@ jest.mock('@/lib/kv', () => ({
   },
 }));
 
-const place = (id: string): Place => ({ id, name: id, category: 'fuel', distanceM: 10, bearingDeg: 0, lat: 1, lng: 1, phone: null, address: null, openingHours: null, source: 'osm', verifiedAt: '2026-10-01T00:00:00Z', partnerTier: null, emergency: false });
+const place = (id: string): Place => ({ id, name: id, category: 'fuel', distanceM: 10, bearingDeg: 0, lat: 1, lng: 1, phone: null, address: null, openingHours: null, source: 'osm', verifiedAt: '2026-10-01T00:00:00Z', partnerTier: null, emergency: false, note: null, confirmCount: 0, lastConfirmedAt: null, mine: false, checkinState: null, checkinAt: null });
 
 describe('places cache', () => {
   beforeEach(() => mockMemory.clear());

@@ -1692,7 +1692,9 @@
       "openUntil": "Open · closes {{at}}",
       "closed": "Closed",
       "closedUntil": "Closed · opens {{at}}",
-      "unknown": "Hours unknown"
+      "unknown": "Hours unknown",
+      "openConfirmed": "Open · confirmed {{ago}} ago by a rider",
+      "closedConfirmed": "Closed · last confirmed {{ago}} ago"
     },
     "direction": {
       "N": "north",
@@ -1738,6 +1740,49 @@
       "back": "Back to Nearby",
       "unknownAddress": "No address listed"
     },
-    "mapWebNote": "The map shows on the phone app. The list has the same places."
+    "mapWebNote": "The map shows on the phone app. The list has the same places.",
+    "trust": {
+      "unverified": "Community · unverified",
+      "confirmed": "Community · confirmed by {{count}} · {{ago}} ago"
+    },
+    "stillHere": "Still here ✓",
+    "reportClosed": "Closed",
+    "openNowCheck": "Open now ✓",
+    "checkedIn": "Thanks. Other riders will see this.",
+    "thanks": "Thanks for letting riders know.",
+    "actionFailed": "Couldn't send that. Check your connection and try again.",
+    "checkinErrors": {
+      "too_far": "You need to be within 150 m of the place to say if it's open.",
+      "already": "You already told us about this place in the last hour."
+    },
+    "addSpot": "Add a spot",
+    "knowAPlace": "Know a place? Add a spot",
+    "add": {
+      "title": "Add a spot",
+      "category": "What is it?",
+      "name": "Name",
+      "namePlaceholder": "e.g. Ali Puncture Shop",
+      "phone": "Phone (optional)",
+      "note": "Note (optional)",
+      "noteHint": "{{n}}/140",
+      "where": "Using your position now (±{{acc}} m)",
+      "noLocation": "Waiting for your position…",
+      "moving": "You're moving. Stop somewhere safe to add a spot.",
+      "rule": "Please don't post personal phone numbers or accusations.",
+      "submit": "Add spot",
+      "duplicateTitle": "Is it one of these?",
+      "duplicateBody": "These are within 40 m of you:",
+      "confirmInstead": "Yes, confirm this one",
+      "addNew": "No, add a new spot",
+      "added": "Added ✓ Other riders will see it as unverified until they confirm it.",
+      "done": "Done",
+      "errors": {
+        "rate_limited": "You've added 5 spots today. Try again tomorrow.",
+        "bad_name": "Give the place a name (2 to 80 characters).",
+        "not_allowed_text": "That text isn't allowed. Please keep it respectful.",
+        "offline": "No connection. Try again when you're online.",
+        "unknown": "Couldn't add the spot. Try again."
+      }
+    }
   }
 }

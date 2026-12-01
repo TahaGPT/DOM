@@ -10,13 +10,16 @@ import { AppText, Button, Card, StatusPill, useToast } from '@/design/components
 import { openCall, openNavigation } from './intents';
 import { compass, etaMinutes, formatDistance, SOURCE_NAMES, updatedLabel } from './format';
 import { placeStatus } from './status';
+import { PlaceActions } from './PlaceActions';
+import { trustOf } from './trust';
 import type { Place } from './types';
 
-export function PlaceCard({ place, index, now }: { place: Place; index?: number; now?: Date }) {
+export function PlaceCard({ place, index, now, onChanged }: { place: Place; index?: number; now?: Date; onChanged?: () => void }) {
   const { t } = useTranslation();
   const { space } = useTheme();
   const toast = useToast();
   const status = placeStatus(place, now);
+  const trust = trustOf(place, now);
   const dir = place.bearingDeg == null ? null : compass(place.bearingDeg);
   const dist = place.distanceM == null ? null : formatDistance(place.distanceM);
   const statusText = t(`places.status.${status.key}`, status.params);
@@ -61,11 +64,15 @@ export function PlaceCard({ place, index, now }: { place: Place; index?: number;
         )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
           <StatusPill testID="place-status" tone={status.tone} icon={status.icon} label={statusText} />
+          {trust.kind === 'unverified' && <StatusPill testID="place-trust" tone="info" icon="info" label={t('places.trust.unverified')} />}
+          {trust.kind === 'confirmed' && <StatusPill testID="place-trust" tone="ok" icon="check" label={t('places.trust.confirmed', { count: trust.count, ago: trust.ago })} />}
           {place.partnerTier && <StatusPill tone="info" icon="check" label={t('places.partner')} />}
           {place.emergency && <StatusPill tone="info" icon="hospital" label={t('places.emergencyDept')} />}
         </View>
+        {place.note && <AppText variant="caption" tone="text2">{place.note}</AppText>}
         <AppText variant="caption" tone="text3" testID="place-source">{sourceLine}</AppText>
       </Pressable>
+      <PlaceActions place={place} onChanged={onChanged} />
       <View style={{ flexDirection: 'row', gap: space[2] }}>
         {place.phone && (
           <View style={{ flex: 1 }}>

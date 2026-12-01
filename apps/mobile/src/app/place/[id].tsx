@@ -44,7 +44,7 @@ export default function PlaceDetail() {
       )}
       {shown === 'ready' && place && (
         <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
-          <PlaceCard place={place} />
+          <PlaceCard place={place} onChanged={() => setAttempt((n) => n + 1)} />
           <View style={{ gap: space[1] }}>
             <AppText variant="label">{t('places.detail.hours')}</AppText>
             <AppText variant="body" tone="text2" testID="place-hours">{place.openingHours ?? t('places.status.unknown')}</AppText>

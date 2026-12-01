@@ -12,7 +12,7 @@ jest.mock('@/features/garage/useActiveBike', () => ({ useActiveBike: () => ({ fu
 jest.mock('@/features/places/PlacesMap', () => ({ PlacesMap: () => null }));
 
 const origin = { lat: 33.7, lng: 73, acc: 12 };
-const open = (id: string, name: string, hours: string | null): Place => ({ id, name, category: 'fuel', distanceM: 800, bearingDeg: 90, lat: 1, lng: 1, phone: null, address: null, openingHours: hours, source: 'osm', verifiedAt: '2026-10-01T00:00:00Z', partnerTier: null, emergency: false });
+const open = (id: string, name: string, hours: string | null): Place => ({ id, name, category: 'fuel', distanceM: 800, bearingDeg: 90, lat: 1, lng: 1, phone: null, address: null, openingHours: hours, source: 'osm', verifiedAt: '2026-10-01T00:00:00Z', partnerTier: null, emergency: false, note: null, confirmCount: 0, lastConfirmedAt: null, mine: false, checkinState: null, checkinAt: null });
 const state = (over: Record<string, unknown>) => (mockState.value = { places: [], status: 'ready', savedAt: null, origin, retry: jest.fn(), ...over });
 
 describe('Nearby tab', () => {
