@@ -1,0 +1,62 @@
+# RG-47 — Dues: add token tax + a challan → Home card → mark paid → the challan line clears.
+# Needs: a signed-in rider with one bike (the garage list is cached, so this also works offline once loaded).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-47
+---
+- launchApp
+- tapOn:
+    id: tab-you
+- tapOn:
+    id: you-open-garage
+- tapOn:
+    id: 'garage-dues-.*'
+- assertVisible:
+    id: dues-screen
+- tapOn:
+    id: dues-token
+- inputText: '2026-12-20'
+- hideKeyboard
+- tapOn:
+    id: dues-token-save
+- assertVisible: 'Saved on this phone only ✓'
+- scrollUntilVisible:
+    element:
+      id: challan-number
+- tapOn:
+    id: challan-number
+- inputText: 'E-555'
+- tapOn:
+    id: challan-amount
+- inputText: '2000'
+- hideKeyboard
+- tapOn:
+    id: challan-add
+- assertVisible: '1 unpaid · PKR 2,000'
+# Home shows both
+- back
+- back
+- back
+- tapOn:
+    id: tab-index
+- assertVisible:
+    id: dues-card
+- assertVisible:
+    id: dues-item-challan
+- assertVisible:
+    id: dues-item-token
+# mark the challan paid: its line clears from Home
+- tapOn:
+    id: dues-open
+- scrollUntilVisible:
+    element:
+      id: 'challan-paid-.*'
+- tapOn:
+    id: 'challan-paid-.*'
+- assertVisible: 'All recorded challans are paid.'
+# official links are labelled as needing internet and never ask for a CNIC
+- scrollUntilVisible:
+    element:
+      id: dues-no-links
+- assertVisible: 'needs internet'

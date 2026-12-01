@@ -11,6 +11,8 @@ import { useTheme } from '@/design/theme';
 import { statusText } from '@/features/maintenance/status';
 import { useOdometerSync } from '@/features/maintenance/useOdometerSync';
 import { useMaintenanceWatch } from '@/features/maintenance/useMaintenanceWatch';
+import { allDues } from '@/features/dues/store';
+import { attentionItems } from '@/features/dues/summary';
 import { listDocs } from '@/features/documents/documentsStore';
 import { expiryOf } from '@/features/documents/expiry';
 import { saveParkingHere } from '@/features/parking/saveParking';
@@ -31,6 +33,8 @@ export default function HomeTab() {
   useOdometerSync();
   const maint = useMaintenanceWatch();
   // F6.5: the paper closest to expiring (30 days or fewer, or already expired); read from the phone, so it works offline
+  // F6.6: token tax running out and unpaid challans, from what the rider entered on this phone
+  const dueItems = useMemo(() => attentionItems(allDues()), []);
   const urgentPaper = useMemo(() => {
     const due = listDocs().map((d) => ({ d, e: expiryOf(d.expiryDate) })).filter((x) => x.e.level === 'caution' || x.e.level === 'sos' || x.e.level === 'expired');
     return due.sort((a, b) => (a.e.daysLeft ?? 0) - (b.e.daysLeft ?? 0))[0] ?? null;
@@ -129,6 +133,23 @@ export default function HomeTab() {
                 <Button testID="add-number-btn" label={t('shell.addNumber')} variant="secondary" onPress={() => router.push('/you/profile')} />
               </View>
             </View>
+          </Card>
+        ) : null}
+
+        {dueItems.length > 0 ? (
+          <Card variant="glow" testID="dues-card" style={{ gap: space[2] }}>
+            {dueItems.slice(0, 3).map((i) => (
+              <AppText key={`${i.kind}-${i.bikeId}`} variant="label" testID={`dues-item-${i.kind}`}>
+                {i.kind === 'challan'
+                  ? t('dues.home.challans', { bike: i.bikeLabel, count: i.count, total: i.totalPkr.toLocaleString() })
+                  : i.expiry.level === 'expired'
+                    ? t('dues.home.tokenExpired', { bike: i.bikeLabel })
+                    : i.expiry.daysLeft === 0
+                      ? t('dues.home.tokenToday', { bike: i.bikeLabel })
+                      : t('dues.home.tokenExpiring', { bike: i.bikeLabel, count: i.expiry.daysLeft ?? 0 })}
+              </AppText>
+            ))}
+            <Button testID="dues-open" label={t('dues.home.open')} variant="secondary" onPress={() => router.push({ pathname: '/garage/dues/[id]', params: { id: dueItems[0]!.bikeId } })} />
           </Card>
         ) : null}
 

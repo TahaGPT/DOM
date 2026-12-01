@@ -122,6 +122,12 @@ export default function GarageScreen() {
                         testID={`garage-edit-${bike.id}`}
                       />
                       <Button
+                        label={t('dues.open')}
+                        variant="secondary"
+                        onPress={() => router.push({ pathname: '/garage/dues/[id]', params: { id: bike.id } })}
+                        testID={`garage-dues-${bike.id}`}
+                      />
+                      <Button
                         label={t('maintenance.open')}
                         variant="secondary"
                         onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: bike.id } })}

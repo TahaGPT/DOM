@@ -115,7 +115,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-44 | Rescue tag: enable → preview → save image → public page shows only chosen fields → revoke → inactive | Rescue tag | F3.8 | ⬜ |
 | RG-45 | Group ride with bots: send "Fuel stop" → bot receives → undo retracts | Quick messages | F4.6 | ⬜ flow written (`e2e/flows/convoy/quick-messages.yaml`); transport checked on local Realtime; device run pending |
 | RG-46 | Documents: add licence with expiry → airplane mode → Papers → officer view ≤ 10 s | Documents | F6.5 | 🚧 flow written (`documents/wallet.yaml`), device run pending |
-| RG-47 | Dues: add token tax + challan → Home card → mark paid → card clears | Dues | F6.6 | ⬜ |
+| RG-47 | Dues: add token tax + challan → Home card → mark paid → card clears | Dues | F6.6 | 🚧 flow written (`documents/dues.yaml`), device run pending |
 
 > Update the **Status** column here when a flow first goes green (⬜ → ✅). If an existing flow breaks, mark it ⛔ and fix it before closing the feature.
 

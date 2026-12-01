@@ -2046,5 +2046,73 @@
     "exportBike": "بائیک کے اخراجات شیئر کریں (CSV)",
     "exportNone": "ابھی ایکسپورٹ کرنے کو کچھ نہیں۔",
     "phoneOnly": "ایندھن اور سروس کے اخراجات صرف اس فون میں محفوظ ہیں۔"
+  },
+  "dues": {
+    "title": "واجبات",
+    "open": "واجبات",
+    "token": "ٹوکن ٹیکس",
+    "tokenPaidUntil": "ادا شدہ تاریخ تک",
+    "tokenHint": "YYYY-MM-DD",
+    "tokenSave": "محفوظ کریں",
+    "tokenNone": "ابھی درج نہیں",
+    "tokenSaved": "صرف اس فون میں محفوظ ✓",
+    "enteredBy": "آپ کا درج کردہ · {{date}} کو اپ ڈیٹ",
+    "enteredByNever": "آپ کا درج کردہ۔ DOM سرکاری ریکارڈ نہیں دیکھتا۔",
+    "challans": "ای چالان",
+    "challanNumber": "چالان نمبر",
+    "challanAmount": "رقم روپوں میں (اختیاری)",
+    "challanDate": "نوٹس پر تاریخ (اختیاری)",
+    "challanAdd": "چالان شامل کریں",
+    "noChallans": "کوئی چالان درج نہیں۔",
+    "unpaidSummary_one": "{{count}} غیر ادا شدہ · {{total}} روپے",
+    "unpaidSummary_other": "{{count}} غیر ادا شدہ · {{total}} روپے",
+    "allPaid": "درج کیے گئے تمام چالان ادا ہو چکے۔",
+    "challanLine": "{{number}} · {{amount}} روپے · {{date}}",
+    "challanLineNoAmount": "{{number}} · {{date}}",
+    "challanLineBare": "{{number}}",
+    "markPaid": "ادا شدہ نشان لگائیں",
+    "markUnpaid": "غیر ادا شدہ کریں",
+    "paidOn": "{{date}} کو ادا",
+    "deleted": "چالان ہٹا دیا گیا",
+    "restored": "بحال ہو گیا",
+    "badDate": "فارمیٹ YYYY-MM-DD استعمال کریں",
+    "badNumber": "چالان نمبر لکھیں",
+    "badAmount": "نمبر لکھیں",
+    "licence": "لائسنس",
+    "licenceNone": "کاغذات میں لائسنس محفوظ نہیں",
+    "openPapers": "کاغذات کھولیں",
+    "official": "سرکاری ویب سائٹس",
+    "needsInternet": "براؤزر میں کھلتی ہے · انٹرنیٹ درکار",
+    "officialNote": "DOM ان ویب سائٹس کو نہیں پڑھتا اور آپ کا شناختی کارڈ نمبر نہیں مانگتا۔ کوئی ذاتی معلومات لکھنے سے پہلے براؤزر میں ایڈریس چیک کریں۔",
+    "noLinksYet": "{{regions}} کے لیے ابھی کوئی تصدیق شدہ سرکاری لنک نہیں۔ اپنے ایکسائز آفس سے پوچھیں۔",
+    "reviewed": "{{date}} کو جانچا گیا",
+    "openFailed": "براؤزر نہیں کھل سکا۔",
+    "regions": {
+      "sindh": "سندھ",
+      "kp": "خیبر پختونخوا",
+      "balochistan": "بلوچستان"
+    },
+    "portals": {
+      "punjab-excise": "پنجاب ایکسائز اینڈ ٹیکسیشن",
+      "punjab-verify": "پنجاب: گاڑی کی تصدیق",
+      "punjab-pay": "پنجاب: ایکسائز واجبات آن لائن ادا کریں",
+      "punjab-challan": "پنجاب: ای چالان چیک کریں",
+      "ict-info": "اسلام آباد: گاڑی کی رجسٹریشن (آئی سی ٹی انتظامیہ)"
+    },
+    "home": {
+      "tokenExpiring_one": "{{bike}}: ٹوکن ٹیکس {{count}} دن میں ختم",
+      "tokenExpiring_other": "{{bike}}: ٹوکن ٹیکس {{count}} دن میں ختم",
+      "tokenToday": "{{bike}}: ٹوکن ٹیکس آج ختم",
+      "tokenExpired": "{{bike}}: ٹوکن ٹیکس کی میعاد ختم ہو چکی",
+      "challans_one": "{{bike}}: {{count}} غیر ادا شدہ ای چالان · {{total}} روپے",
+      "challans_other": "{{bike}}: {{count}} غیر ادا شدہ ای چالان · {{total}} روپے",
+      "open": "واجبات کھولیں"
+    },
+    "reminder": {
+      "title": "{{bike}} کا ٹوکن ٹیکس جلد ختم ہوگا",
+      "body30": "30 دن باقی۔ {{renew}}",
+      "body7": "7 دن باقی۔ {{renew}}",
+      "body1": "کل ختم ہو رہا ہے۔ {{renew}}"
+    }
   }
 }

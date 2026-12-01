@@ -2046,5 +2046,73 @@
     "exportBike": "Share my bike costs (CSV)",
     "exportNone": "Nothing to export yet.",
     "phoneOnly": "Fuel and service costs are saved on this phone only."
+  },
+  "dues": {
+    "title": "Dues",
+    "open": "Dues",
+    "token": "Token tax",
+    "tokenPaidUntil": "Paid until",
+    "tokenHint": "YYYY-MM-DD",
+    "tokenSave": "Save",
+    "tokenNone": "Not entered yet",
+    "tokenSaved": "Saved on this phone only ✓",
+    "enteredBy": "Entered by you · updated {{date}}",
+    "enteredByNever": "Entered by you. DOM does not check official records.",
+    "challans": "E-challans",
+    "challanNumber": "Challan number",
+    "challanAmount": "Amount in PKR (optional)",
+    "challanDate": "Date on the notice (optional)",
+    "challanAdd": "Add challan",
+    "noChallans": "No challans recorded.",
+    "unpaidSummary_one": "{{count}} unpaid · PKR {{total}}",
+    "unpaidSummary_other": "{{count}} unpaid · PKR {{total}}",
+    "allPaid": "All recorded challans are paid.",
+    "challanLine": "{{number}} · PKR {{amount}} · {{date}}",
+    "challanLineNoAmount": "{{number}} · {{date}}",
+    "challanLineBare": "{{number}}",
+    "markPaid": "Mark paid",
+    "markUnpaid": "Mark unpaid",
+    "paidOn": "Paid {{date}}",
+    "deleted": "Challan removed",
+    "restored": "Restored",
+    "badDate": "Use the format YYYY-MM-DD",
+    "badNumber": "Enter the challan number",
+    "badAmount": "Enter a number",
+    "licence": "Licence",
+    "licenceNone": "No licence saved in Papers",
+    "openPapers": "Open papers",
+    "official": "Official sites",
+    "needsInternet": "Opens in your browser · needs internet",
+    "officialNote": "DOM never reads these sites and never asks for your CNIC. Check the address in your browser before you type any personal details.",
+    "noLinksYet": "No confirmed official link yet for {{regions}}. Check with your excise office.",
+    "reviewed": "Checked {{date}}",
+    "openFailed": "Couldn't open the browser.",
+    "regions": {
+      "sindh": "Sindh",
+      "kp": "Khyber Pakhtunkhwa",
+      "balochistan": "Balochistan"
+    },
+    "portals": {
+      "punjab-excise": "Punjab Excise & Taxation",
+      "punjab-verify": "Punjab: verify a vehicle",
+      "punjab-pay": "Punjab: pay excise dues online",
+      "punjab-challan": "Punjab: check an e-challan",
+      "ict-info": "Islamabad: vehicle registration (ICT Administration)"
+    },
+    "home": {
+      "tokenExpiring_one": "{{bike}}: token tax runs out in {{count}} day",
+      "tokenExpiring_other": "{{bike}}: token tax runs out in {{count}} days",
+      "tokenToday": "{{bike}}: token tax runs out today",
+      "tokenExpired": "{{bike}}: token tax has run out",
+      "challans_one": "{{bike}}: {{count}} unpaid e-challan · PKR {{total}}",
+      "challans_other": "{{bike}}: {{count}} unpaid e-challans · PKR {{total}}",
+      "open": "Open dues"
+    },
+    "reminder": {
+      "title": "Token tax for {{bike}} runs out soon",
+      "body30": "30 days left. {{renew}}",
+      "body7": "7 days left. {{renew}}",
+      "body1": "Runs out tomorrow. {{renew}}"
+    }
   }
 }
