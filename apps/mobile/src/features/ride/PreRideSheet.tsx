@@ -10,6 +10,7 @@ import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
 import { AppText, Button, Sheet, SegmentedControl } from '@/design/components';
 import { useTheme } from '@/design/theme';
+import { originalsCheckEnabled } from '@/features/documents/documentsStore';
 import { WeatherLine } from '@/features/weather/WeatherLine';
 import { useWeather } from '@/features/weather/weatherApi';
 import { useRideStore } from './rideStore';
@@ -87,7 +88,9 @@ export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
     t('ride.checkLights'),
     t('ride.checkFuel'),
     t('ride.checkGear'),
-  ] as const;
+    // F6.5: only when the rider turned it on in Papers
+    ...(originalsCheckEnabled() ? [t('documents.originalsCheck')] : []),
+  ];
 
   return (
     <Sheet visible={visible} title={t('ride.startRide')} onClose={onClose} testID="pre-ride-sheet">

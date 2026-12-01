@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Icon, StatusPill, SwitchRow, TextField, useToast } from '@/design/components';
+import { storePhoto } from '@/features/documents/documentsStore';
 import { openNavigation } from '@/features/places/intents';
 import { useCurrentLocation } from '@/sim/sensors';
 import { arrowRotation, bearingDeg, distanceM, formatWalk } from './geo';
@@ -55,7 +56,7 @@ export function FindBike() {
       if (!perm.granted) return toast.show({ message: t('parking.cameraDenied'), tone: 'error' });
       const r = await ImagePicker.launchCameraAsync({ quality: 0.5 });
       const uri = r.canceled ? null : r.assets[0]?.uri;
-      if (uri) setSpot(updateParking({ photoUri: uri }));
+      if (uri) setSpot(updateParking({ photoUri: await storePhoto(uri) })); // copied into DOM's own storage so it survives the camera cache being cleaned
     } catch {
       toast.show({ message: t('parking.cameraDenied'), tone: 'error' });
     }

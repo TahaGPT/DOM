@@ -1,4 +1,5 @@
 /** Home tab (F1.6 + F1.3): header with SOS pill + notifications bell, "Finish setup" card reading permissions + contacts, and ride quick-start. */
+import { useMemo } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +8,8 @@ import { APP_ENV } from '@/lib/env';
 import { registerPushTokenForUser } from '@/lib/notifications';
 import { openAppSettings, requestPermission } from '@/lib/permissions';
 import { useTheme } from '@/design/theme';
+import { listDocs } from '@/features/documents/documentsStore';
+import { expiryOf } from '@/features/documents/expiry';
 import { saveParkingHere } from '@/features/parking/saveParking';
 import { AppText, Button, Card, StatusPill, useToast } from '@/design/components';
 import { useSession } from '@/features/auth/session';
@@ -22,6 +25,11 @@ export default function HomeTab() {
   const { t } = useTranslation();
   const { name, colors: c, space } = useTheme();
   const toast = useToast();
+  // F6.5: the paper closest to expiring (30 days or fewer, or already expired); read from the phone, so it works offline
+  const urgentPaper = useMemo(() => {
+    const due = listDocs().map((d) => ({ d, e: expiryOf(d.expiryDate) })).filter((x) => x.e.level === 'caution' || x.e.level === 'sos' || x.e.level === 'expired');
+    return due.sort((a, b) => (a.e.daysLeft ?? 0) - (b.e.daysLeft ?? 0))[0] ?? null;
+  }, []);
   const userId = useSession((s) => s.userId);
   const hasNumber = useSession((s) => !!(s.phone ?? s.contactPhone));
   const signedInOnboarded = useSession((s) => s.status === 'signedIn' && s.onboarded);
@@ -119,6 +127,19 @@ export default function HomeTab() {
           </Card>
         ) : null}
 
+        {urgentPaper ? (
+          <Card variant="glow" testID="paper-expiring-card">
+            <AppText variant="label">
+              {urgentPaper.e.level === 'expired'
+                ? t('documents.home.expired', { doc: t(`documents.types.${urgentPaper.d.type}`) })
+                : urgentPaper.e.daysLeft === 0
+                  ? t('documents.home.expiringToday', { doc: t(`documents.types.${urgentPaper.d.type}`) })
+                  : t('documents.home.expiring', { doc: t(`documents.types.${urgentPaper.d.type}`), count: urgentPaper.e.daysLeft ?? 0 })}
+            </AppText>
+            <Button testID="paper-expiring-open" label={t('documents.home.open')} variant="secondary" onPress={() => router.push('/papers')} />
+          </Card>
+        ) : null}
+
         <Card>
           <View style={{ alignItems: 'center', gap: space[3], paddingVertical: space[2] }}>
             <Image
@@ -157,6 +178,7 @@ export default function HomeTab() {
                 toast.show({ message: t('parking.savedAddMore'), tone: 'success', action: { label: t('parking.open'), onPress: () => router.push('/parking') } });
               }}
             />
+            <Button testID="home-papers" label={t('documents.homeButton')} variant="secondary" icon="safe" fullWidth onPress={() => router.push('/papers')} />
             <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
         </Card>

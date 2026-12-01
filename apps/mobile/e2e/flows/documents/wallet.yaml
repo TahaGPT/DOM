@@ -1,0 +1,43 @@
+# RG-46 — Papers wallet: add a licence with an expiry → airplane mode → Papers → officer view with the originals note.
+# Needs: a signed-in rider; the camera/gallery permission (the flow picks from the gallery: put one image in it first).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-46
+---
+- launchApp
+- tapOn:
+    id: home-papers
+- assertVisible:
+    id: papers-empty
+- assertVisible: 'Carry the originals'
+- tapOn:
+    id: add-licence-me
+- tapOn:
+    id: paper-gallery
+# pick the first image in the system picker
+- tapOn:
+    point: '25%,25%'
+- tapOn:
+    id: paper-expiry
+- inputText: '2027-03-03'
+- hideKeyboard
+- tapOn:
+    id: paper-save
+- assertVisible: 'Saved on this phone only ✓'
+- assertVisible:
+    id: 'doc-expiry-.*'
+# no signal: the paper still opens, full screen, with the note pinned
+- setAirplaneMode: true
+- stopApp
+- launchApp
+- tapOn:
+    id: home-papers
+- tapOn:
+    id: papers-show-all
+- assertVisible:
+    id: officer-screen
+- assertVisible: 'A photo may not be accepted. Carry the originals.'
+- tapOn:
+    id: officer-close
+- setAirplaneMode: false

@@ -16,6 +16,7 @@ jest.mock('@/lib/kv', () => ({
 jest.mock('@/sim/sensors', () => ({ useCurrentLocation: () => mockLoc, locationHub: { snapshot: () => mockLoc } }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('expo-image-picker', () => ({}));
+jest.mock('@/features/documents/documentsStore', () => ({ storePhoto: async (u: string) => u }));
 jest.mock('../heading', () => ({ useHeading: () => 90 }));
 jest.mock('../reminder', () => ({ REMINDER_OPTIONS_MIN: [30, 60, 120], scheduleParkingReminder: jest.fn(async () => 'rid'), cancelParkingReminder: jest.fn(async () => {}) }));
 
