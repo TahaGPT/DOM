@@ -1,0 +1,1 @@
+{ "name": "@dom/poi-import", "private": true, "version": "0.1.0", "type": "module", "description": "F5.1 places import (OpenStreetMap via Overpass)" }

@@ -194,7 +194,7 @@
     "preRideTitle": "Pre-ride check",
     "preRideBody": "Route, bike check and RideMode launch arrive in Phase 2.",
     "nearbyTitle": "Nearby services",
-    "nearbyBody": "Petrol pumps, puncture shops, mechanics and hospitals arrive in Phase 5.",
+    "nearbyBody": "Petrol pumps, puncture shops, mechanics, chargers and hospitals near you.",
     "youTitle": "You",
     "youBody": "Your profile, garage and emergency contacts arrive in F1.3–F1.5.",
     "settings": "Settings",
@@ -910,8 +910,8 @@
     "regroupSent": "Regroup sent",
     "regroupCancelled": "Regroup cancelled",
     "statusSpoken": "Speed {{speed}} kilometres per hour, distance {{km}} kilometres.",
-    "quickFindNearestFuel": "Nearest petrol pump: {{name}}, {{dist}} km ahead on your route. Swipe up again to go.",
-    "quickFindNearestEv": "Nearest EV charger: {{name}}, {{dist}} km ahead on your route. Swipe up again to go.",
+    "quickFindNearestFuel": "Nearest petrol pump: {{name}}, {{dist}} km away. Swipe up again to go.",
+    "quickFindNearestEv": "Nearest EV charger: {{name}}, {{dist}} km away. Swipe up again to go.",
     "quickFindBanner": "{{name}} ({{dist}} km) — swipe up again to go",
     "quickFindNavigating": "Starting navigation to {{name}}.",
     "quickFindNone": "No nearby stations found.",
@@ -1662,5 +1662,82 @@
         "empty": "Nothing to send."
       }
     }
+  },
+  "places": {
+    "title": "Nearby",
+    "chips": {
+      "fuel": "Petrol",
+      "mechanic": "Mechanic",
+      "tyre": "Tyre / puncture",
+      "ev": "EV charger",
+      "hospital": "Hospital"
+    },
+    "names": {
+      "fuel": "Petrol pump",
+      "mechanic": "Mechanic",
+      "tyre": "Puncture / tyre shop",
+      "ev": "EV charger",
+      "hospital": "Hospital"
+    },
+    "radius": "Search radius",
+    "radiusOption": "{{n}} km",
+    "openNow": "Hide closed places",
+    "list": "List",
+    "map": "Map",
+    "view": "View",
+    "locationLine": "Near you · accuracy {{acc}} m",
+    "searching": "Finding where you are…",
+    "status": {
+      "open": "Open",
+      "openUntil": "Open · closes {{at}}",
+      "closed": "Closed",
+      "closedUntil": "Closed · opens {{at}}",
+      "unknown": "Hours unknown"
+    },
+    "direction": {
+      "N": "north",
+      "NE": "north-east",
+      "E": "east",
+      "SE": "south-east",
+      "S": "south",
+      "SW": "south-west",
+      "W": "west",
+      "NW": "north-west"
+    },
+    "distanceLine": "{{dist}} · {{dir}} · ~{{min}} min",
+    "source": "{{source}} · updated {{when}}",
+    "partner": "Partner",
+    "emergencyDept": "Emergency department",
+    "call": "Call",
+    "navigate": "Navigate",
+    "calling": "Opening dialer…",
+    "navigating": "Opening maps…",
+    "noMaps": "No maps app could open. Try again or copy the address.",
+    "noPhone": "No phone number listed",
+    "a11y": "{{name}}, {{dist}} {{dir}}, {{status}}. Actions: {{actions}}.",
+    "a11yActions": "call, navigate",
+    "a11yNavOnly": "navigate",
+    "offlineBanner": "Showing results saved {{ago}} ago",
+    "loadFailed": "Couldn't load places",
+    "retry": "Try again",
+    "noLocationTitle": "Turn on location to find places near you",
+    "noLocationBody": "DOM only uses your position to look up what's close.",
+    "openSettings": "Open settings",
+    "emptyTitle": "No {{what}} within {{km}} km",
+    "emptyBody": "Try a wider search, or ask your group.",
+    "widen": "Widen to {{km}} km",
+    "askGroup": "Ask your group",
+    "safety": "If you're not safe, call {{number}}.",
+    "attribution": "Map data © OpenStreetMap contributors (ODbL). Places from OpenStreetMap and Foursquare Open Source Places.",
+    "detail": {
+      "title": "Place",
+      "hours": "Hours",
+      "address": "Address",
+      "phone": "Phone",
+      "missing": "This place isn't available any more.",
+      "back": "Back to Nearby",
+      "unknownAddress": "No address listed"
+    },
+    "mapWebNote": "The map shows on the phone app. The list has the same places."
   }
 }

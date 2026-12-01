@@ -41,6 +41,7 @@ import {
   Clock,
   Eye,
   EyeOff,
+  Phone,
 } from 'lucide-react-native';
 import { useTheme } from '../theme';
 
@@ -78,6 +79,7 @@ export const ICONS = {
   clock: Clock,
   eye: Eye,
   eyeOff: EyeOff,
+  phone: Phone,
   chevron: ChevronRight,
   themeDark: Moon,
   themeLight: Sun,

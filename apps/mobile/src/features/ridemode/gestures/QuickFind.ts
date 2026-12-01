@@ -6,6 +6,8 @@
  * Timeout speaks "Cancelled" and clears pending state.
  */
 
+import { nearestPlaces } from '@/features/places/findNearest';
+
 export type PoiCategory = 'fuel' | 'ev';
 
 export type NearbyPoi = {
@@ -29,27 +31,10 @@ export type QuickFindDeps = {
 
 export const QUICK_FIND_WINDOW_MS = 5000;
 
-const SEED_POIS: Record<PoiCategory, NearbyPoi> = {
-  fuel: {
-    id: 'seed-pso-1',
-    name: 'PSO Petrol Pump',
-    category: 'fuel',
-    distanceKm: 2.3,
-    lat: 33.72148,
-    lng: 73.04329,
-  },
-  ev: {
-    id: 'seed-ev-1',
-    name: 'Shell Recharge EV',
-    category: 'ev',
-    distanceKm: 3.1,
-    lat: 33.729,
-    lng: 73.051,
-  },
-};
-
-export async function defaultPlacesNearby({ category }: { category: PoiCategory; limit: number }): Promise<NearbyPoi[]> {
-  return [SEED_POIS[category]];
+/** Real places from the places database (F5.2); falls back to the last saved results when offline. */
+export async function defaultPlacesNearby({ category, limit }: { category: PoiCategory; limit: number }): Promise<NearbyPoi[]> {
+  const places = await nearestPlaces(category, limit);
+  return places.map((p) => ({ id: p.id, name: p.name, category, distanceKm: (p.distanceM ?? 0) / 1000, lat: p.lat, lng: p.lng }));
 }
 
 export function createQuickFindController(deps: QuickFindDeps) {
