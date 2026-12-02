@@ -1,0 +1,52 @@
+# RG-31 — Follows & Revs: find a rider → Follow → their public ride is in the feed → Rev (count +1) → take it back → Block hides them.
+# Needs: a signed-in rider, plus a second account named "Bilal Biker" with at least one PUBLIC recorded ride.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-31
+---
+- launchApp
+- tapOn:
+    id: home-people
+- assertVisible:
+    id: people-screen
+- tapOn:
+    id: people-search
+- inputText: 'Bilal'
+- hideKeyboard
+- assertVisible:
+    id: people-results
+- tapOn:
+    id: 'follow-.*'
+- assertVisible: 'Following'
+# the followed rider's public ride is now in the feed (back to Home shows the newest three)
+- back
+- scrollUntilVisible:
+    element:
+      id: home-feed
+- assertVisible:
+    id: 'feed-card-.*'
+# Rev: the button and the count change at once, and the button says so in words
+- tapOn:
+    id: 'rev-.*'
+- assertVisible: 'Revved'
+- tapOn:
+    id: 'rev-.*'
+- assertVisible: 'Rev'
+# open the rider's page, then block: their rides disappear and the button offers Unblock
+- tapOn:
+    id: 'feed-name-.*'
+- assertVisible:
+    id: rider-screen
+- tapOn:
+    id: rider-block
+- assertVisible: 'You won''t see each other''s rides'
+- tapOn: 'Block'
+- assertVisible:
+    id: rider-unblock
+- assertNotVisible:
+    id: 'feed-card-.*'
+- tapOn:
+    id: rider-unblock
+- assertVisible:
+    id: rider-follow

@@ -20,6 +20,7 @@ import { AppText, Button, Card, StatusPill, useToast } from '@/design/components
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
+import { HomeFeed } from '@/features/social/HomeFeed';
 import { StopOfferBanner } from '@/features/safety/beacon/StopOfferBanner';
 import { useStopOffer } from '@/features/safety/beacon/useStopOffer';
 
@@ -226,6 +227,8 @@ export default function HomeTab() {
             <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
         </Card>
+
+        {signedInOnboarded ? <HomeFeed /> : null}
 
         {APP_ENV !== 'prod' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>
