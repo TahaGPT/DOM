@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, EmptyState, ErrorState, Skeleton } from '@/design/components';
@@ -10,6 +9,7 @@ import { Header } from '@/features/shell/Header';
 import { fetchPlace } from '@/features/places/api';
 import { PlaceCard } from '@/features/places/PlaceCard';
 import type { Place } from '@/features/places/types';
+import { GlassScreen } from '@/design/glass';
 
 export default function PlaceDetail() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -33,7 +33,7 @@ export default function PlaceDetail() {
 
   const shown = valid ? state : 'missing';
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="place-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="place-screen">
       <Header title={t('places.detail.title')} showBack />
       {shown === 'loading' && <View style={{ padding: space[4] }}><Skeleton height={180} /></View>}
       {shown === 'error' && <ErrorState message={t('places.loadFailed')} onRetry={() => { setState('loading'); setAttempt((n) => n + 1); }} />}
@@ -62,6 +62,6 @@ export default function PlaceDetail() {
           <AppText variant="caption" tone="text3">{t('places.attribution')}</AppText>
         </ScrollView>
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

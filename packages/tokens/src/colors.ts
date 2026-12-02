@@ -18,7 +18,7 @@
  * allowed to use is declared in pairs.ts and contrast-tested in both themes.
  */
 
-export type ColorValue = `#${string}` | `rgba(${string})`;
+export type ColorValue = `#${string}` | `rgba(${string})` | 'transparent';
 
 const dark = {
   // surfaces (true black for OLED battery on long rides)

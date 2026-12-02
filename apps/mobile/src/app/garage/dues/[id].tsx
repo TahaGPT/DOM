@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, StatusPill, TextField, useToast } from '@/design/components';
@@ -15,6 +14,7 @@ import { rescheduleReminders } from '@/features/documents/reminders';
 import { PORTALS, REGIONS_WITHOUT_LINKS } from '@/features/dues/officialPortals';
 import { addChallan, getDues, removeChallan, restoreChallan, setChallanPaid, setReminderIds, setTokenPaidUntil } from '@/features/dues/store';
 import { unpaid, unpaidTotal } from '@/features/dues/summary';
+import { GlassScreen } from '@/design/glass';
 
 export default function DuesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -70,7 +70,7 @@ export default function DuesScreen() {
     amt != null && date ? t('dues.challanLine', { number: n, amount: amt.toLocaleString(), date }) : date ? t('dues.challanLineNoAmount', { number: n, date }) : t('dues.challanLineBare', { number: n });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="dues-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="dues-screen">
       <Header title={`${t('dues.title')}${name ? ` · ${name}` : ''}`} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[8] }} keyboardShouldPersistTaps="handled">
         <Card style={{ gap: space[2] }}>
@@ -133,6 +133,6 @@ export default function DuesScreen() {
           <AppText variant="caption" tone="text2" testID="dues-no-links">{t('dues.noLinksYet', { regions: REGIONS_WITHOUT_LINKS.map((r) => t(`dues.regions.${r}`)).join(', ') })}</AppText>
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

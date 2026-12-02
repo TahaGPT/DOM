@@ -4,13 +4,13 @@
 import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Icon, type IconName } from '@/design/components';
 import { signOut } from '@/features/auth/authApi';
 import { useSession } from '@/features/auth/session';
 import { updateOnboardingDraft } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 const emblemDark = require('../../../../../assets/brand/emblem-1024.png');
 const emblemLight = require('../../../../../assets/brand/emblem-on-light-1024.png');
@@ -38,7 +38,7 @@ export default function OnboardingWelcome() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-welcome">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-welcome">
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[5] }}>
         <View style={{ alignItems: 'center', paddingTop: space[4], gap: space[3] }}>
           <Image
@@ -104,7 +104,7 @@ export default function OnboardingWelcome() {
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

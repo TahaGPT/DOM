@@ -16,7 +16,7 @@ import { Button, IconButton } from './Button';
 export type SheetProps = { visible: boolean; title: string; onClose: () => void; children: ReactNode; testID?: string };
 
 export function Sheet({ visible, title, onClose, children, testID }: SheetProps) {
-  const { colors: c, radius, space } = useTheme();
+  const { colors: c, radius, space, glass } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
@@ -25,7 +25,7 @@ export function Sheet({ visible, title, onClose, children, testID }: SheetProps)
       <View
         testID={testID}
         accessibilityViewIsModal
-        style={[styles.sheet, { backgroundColor: c.surface2, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }]}
+        style={[styles.sheet, { backgroundColor: glass?.active ? glass.solid : c.surface2, borderTopColor: glass?.active ? glass.highlight : undefined, borderTopWidth: glass?.active ? 1 : 0, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space[4] }]}
       >
         <View style={[styles.handle, { backgroundColor: c.borderStrong }]} accessible={false} />
         <View style={[styles.header, { paddingHorizontal: space[4] }]}>
@@ -59,14 +59,14 @@ export type DialogProps = {
 };
 
 export function Dialog({ visible, title, body, confirmLabel, cancelLabel, onConfirm, onCancel, destructive, testID, children }: DialogProps) {
-  const { colors: c, radius, space } = useTheme();
+  const { colors: c, radius, space, glass } = useTheme();
   if (__DEV__ && GENERIC_LABELS.test(confirmLabel.trim())) {
     console.warn(`[Dialog] "${confirmLabel}" is generic — name the effect (e.g. "Discard ride").`);
   }
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={[styles.center, { backgroundColor: c.scrim, padding: space[6] }]}>
-        <View testID={testID} accessibilityViewIsModal accessibilityRole="alert" style={[styles.dialog, { backgroundColor: c.surface2, borderRadius: radius.lg, padding: space[6], gap: space[3] }]}>
+        <View testID={testID} accessibilityViewIsModal accessibilityRole="alert" style={[styles.dialog, { backgroundColor: glass?.active ? glass.solid : c.surface2, borderTopColor: glass?.active ? glass.highlight : undefined, borderRadius: radius.lg, padding: space[6], gap: space[3] }]}>
           <AppText variant="h2" accessibilityRole="header">
             {title}
           </AppText>

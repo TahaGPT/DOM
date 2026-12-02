@@ -1,11 +1,11 @@
 /** Add emergency contact screen (F1.5): /settings/contacts/new */
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { ContactForm } from '@/features/contacts/ContactForm';
 import { useContacts } from '@/features/contacts/useContacts';
+import { GlassScreen } from '@/design/glass';
 
 export default function NewContactScreen() {
   const { t } = useTranslation();
@@ -14,7 +14,7 @@ export default function NewContactScreen() {
   const { add } = useContacts();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="new-contact-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="new-contact-screen">
       <Header title={t('contacts.addContact')} showBack />
       <ContactForm
         testID="new-contact-form"
@@ -26,7 +26,7 @@ export default function NewContactScreen() {
         }}
         onCancel={() => router.back()}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

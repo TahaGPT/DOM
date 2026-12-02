@@ -2,7 +2,6 @@
 import { useMemo, useRef } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { registerPushTokenForUser } from '@/lib/notifications';
@@ -26,6 +25,7 @@ import { atBottom, isEndSwipe, nearBottom } from '@/features/social/endSwipe';
 import { useRideCards } from '@/features/social/useRideCards';
 import { StopOfferBanner } from '@/features/safety/beacon/StopOfferBanner';
 import { useStopOffer } from '@/features/safety/beacon/useStopOffer';
+import { GlassScreen } from '@/design/glass';
 
 const emblemDark = require('../../../../../assets/brand/emblem-1024.png');
 const emblemLight = require('../../../../../assets/brand/emblem-on-light-1024.png');
@@ -73,7 +73,7 @@ export default function HomeTab() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="home-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="home-screen">
       <Header title={t('tabs.home')} />
       <ScrollView
         contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}
@@ -261,6 +261,6 @@ export default function HomeTab() {
 
         {signedInOnboarded ? <HomeFeed feed={feed} /> : null}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

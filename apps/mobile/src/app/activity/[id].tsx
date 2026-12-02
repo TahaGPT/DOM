@@ -12,7 +12,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { hasPro } from '@/lib/plan';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, HudNumber, useToast } from '@/design/components';
@@ -23,6 +22,7 @@ import { Header } from '@/features/shell/Header';
 import { fetchActivity, deleteActivity, type ActivityRecord } from '@/features/activity/api';
 import { formatDuration } from '@/features/activity/totals';
 import { generateGpx } from '@/features/activity/gpx';
+import { GlassScreen } from '@/design/glass';
 
 export default function ActivityDetailScreen() {
   const { t } = useTranslation('common');
@@ -76,12 +76,12 @@ export default function ActivityDetailScreen() {
 
   if (loading || !activity) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('history.title')} onBack={() => router.back()} />
         <View style={styles.centre}>
           <AppText variant="body" tone="text2">{t('common.loading')}</AppText>
         </View>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -90,7 +90,7 @@ export default function ActivityDetailScreen() {
   const distanceKm = activity.distanceM / 1000;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="activity-detail">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="activity-detail">
       <Header
         title={activity.title ?? t('history.title')}
         onBack={() => router.back()}
@@ -147,7 +147,7 @@ export default function ActivityDetailScreen() {
         onCancel={() => setDeleteVisible(false)}
         testID="delete-dialog"
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

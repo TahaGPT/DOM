@@ -5,7 +5,6 @@
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
@@ -13,6 +12,7 @@ import { PreRideSheet } from '@/features/ride/PreRideSheet';
 import { useRideStore } from '@/features/ride/rideStore';
 import { startLocationTask } from '@/features/ride/locationTask';
 import type { RideMode } from '@/features/ride/rideStorage';
+import { GlassScreen } from '@/design/glass';
 
 export default function PreRideScreen() {
   const { t } = useTranslation('common');
@@ -36,7 +36,7 @@ export default function PreRideScreen() {
   }, []);
 
   return (
-    <SafeAreaView
+    <GlassScreen
       style={{ flex: 1, backgroundColor: c.bg }}
       edges={['top']}
       testID="pre-ride-screen"
@@ -45,6 +45,6 @@ export default function PreRideScreen() {
       <View style={{ flex: 1 }}>
         <PreRideSheet visible onStart={handleStart} onClose={handleClose} />
       </View>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

@@ -1,0 +1,11 @@
+{
+  "file": "glass-bg-dark.jpg",
+  "width": 1080,
+  "height": 2340,
+  "peakLuminanceLimit": 0.045,
+  "peakLuminance": 0.04183,
+  "peakColor": "#632806",
+  "meanLuminance": 0.01742,
+  "bytes": 58018,
+  "source": "generated (glass-bg.mjs)"
+}

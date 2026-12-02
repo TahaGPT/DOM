@@ -1,12 +1,12 @@
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { useBikes } from '@/features/garage/useBikes';
 import { ChatScreen } from '@/features/ai/ChatScreen';
+import { GlassScreen } from '@/design/glass';
 
 export default function AiScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,7 +15,7 @@ export default function AiScreen() {
   const { bikes } = useBikes();
   const bike = bikes.find((b) => b.id === id);
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="ai-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="ai-screen">
       <Header title={t('ai.title')} showBack />
       {bike ? (
         <ChatScreen bike={bike} locale={i18n.language === 'ur' ? 'ur' : 'en'} />
@@ -24,6 +24,6 @@ export default function AiScreen() {
           <AppText variant="body" tone="text2">{t('garage.bikeNotFound')}</AppText>
         </View>
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

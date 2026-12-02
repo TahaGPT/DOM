@@ -1,7 +1,6 @@
 /** Notifications inbox (F1.6): lists received notifications with read/unread status and tap routing. */
 import { FlatList, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { Button, Card, EmptyState, ListItem, StatusPill } from '@/design/components';
@@ -12,6 +11,7 @@ import {
   markNotificationRead,
   useNotificationsStore,
 } from '@/features/notifications/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function NotificationsScreen() {
   const { t } = useTranslation();
@@ -20,7 +20,7 @@ export default function NotificationsScreen() {
   const unreadCount = items.filter((i) => !i.read).length;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="notifications-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="notifications-screen">
       <Header title={t('notifications.title')} showBack hideNotifications />
       {items.length === 0 ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -67,7 +67,7 @@ export default function NotificationsScreen() {
           )}
         />
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

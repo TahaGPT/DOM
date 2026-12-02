@@ -1,7 +1,6 @@
 /** More stats (F6.3): all-time totals, what the bike costs, and CSV export. Costs come from this phone's fuel and service log. */
 import { useMemo } from 'react';
 import { ScrollView, Share, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, useToast } from '@/design/components';
@@ -13,6 +12,7 @@ import { BarChart } from '@/features/stats/BarChart';
 import { fuelCostPerKm, maintenanceCsv, monthlySpend } from '@/features/stats/costs';
 import { hours, km, periodTotals, ridesCsv } from '@/features/stats/rideStats';
 import { useRideActivities } from '@/features/stats/useRideStats';
+import { GlassScreen } from '@/design/glass';
 
 export default function StatsScreen() {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ export default function StatsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="stats-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="stats-screen">
       <Header title={t('stats.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[8] }}>
         <Card style={{ gap: space[2] }}>
@@ -71,6 +71,6 @@ export default function StatsScreen() {
           <Button testID="export-bike" label={t('stats.exportBike')} variant="secondary" fullWidth onPress={() => void share(maintenanceCsv(book.records, book.fills), book.records.length + book.fills.length === 0)} />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

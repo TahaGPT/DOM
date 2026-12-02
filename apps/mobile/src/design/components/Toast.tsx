@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void }) {
-  const { colors: c, radius, space, target } = useTheme();
+  const { colors: c, radius, space, target, glass } = useTheme();
   const insets = useSafeAreaInsets();
   const icon = toast.tone === 'success' ? 'check' : toast.tone === 'error' ? 'alert' : 'info';
   const iconColor = toast.tone === 'success' ? c.okInk : toast.tone === 'error' ? c.sosInk : c.infoInk;
@@ -84,7 +84,7 @@ function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void })
       accessibilityLiveRegion="polite"
       style={[
         styles.wrap,
-        { bottom: insets.bottom + space[4], left: space[4], right: space[4], backgroundColor: c.surface3, borderRadius: radius.md, borderColor: c.borderStrong },
+        { bottom: insets.bottom + space[4], left: space[4], right: space[4], backgroundColor: glass?.active ? glass.solid : c.surface3, borderRadius: radius.md, borderColor: c.borderStrong },
       ]}
     >
       <Icon name={icon} color={iconColor} size={20} />

@@ -1,5 +1,4 @@
 /** Edit emergency contact screen (F1.5): /settings/contacts/[id] */
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
@@ -7,6 +6,7 @@ import { AppText } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { ContactForm } from '@/features/contacts/ContactForm';
 import { useContacts } from '@/features/contacts/useContacts';
+import { GlassScreen } from '@/design/glass';
 
 export default function EditContactScreen() {
   const { t } = useTranslation();
@@ -18,17 +18,17 @@ export default function EditContactScreen() {
 
   if (!contact) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-contact-screen">
+      <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-contact-screen">
         <Header title={t('contacts.editContact')} showBack />
         <AppText variant="body" tone="text2" style={{ padding: space[4] }}>
           {t('contacts.notFound')}
         </AppText>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-contact-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-contact-screen">
       <Header title={t('contacts.editContact')} showBack />
       <ContactForm
         testID="edit-contact-form"
@@ -46,7 +46,7 @@ export default function EditContactScreen() {
         }}
         onCancel={() => router.back()}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

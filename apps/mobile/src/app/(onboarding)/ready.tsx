@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, ListItem, StatusPill, useToast } from '@/design/components';
@@ -14,6 +13,7 @@ import { useSession } from '@/features/auth/session';
 import { completeOnboarding } from '@/features/onboarding/api';
 import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
 import { updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingReadyScreen() {
   const { t } = useTranslation();
@@ -71,7 +71,7 @@ export default function OnboardingReadyScreen() {
   const notifOk = notifStatus === 'granted';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-ready">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-ready">
       <OnboardingHeader step={7} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -154,7 +154,7 @@ export default function OnboardingReadyScreen() {
           onPress={() => void handleFinish()}
         />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

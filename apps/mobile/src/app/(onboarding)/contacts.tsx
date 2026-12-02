@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as Contacts from 'expo-contacts';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, IconButton, ListItem, TextField } from '@/design/components';
@@ -19,6 +18,7 @@ import {
   updateOnboardingDraft,
   useOnboardingStore,
 } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingContacts() {
   const { t } = useTranslation();
@@ -105,7 +105,7 @@ export default function OnboardingContacts() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-contacts">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-contacts">
       <OnboardingHeader step={3} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -223,7 +223,7 @@ export default function OnboardingContacts() {
           goNext(true);
         }}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

@@ -32,6 +32,17 @@ const parsePref = (v: string | null): ThemePreference => (v === 'sun' || v === '
 
 type Transition = { to: ThemeName; x: number; y: number; id: number };
 
+/** Glass state for the current screen (design/glass.tsx). Inactive means: solid surfaces exactly as before. */
+export type GlassState = {
+  active: boolean;
+  /** the light on a panel's top rim (transparent when inactive) */
+  highlight: string;
+  /** a near-opaque panel fill for sheets, dialogs and bars that float over moving content (the plain surface when inactive) */
+  solid: string;
+  /** blur strength for the few large bars and sheets that use real blur; 0 = none */
+  blur: number;
+};
+
 export type ThemeValue = {
   name: ThemeName;
   preference: ThemePreference;
@@ -48,9 +59,10 @@ export type ThemeValue = {
   setRideSun: (on: boolean) => void;
   /** internal: the running reveal, rendered by ThemeRoot */
   transition: Transition | null;
+  glass: GlassState;
 };
 
-const ThemeContext = createContext<ThemeValue | null>(null);
+export const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children, initial }: { children: ReactNode; initial?: ThemePreference }) {
   const [preference, setPref] = useState<ThemePreference>(() => initial ?? parsePref(kv.get(THEME_KEY)));
@@ -85,7 +97,7 @@ export function ThemeProvider({ children, initial }: { children: ReactNode; init
   );
 
   const value = useMemo<ThemeValue>(
-    () => ({ name, preference, colors: colors[name], text: textStyles, space, target, radius, motion, setPreference, toggleTheme, setRideSun, transition }),
+    () => ({ name, preference, colors: colors[name], text: textStyles, space, target, radius, motion, setPreference, toggleTheme, setRideSun, transition, glass: { active: false, highlight: 'transparent', solid: colors[name].surface, blur: 0 } }),
     [name, preference, setPreference, toggleTheme, transition],
   );
 

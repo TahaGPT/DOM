@@ -2,12 +2,12 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { EmptyState, ErrorState, Skeleton } from '@/design/components';
 import { getEventByCode } from '@/features/events/api';
 import { Header } from '@/features/shell/Header';
+import { GlassScreen } from '@/design/glass';
 
 export default function EventByCodeScreen() {
   const { code } = useLocalSearchParams<{ code?: string }>();
@@ -35,7 +35,7 @@ export default function EventByCodeScreen() {
   }, [clean, valid, attempt]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="event-by-code-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="event-by-code-screen">
       <Header title={t('event.byCodeTitle')} showBack />
       {state === 'loading' && (
         <View style={{ padding: space[4], gap: space[3] }}>
@@ -48,6 +48,6 @@ export default function EventByCodeScreen() {
           <EmptyState icon="alert" title={t('event.missingTitle')} body={t('event.missingBody')} actionLabel={t('event.goToRides')} onAction={() => router.replace('/(tabs)/rides')} />
         </View>
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

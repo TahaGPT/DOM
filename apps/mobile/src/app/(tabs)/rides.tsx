@@ -14,7 +14,6 @@
 import { useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Card, EmptyState, Icon, SegmentedControl } from '@/design/components';
@@ -24,6 +23,7 @@ import { useRideHistory } from '@/features/activity/useRideHistory';
 import { formatDuration } from '@/features/activity/totals';
 import type { MonthGroup, WeekGroup } from '@/features/activity/totals';
 import type { LocalActivitySummary } from '@/features/ride/rideStorage';
+import { GlassScreen } from '@/design/glass';
 
 function HistoryView() {
   const { t } = useTranslation('common');
@@ -150,7 +150,7 @@ export default function RidesTab() {
   const { colors: c, space } = useTheme();
   const [tab, setTab] = useState<'group' | 'history'>('group');
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
       <Header title={t('events.tabTitle')} />
       <View style={{ paddingHorizontal: space[3], paddingTop: space[3] }}>
         <SegmentedControl<'group' | 'history'>
@@ -165,6 +165,6 @@ export default function RidesTab() {
         />
       </View>
       {tab === 'group' ? <GroupRides /> : <HistoryView />}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

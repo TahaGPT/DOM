@@ -5,7 +5,6 @@
  */
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import {
@@ -25,6 +24,7 @@ import {
   type ActionId,
 } from '@/features/ridemode/gestures/actions';
 import type { GestureId, SensitivityMode } from '@/features/ridemode/gestures/thresholds';
+import { GlassScreen } from '@/design/glass';
 
 const GESTURE_IDS: readonly GestureId[] = ['doubleTap', 'swipeUp', 'swipeDown', 'swipeLeft', 'swipeRight'];
 const ACTION_IDS: readonly ActionId[] = ['speakStatus', 'quickFind', 'regroup', 'panelPrev', 'panelNext'];
@@ -48,7 +48,7 @@ export default function GestureSettingsScreen() {
   } = useGestureSettings();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="gesture-settings-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="gesture-settings-screen">
       <Header title={t('gestures.settings.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[12] }}>
         <SectionHeader title={t('gestures.settings.sensitivityTitle')} />
@@ -152,7 +152,7 @@ export default function GestureSettingsScreen() {
           testID="replay-tutorial-btn"
         />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

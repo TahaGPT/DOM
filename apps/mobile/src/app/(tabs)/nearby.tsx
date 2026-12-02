@@ -5,7 +5,6 @@
 import { useMemo, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Chip, EmptyState, SegmentedControl, Skeleton, StatusPill, SwitchRow } from '@/design/components';
@@ -18,6 +17,7 @@ import { placeStatus } from '@/features/places/status';
 import { savedAgo } from '@/features/places/cache';
 import { PLACE_CATEGORIES, RADII_KM, type PlaceCategory, type RadiusKm } from '@/features/places/types';
 import { usePlacesNearby } from '@/features/places/usePlacesNearby';
+import { GlassScreen } from '@/design/glass';
 
 const isCategory = (v: unknown): v is PlaceCategory => typeof v === 'string' && (PLACE_CATEGORIES as string[]).includes(v);
 
@@ -46,7 +46,7 @@ export default function NearbyTab() {
   const what = t(`places.names.${category}`);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="nearby-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="nearby-screen">
       <Header title={t('places.title')} />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }}>
         <AppText variant="caption" tone="text2" testID="nearby-location">
@@ -120,6 +120,6 @@ export default function NearbyTab() {
         <Button testID="add-spot" label={t('places.addSpot')} variant="secondary" icon="add" fullWidth onPress={() => router.push(`/place/add?category=${category}`)} />
         <AppText variant="caption" tone="text3" testID="attribution">{t('places.attribution')}</AppText>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

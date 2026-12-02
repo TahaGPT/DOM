@@ -14,6 +14,7 @@ export type { TextStyleToken, TextStyleName, FontFamilyToken } from './typograph
 export { space, target, radius, glow, motion, reducedMotion } from './layout.ts';
 export type { SpaceStep } from './layout.ts';
 export { themeVars, tailwindPreset } from './tailwind.ts';
+export { GLASS_BACKDROP, glassOverrides, glassExtras, glassColors } from './glass.ts';
 
 import { colors, type ThemeName } from './colors.ts';
 import { textStyles } from './typography.ts';

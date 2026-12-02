@@ -2541,5 +2541,9 @@
       "10": "November",
       "11": "December"
     }
+  },
+  "glass": {
+    "label": "Glass background",
+    "help": "A soft blurred picture behind frosted panels, in the dark theme. It is always off in Sun mode, RideMode and SOS screens, where solid contrast matters most. Turn it off to save a little battery or for the plainest look."
   }
 }

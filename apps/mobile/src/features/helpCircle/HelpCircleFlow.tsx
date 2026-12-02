@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import * as SMS from 'expo-sms';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
   AppText,
@@ -37,6 +36,7 @@ import {
 } from './useHelpRequest';
 import { PROBLEM_ICONS, type HelpProblem } from './problemToCategory';
 import { statusLabel } from './statusLadder';
+import { GlassScreen } from '@/design/glass';
 
 const PROBLEMS: HelpProblem[] = ['puncture', 'fuel', 'wont_start', 'battery', 'lost', 'other'];
 
@@ -84,7 +84,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
   if (phase === 'selectPeople') {
     const hasContacts = contacts.length > 0;
     return (
-      <SafeAreaView
+      <GlassScreen
         testID="help-circle-screen"
         style={{ flex: 1, backgroundColor: c.bg }}
         edges={['top']}
@@ -146,14 +146,14 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
             </>
           )}
         </ScrollView>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
   // ── Screen 2: What happened? ───────────────────────────────────────────────
   if (phase === 'selectProblem') {
     return (
-      <SafeAreaView
+      <GlassScreen
         testID="problem-screen"
         style={{ flex: 1, backgroundColor: c.bg }}
         edges={['top']}
@@ -172,7 +172,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
             />
           ))}
         </ScrollView>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -184,7 +184,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
       .join(t('common.listSep', ' and '));
 
     return (
-      <SafeAreaView
+      <GlassScreen
         testID="countdown-screen"
         style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}
         edges={['top']}
@@ -233,7 +233,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
           onPress={cancelCountdown}
           style={{ marginTop: space[6] }}
         />
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -244,7 +244,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
     const singleContact = sentContacts.length === 1 ? sentContacts[0] : undefined;
 
     return (
-      <SafeAreaView
+      <GlassScreen
         testID="sent-screen"
         style={{ flex: 1, backgroundColor: c.bg }}
         edges={['top']}
@@ -334,13 +334,13 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
             />
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
   // ── Screen 5: Closed / Back on the road ───────────────────────────────────
   return (
-    <SafeAreaView
+    <GlassScreen
       testID="closed-screen"
       style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: space[6] }}
       edges={['top']}
@@ -359,7 +359,7 @@ export function HelpCircleFlow({ initialProblem, deps }: HelpCircleFlowProps) {
         style={{ marginTop: space[6] }}
         onPress={() => router.replace('/(tabs)' as never)}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

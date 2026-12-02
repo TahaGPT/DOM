@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { kmPerLitre } from '@dom/engine/maintenance';
 import { useTheme } from '@/design/theme';
@@ -14,6 +13,7 @@ import { addFill, deleteFill } from '@/features/maintenance/api';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
 import { correctOdometer } from '@/features/maintenance/odometer';
 import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
+import { GlassScreen } from '@/design/glass';
 
 const num = (s: string): number | null => (s.trim() === '' || Number.isNaN(Number(s)) ? null : Number(s));
 
@@ -59,7 +59,7 @@ export default function FuelLog() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="fuel-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="fuel-screen">
       <Header title={t('maintenance.fuel.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }} keyboardShouldPersistTaps="handled">
         <Card variant="glow">
@@ -83,6 +83,6 @@ export default function FuelLog() {
           </View>
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

@@ -5,7 +5,6 @@
  */
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { emergencyNumber } from '@/lib/env';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Chip, HudNumber, SectionHeader, SegmentedControl, StatusPill, SwitchRow, useToast } from '@/design/components';
@@ -15,6 +14,7 @@ import { GPS_FIXTURE_NAMES, SENSOR_FIXTURE_NAMES } from './devLinks';
 import { DEV_TEXT as T, FIXTURE_LABELS } from './devText';
 import { useCurrentLocation, useCurrentMotion } from './sensors';
 import { useSim } from './simStore';
+import { GlassScreen } from '@/design/glass';
 
 const SPEEDS = ['1', '5', '10', '20'] as const;
 const BOT_COUNTS = ['0', '2', '4', '6'] as const;
@@ -30,7 +30,7 @@ export function DevMenu() {
   const emergency = emergencyNumber('rescue');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="sim-menu">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="sim-menu">
       <ScrollView contentContainerStyle={styles.content}>
         <AppText variant="h1" accessibilityRole="header">
           {T.title}
@@ -191,7 +191,7 @@ export function DevMenu() {
           {'dom://dev/sim?gps=city-commute&speed=10\ndom://dev/crash?trace=simulated-lowside\ndom://dev/bots?n=4&route=isb-murree\ndom://dev/bot/2/fall-behind?m=1500\ndom://dev/reset'}
         </AppText>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

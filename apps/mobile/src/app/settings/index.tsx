@@ -2,27 +2,29 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Dialog, Icon, ListItem, SectionHeader, ThemeToggle, useToast } from '@/design/components';
+import { AppText, Button, Card, Dialog, Icon, ListItem, SectionHeader, SwitchRow, ThemeToggle, useToast } from '@/design/components';
 import { deleteAccount, signOut } from '@/features/auth/authApi';
 import { maskE164 } from '@/features/auth/phone';
 import { useSession } from '@/features/auth/session';
 import { Header } from '@/features/shell/Header';
+import { GlassScreen, useGlassPref } from '@/design/glass';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { colors: c, space } = useTheme();
   const toast = useToast();
+  const glassOn = useGlassPref((g) => g.enabled);
+  const setGlass = useGlassPref((g) => g.set);
   const phone = useSession((s) => s.phone);
   const email = useSession((s) => s.email);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="settings-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="settings-screen">
       <Header title={t('shell.settings')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[12] }}>
         <SectionHeader title={t('shell.appearanceSection')} />
@@ -31,6 +33,10 @@ export default function SettingsScreen() {
             <AppText variant="body">{t('theme.label')}</AppText>
             <ThemeToggle />
           </View>
+        </Card>
+        <Card style={{ gap: space[2] }}>
+          <SwitchRow testID="settings-glass" label={t('glass.label')} value={glassOn} onChange={setGlass} />
+          <AppText variant="caption" tone="text2">{t('glass.help')}</AppText>
         </Card>
         <Card>
           <ListItem
@@ -120,7 +126,7 @@ export default function SettingsScreen() {
           }
         }}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

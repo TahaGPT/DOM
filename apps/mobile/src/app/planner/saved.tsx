@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, EmptyState, SectionHeader, StatusPill, UNDO_TOAST_MS, useToast } from '@/design/components';
@@ -11,6 +10,7 @@ import { formatDuration, formatKm } from '@/features/events/routing';
 import { deletePack, formatBytes, listPacks, loadPack, packAgeDays, packIsStale, restorePack } from '@/features/planner/offlinePacks';
 import { sendToPlanner } from '@/features/planner/inbox';
 import { deleteRoute, listRoutes, restoreRoute } from '@/features/planner/savedRoutes';
+import { GlassScreen } from '@/design/glass';
 
 export default function SavedScreen() {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ export default function SavedScreen() {
   const refresh = () => { setRoutes(listRoutes()); setPacks(listPacks()); };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="saved-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="saved-screen">
       <Header title={t('planner.savedTitle')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         <AppText variant="caption" tone="text2">{t('planner.phoneOnly')}</AppText>
@@ -61,6 +61,6 @@ export default function SavedScreen() {
           </Card>
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

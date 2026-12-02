@@ -9,7 +9,6 @@
  */
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-native-qrcode-svg';
@@ -42,6 +41,7 @@ import {
   type RescueTagConfig,
   type RescueTagScan,
 } from './rescueTagStore';
+import { GlassScreen } from '@/design/glass';
 
 export function RescueTagSettings() {
   const { t } = useTranslation();
@@ -159,7 +159,7 @@ export function RescueTagSettings() {
     : t('rescueTag.noScans');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rescue-tag-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rescue-tag-screen">
       <Header title={t('rescueTag.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         {!contactsLoading && contacts.length === 0 ? (
@@ -417,7 +417,7 @@ export function RescueTagSettings() {
         onConfirm={handleConfirmRevoke}
         onCancel={() => setConfirmRevoke(false)}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

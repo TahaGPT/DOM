@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Share, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, SectionHeader, SegmentedControl, TextField, blockedBy, useToast } from '@/design/components';
@@ -24,6 +23,7 @@ import { fetchPoisInBox } from '@/features/planner/api';
 import { pointsOfSaved, saveRoute } from '@/features/planner/savedRoutes';
 import { resample } from '@/features/planner/geo';
 import { takeForPlanner } from '@/features/planner/inbox';
+import { GlassScreen } from '@/design/glass';
 
 
 const newId = () => `r${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -117,7 +117,7 @@ export default function PlannerScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="planner-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="planner-screen">
       <Header title={t('planner.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }} keyboardShouldPersistTaps="handled">
         <AppText variant="body" tone="text2">{t('planner.intro')}</AppText>
@@ -185,6 +185,6 @@ export default function PlannerScreen() {
 
         <Button testID="planner-open-saved" label={t('planner.openSaved')} icon="route" variant="ghost" fullWidth onPress={() => router.push('/planner/saved')} />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

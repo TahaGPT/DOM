@@ -1,5 +1,4 @@
 /** Edit bike screen (F1.4): /garage/[id] */
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
@@ -9,6 +8,7 @@ import { useBikes } from '@/features/garage/useBikes';
 import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
 import { AppText } from '@/design/components';
 import type { BikeFormValues } from '@/features/garage/validation';
+import { GlassScreen } from '@/design/glass';
 
 export default function EditBikeScreen() {
   const { t } = useTranslation();
@@ -21,10 +21,10 @@ export default function EditBikeScreen() {
 
   if (!bike) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('garage.editBike')} showBack />
         <AppText variant="body" tone="text2" style={{ padding: 16 }}>{t('garage.bikeNotFound')}</AppText>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -43,7 +43,7 @@ export default function EditBikeScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-bike-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="edit-bike-screen">
       <Header title={t('garage.editBike')} />
       <BikeForm
         testID="edit-bike-form"
@@ -56,7 +56,7 @@ export default function EditBikeScreen() {
         }}
         onCancel={() => router.back()}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

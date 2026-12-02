@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { haversineMeters } from '@dom/engine/geo';
 import { useTheme } from '@/design/theme';
@@ -23,6 +22,7 @@ import { roleBadge } from '@/features/events/LobbyView';
 import { formatKm } from '@/features/events/routing';
 import type { EventRecord } from '@/features/events/types';
 import { Header } from '@/features/shell/Header';
+import { GlassScreen } from '@/design/glass';
 
 const REFRESH_MS = 15_000;
 
@@ -87,7 +87,7 @@ export default function ConvoyScreen() {
   const checkedIn = riders.filter((r) => r.checkedInAt).length;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="convoy-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="convoy-screen">
       <Header title={t('convoy.title')} showBack />
       {shown === 'loading' && <View style={{ padding: space[4], gap: space[3] }}><Skeleton height={200} /></View>}
       {shown === 'error' && <ErrorState message={t('events.manage.loadFailed')} onRetry={() => { setState('loading'); setAttempt((n) => n + 1); }} />}
@@ -138,6 +138,6 @@ export default function ConvoyScreen() {
           )}
         </ScrollView>
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

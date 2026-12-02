@@ -22,7 +22,7 @@ export type CardProps = {
 };
 
 export function Card({ children, variant = 'default', onPress, accessibilityLabel, accessibilityHint, testID, style }: CardProps) {
-  const { name, colors: c, radius, space } = useTheme();
+  const { name, colors: c, radius, space, glass } = useTheme();
   const g = variant === 'glow' ? glow(name) : glow(name, 'none');
   const base: ViewStyle = {
     backgroundColor: variant === 'raised' ? c.surface2 : c.surface,
@@ -30,6 +30,8 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
     padding: space[4],
     borderWidth: 1,
     borderColor: variant === 'glow' ? c.brand : c.border,
+    // the light catching the top rim of a glass panel
+    ...(glass?.active && variant !== 'glow' ? { borderTopColor: glass.highlight } : {}),
     shadowColor: g.shadowColor,
     shadowOpacity: g.shadowOpacity,
     shadowRadius: g.shadowRadius,

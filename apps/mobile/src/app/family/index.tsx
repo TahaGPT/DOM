@@ -1,7 +1,6 @@
 /** Family Beacon (F7.7): start one, see the live one, and the history. Everyday peace of mind; never an SOS. */
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, SectionHeader, useToast } from '@/design/components';
@@ -11,6 +10,7 @@ import { StartBeacon } from '@/features/family/StartBeacon';
 import { clearHistory, history } from '@/features/family/api';
 import { useBeacon } from '@/features/family/store';
 import type { BeaconHistoryItem } from '@/features/family/types';
+import { GlassScreen } from '@/design/glass';
 
 export default function FamilyScreen() {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export default function FamilyScreen() {
   const past = items.filter((i) => i.arrivedAt || i.stoppedAt || Date.parse(i.expiresAt) <= now);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="family-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="family-screen">
       <Header title={t('family.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         {active ? <ActiveBeaconCard /> : <StartBeacon />}
@@ -51,6 +51,6 @@ export default function FamilyScreen() {
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

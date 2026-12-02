@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Avatar, Button, TextField } from '@/design/components';
@@ -13,6 +12,7 @@ import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
 import { useSession } from '@/features/auth/session';
 import { formatNational, nationalDigits, parsePkMobile } from '@/features/auth/phone';
 import { updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingProfile() {
   const { t } = useTranslation();
@@ -70,7 +70,7 @@ export default function OnboardingProfile() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-profile">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-profile">
       <OnboardingHeader step={1} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -151,7 +151,7 @@ export default function OnboardingProfile() {
           onPress={handleContinue}
         />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

@@ -6,7 +6,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Card, Chip, SectionHeader, StatusPill } from '@/design/components';
@@ -16,6 +15,7 @@ import { bestKnownLocation } from '@/features/safety/incidentContext';
 import { haversineM } from '@/features/planner/geo';
 import { emergencyNumber } from '@/lib/env';
 import { EMERGENCY_SERVICES, formatBytes, loadPack, packAgeDays, packIsStale, PACK_CATEGORIES } from '@/features/planner/offlinePacks';
+import { GlassScreen } from '@/design/glass';
 
 export default function PackScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,7 +33,7 @@ export default function PackScreen() {
   }, [pack, category, here]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="pack-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="pack-screen">
       <Header title={pack?.meta.name ?? t('planner.packsTitle')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         {!pack ? <AppText variant="body" testID="pack-missing">{t('planner.packMissing')}</AppText> : (
@@ -65,6 +65,6 @@ export default function PackScreen() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

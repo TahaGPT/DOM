@@ -7,11 +7,11 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText, Button, Card, Icon } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { speak } from '@/features/voice/tts';
+import { GlassScreen } from '@/design/glass';
 
 export type RiderDownScreenProps = {
   incidentId: string;
@@ -101,7 +101,7 @@ export function RiderDownScreen({
   };
 
   return (
-    <SafeAreaView
+    <GlassScreen
       style={{ flex: 1, backgroundColor: c.bg }}
       edges={['top', 'bottom']}
       testID="rider-down-screen"
@@ -204,7 +204,7 @@ export function RiderDownScreen({
           <Button label={t('common.cancel')} variant="ghost" fullWidth onPress={onDismiss} />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

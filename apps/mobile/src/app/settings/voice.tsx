@@ -4,7 +4,6 @@
  * panel name announcements, and convoy gap alert scope.
  */
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { useVoiceSettings, type GapAlertScope } from '@/features/voice/settingsStore';
+import { GlassScreen } from '@/design/glass';
 
 export default function VoiceSettingsScreen() {
   const { t } = useTranslation('common');
@@ -36,7 +36,7 @@ export default function VoiceSettingsScreen() {
   const rateKey = rate <= 0.85 ? 'slow' : rate >= 1.15 ? 'fast' : 'normal';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="voice-settings-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="voice-settings-screen">
       <Header title={t('voice.settings.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[12] }}>
         <SectionHeader title={t('voice.settings.general')} />
@@ -105,7 +105,7 @@ export default function VoiceSettingsScreen() {
           </View>
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

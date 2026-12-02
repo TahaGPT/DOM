@@ -2,12 +2,12 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { I18nManager, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, IconButton } from '@/design/components';
 import type { AuthErrorKind } from './authApi';
+import { GlassScreen } from '@/design/glass';
 
 export function errorText(t: TFunction, kind: AuthErrorKind) {
   return t(`auth.errors.${kind === 'badCode' ? 'generic' : kind}`);
@@ -17,7 +17,7 @@ export function AuthFrame({ title, body, children, footer, testID }: { title: st
   const { t } = useTranslation();
   const { colors: c, space } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID={testID}>
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID={testID}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ paddingHorizontal: space[2], paddingTop: space[2] }}>
           <IconButton
@@ -41,7 +41,7 @@ export function AuthFrame({ title, body, children, footer, testID }: { title: st
         </ScrollView>
         {footer ? <View style={{ padding: space[6], paddingTop: space[2], gap: space[3] }}>{footer}</View> : null}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

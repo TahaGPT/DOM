@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Avatar, Button, Card, EmptyState, ListItem, PressableX, SectionHeader, TextField } from '@/design/components';
@@ -12,6 +11,7 @@ import { FollowButton } from '@/features/social/FollowButton';
 import { findRiders, socialActivity, suggestedRiders } from '@/features/social/api';
 import { useRideCards } from '@/features/social/useRideCards';
 import type { RiderSummary, SocialEvent } from '@/features/social/types';
+import { GlassScreen } from '@/design/glass';
 
 export default function PeopleScreen() {
   const { t } = useTranslation();
@@ -108,7 +108,7 @@ export default function PeopleScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="people-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="people-screen">
       <Header title={t('social.peopleTitle')} showBack />
       <FlatList
         data={found === null ? cards : []}
@@ -127,6 +127,6 @@ export default function PeopleScreen() {
         }
         ListFooterComponent={failed && cards.length > 0 ? <Button label={t('social.tryAgain')} variant="secondary" onPress={refresh} /> : undefined}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

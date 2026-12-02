@@ -3,11 +3,11 @@
  * Uses the shared GestureTutorial component with interactive practice cards.
  */
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/design/theme';
 import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
 import { updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
 import { GestureTutorial } from '@/features/ridemode/gestures/Tutorial';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingTutorialScreen() {
   const { colors: c } = useTheme();
@@ -23,7 +23,7 @@ export default function OnboardingTutorialScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-tutorial">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-tutorial">
       <OnboardingHeader step={6} onBack={handleBack} />
       <GestureTutorial
         initialPracticed={draft.practicedGestures}
@@ -31,6 +31,6 @@ export default function OnboardingTutorialScreen() {
         onFinish={goReady}
         onSkip={goReady}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

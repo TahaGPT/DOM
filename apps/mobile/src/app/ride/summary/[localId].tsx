@@ -14,7 +14,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import {
@@ -38,6 +37,7 @@ import { trimPolyline } from '@/features/activity/gpx';
 import { RideMap } from '@/features/maps/RideMap';
 import { AnalyticsCard, hardBrakeMarks } from '@/features/analytics/AnalyticsCard';
 import { readRideAnalytics } from '@/features/analytics/store';
+import { GlassScreen } from '@/design/glass';
 
 type SaveState = 'unsaved' | 'saving' | 'saved_phone' | 'saved_synced';
 
@@ -112,12 +112,12 @@ export default function RideSummaryScreen() {
 
   if (!activity) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('summary.title')} onBack={() => router.back()} />
         <View style={styles.centre}>
           <AppText variant="body" tone="text2">{t('common.loading')}</AppText>
         </View>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -141,7 +141,7 @@ export default function RideSummaryScreen() {
   const visKeys = ['private', 'followers', 'public'] as ActivityVisibility[];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="summary-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="summary-screen">
       <Header
         title={t('summary.title')}
         onBack={saveState !== 'unsaved' ? () => router.replace('/(tabs)/ride') : undefined}
@@ -322,7 +322,7 @@ export default function RideSummaryScreen() {
           />
         </View>
       </Sheet>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

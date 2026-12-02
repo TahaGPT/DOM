@@ -5,12 +5,12 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Card, Dialog, EmptyState } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { useRideStore } from '@/features/ride/rideStore';
+import { GlassScreen } from '@/design/glass';
 
 export default function RideTab() {
   const { t } = useTranslation('common');
@@ -32,7 +32,7 @@ export default function RideTab() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="ride-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="ride-screen">
       <Header title={t('tabs.startRide')} />
 
       {lastSavedActivity && (
@@ -75,6 +75,6 @@ export default function RideTab() {
         onCancel={discardRide}
         testID="recover-ride-dialog"
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

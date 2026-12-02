@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Avatar, Button, Card, Dialog, EmptyState, useToast } from '@/design/components';
@@ -13,6 +12,7 @@ import { FollowButton } from '@/features/social/FollowButton';
 import { block, fetchProfile, unblock } from '@/features/social/api';
 import { useRideCards } from '@/features/social/useRideCards';
 import type { RiderProfile } from '@/features/social/types';
+import { GlassScreen } from '@/design/glass';
 
 export default function RiderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -96,7 +96,7 @@ export default function RiderScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rider-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rider-screen">
       <Header title={profile?.name ?? t('social.peopleTitle')} showBack />
       {state === 'missing' || state === 'failed' ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -126,7 +126,7 @@ export default function RiderScreen() {
         onCancel={() => setConfirmBlock(false)}
         testID="block-dialog"
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

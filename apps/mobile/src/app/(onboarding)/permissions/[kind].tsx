@@ -7,7 +7,6 @@
 import { useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Icon, StatusPill, type IconName } from '@/design/components';
@@ -21,6 +20,7 @@ import {
 } from '@/lib/permissions';
 import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
 import { stepRoute, updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 const PERM_ICONS: Record<PermissionKind, IconName> = {
   locationForeground: 'location',
@@ -98,7 +98,7 @@ export default function PermissionPrimerScreen() {
   const granted = status === 'granted';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID={`permission-primer-${kind}`}>
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID={`permission-primer-${kind}`}>
       <OnboardingHeader step={4} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -173,7 +173,7 @@ export default function PermissionPrimerScreen() {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

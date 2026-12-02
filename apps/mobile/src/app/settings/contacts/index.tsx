@@ -1,7 +1,6 @@
 /** Emergency contacts list screen (F1.5): /settings/contacts */
 import { ScrollView } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { useToast } from '@/design/components';
@@ -10,6 +9,7 @@ import { useContacts } from '@/features/contacts/useContacts';
 import { pickFromPhoneBook } from '@/features/contacts/ContactPicker';
 import { ContactsList } from '@/features/contacts/ContactsList';
 import { SmsPreview } from '@/features/contacts/SmsPreview';
+import { GlassScreen } from '@/design/glass';
 
 export default function ContactsScreen() {
   const { t } = useTranslation();
@@ -52,7 +52,7 @@ export default function ContactsScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="contacts-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="contacts-screen">
       <Header title={t('contacts.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         <SmsPreview />
@@ -73,7 +73,7 @@ export default function ContactsScreen() {
           onRestore={(id) => void restore(id)}
         />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

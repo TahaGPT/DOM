@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { Linking, ScrollView, Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, EmptyState, ErrorState, Icon, ListItem, Skeleton, useToast } from '@/design/components';
@@ -20,6 +19,7 @@ import { classifyRsvpError, fetchStats, rsvpBar, setRsvp, type RsvpChoice, type 
 import { shareUrl } from '@/features/events/share';
 import type { Attendee, EventRecord, EventUpdate } from '@/features/events/types';
 import { Header } from '@/features/shell/Header';
+import { GlassScreen } from '@/design/glass';
 
 const directionsUrl = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
@@ -97,7 +97,7 @@ export default function EventDetailScreen() {
   const going = attendees.filter((a) => a.status === 'going');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="event-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="event-screen">
       <Header title={t('event.title')} showBack />
       {shown === 'loading' && (
         <View style={{ padding: space[4], gap: space[3] }}>
@@ -199,6 +199,6 @@ export default function EventDetailScreen() {
           </View>
         </>
       )}
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

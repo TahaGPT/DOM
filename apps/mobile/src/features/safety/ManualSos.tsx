@@ -5,7 +5,6 @@
  *   - Stationary (< 5 km/h) HelpMenu below for emergency vs non-urgent help.
  */
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { emergencyNumber } from '@/lib/env';
 import { AppText, SosButton, StatusPill, useToast } from '@/design/components';
@@ -13,6 +12,7 @@ import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { HelpMenu } from './HelpMenu';
 import type { EmergencyHelpType, NonEmergencyHelpType } from './nonEmergency';
+import { GlassScreen } from '@/design/glass';
 
 export type ManualSosProps = {
   speedKmh: number;
@@ -27,7 +27,7 @@ export function ManualSos({ speedKmh, onDispatchSos, onOpenNonUrgent }: ManualSo
   const rescue = emergencyNumber('rescue');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="sos-manual-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="sos-manual-screen">
       <Header title={t('sos.label')} showBack hideSos />
       <ScrollView
         contentContainerStyle={{
@@ -72,7 +72,7 @@ export function ManualSos({ speedKmh, onDispatchSos, onOpenNonUrgent }: ManualSo
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

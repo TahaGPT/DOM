@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { Image, Platform, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useIsOnline } from '@/lib/netinfo';
@@ -11,6 +10,7 @@ import { AppText, Button, StatusPill, ThemeToggle } from '@/design/components';
 import { classifyAuthError, signInWithProvider, type OAuthProvider } from '@/features/auth/authApi';
 import { useSession } from '@/features/auth/session';
 import { errorText } from '@/features/auth/ui';
+import { GlassScreen } from '@/design/glass';
 
 // Dev-only shortcut: required only outside production so the minifier strips it from release bundles.
 const devSession: { enterAsDevRider: () => void; SKIP_LABEL: string } | null =
@@ -45,7 +45,7 @@ export default function SignIn() {
   const disabled = blocked ? ({ disabled: true, disabledReason: blocked } as const) : {};
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="sign-in-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="sign-in-screen">
       {/* scrolls when the content is taller than the phone (small screens, big text, the dev buttons) instead of overlapping */}
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={{ alignItems: 'flex-end', paddingHorizontal: space[4], paddingTop: space[2] }}>
@@ -120,6 +120,6 @@ export default function SignIn() {
         )}
       </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

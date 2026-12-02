@@ -1,7 +1,6 @@
 /** You tab (F1.4): profile header, garage entry, notifications, settings. */
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
@@ -11,6 +10,7 @@ import { useSession } from '@/features/auth/session';
 import { Header } from '@/features/shell/Header';
 import { RidingStatsCard } from '@/features/stats/RidingStatsCard';
 import { useActiveBike } from '@/features/garage/useActiveBike';
+import { GlassScreen } from '@/design/glass';
 
 export default function YouTab() {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ export default function YouTab() {
   const displayName = phone ? maskE164(phone) : t('profile.anonymous');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="you-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="you-screen">
       <Header title={t('tabs.you')} />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
 
@@ -110,6 +110,6 @@ export default function YouTab() {
           </Card>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

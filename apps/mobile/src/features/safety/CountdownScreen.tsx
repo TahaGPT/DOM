@@ -8,7 +8,6 @@
  */
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@dom/tokens';
 import { AppText, Button, Icon } from '@/design/components';
@@ -16,6 +15,7 @@ import { useTheme } from '@/design/theme';
 import { speak } from '@/features/voice/tts';
 import { speakCountdownPrompt, startCrashAlarm, stopCrashAlarm } from './alarm';
 import { COUNTDOWN_SECONDS, useIncidentStore } from './incidentStore';
+import { GlassScreen } from '@/design/glass';
 
 export type CountdownScreenProps = {
   onCancelled?: () => void;
@@ -102,7 +102,7 @@ export function CountdownScreen({
   const progressPct = Math.max(0, Math.min(100, (seconds / COUNTDOWN_SECONDS) * 100));
 
   return (
-    <SafeAreaView
+    <GlassScreen
       style={[styles.root, { backgroundColor: c.bg }]}
       edges={['top', 'bottom']}
       testID="sos-countdown-screen"
@@ -178,7 +178,7 @@ export function CountdownScreen({
           onPress={() => void sendNow()}
         />
       </View>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

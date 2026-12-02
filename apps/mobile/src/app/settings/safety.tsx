@@ -7,7 +7,6 @@
  */
 import { Linking, Platform, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
   AppText,
@@ -32,6 +31,7 @@ import {
   type EmergencyNumberMode,
 } from '@/features/safety/emergencyNumber';
 import { useIncidentStore } from '@/features/safety/incidentStore';
+import { GlassScreen } from '@/design/glass';
 
 export default function SafetySettingsScreen() {
   const { t } = useTranslation();
@@ -65,7 +65,7 @@ export default function SafetySettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="safety-settings-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="safety-settings-screen">
       <Header title={t('sos.safety.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         <SectionHeader title={t('sos.safety.crashSection')} />
@@ -201,7 +201,7 @@ export default function SafetySettingsScreen() {
           )}
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

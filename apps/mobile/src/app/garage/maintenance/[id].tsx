@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { bikeClass, defaultInterval, SERVICE_TYPES } from '@dom/engine/maintenance';
 import { useTheme } from '@/design/theme';
@@ -14,6 +13,7 @@ import { deleteRecord, restoreRecord, saveRule, type ServiceRecord } from '@/fea
 import { statusText, usedFraction } from '@/features/maintenance/status';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
 import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
+import { GlassScreen } from '@/design/glass';
 
 const TONE = { ok: 'ok', soon: 'caution', due: 'sos', overdue: 'sos' } as const;
 const ICON = { ok: 'check', soon: 'clock', due: 'alert', overdue: 'alert' } as const;
@@ -32,10 +32,10 @@ export default function MaintenanceScreen() {
 
   if (!bike) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('maintenance.title')} showBack />
         <AppText variant="body" tone="text2" style={{ padding: 16 }}>{t('garage.bikeNotFound')}</AppText>
-      </SafeAreaView>
+      </GlassScreen>
     );
   }
 
@@ -66,7 +66,7 @@ export default function MaintenanceScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="maintenance-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="maintenance-screen">
       <Header title={`${t('maintenance.title')} · ${bike.nickname || bike.model}`} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }}>
         <AppText variant="caption" tone="text2" testID="maint-odometer">{t('maintenance.odometer', { km: Math.round(odo).toLocaleString() })}</AppText>
@@ -123,6 +123,6 @@ export default function MaintenanceScreen() {
         <AppText variant="caption" tone="text3" testID="maint-privacy">{t('maintenance.privacy')}</AppText>
         <AppText variant="caption" tone="text3" testID="maint-odo-sync">{t('maintenance.odometerSync')}</AppText>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

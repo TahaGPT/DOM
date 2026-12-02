@@ -2,7 +2,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, SwitchRow } from '@/design/components';
@@ -11,6 +10,7 @@ import { useBikes } from '@/features/garage/useBikes';
 import { DocumentCard } from '@/features/documents/DocumentCard';
 import { listDocs, originalsCheckEnabled, setOriginalsCheck } from '@/features/documents/documentsStore';
 import { BIKE_DOC_TYPES, type DocType, type PaperDoc } from '@/features/documents/types';
+import { GlassScreen } from '@/design/glass';
 
 type Group = { key: string; title: string; bikeId: string | null; bikeLabel: string | null; types: DocType[] };
 
@@ -44,7 +44,7 @@ export default function PapersScreen() {
     router.push({ pathname: '/papers/edit', params: { type, bikeId: g.bikeId ?? '', bikeLabel: g.bikeLabel ?? '', ...(id ? { id } : {}) } });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="papers-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="papers-screen">
       <Header title={t('documents.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[8] }}>
         {docs.length === 0 ? (
@@ -74,6 +74,6 @@ export default function PapersScreen() {
         <SwitchRow testID="papers-originals" label={t('documents.originalsToggle')} description={t('documents.originalsToggleHint')} value={originals} onChange={(v) => { setOriginals(v); setOriginalsCheck(v); }} />
         <AppText variant="caption" tone="text3">{t('documents.privacy')}</AppText>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

@@ -25,7 +25,7 @@ const TAB_CONFIG: Record<TabKey, { labelKey: string; icon: IconName }> = {
 };
 
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const { name, colors: c, space, target } = useTheme();
+  const { name, colors: c, space, target, glass } = useTheme();
   const { t } = useTranslation();
   const inRideMode = useShellStore((s) => s.inRideMode);
 
@@ -64,9 +64,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
       ]}
     >
       {Platform.OS !== 'web' && (
-        <BlurView intensity={60} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <BlurView intensity={glass?.active ? glass.blur : 60} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
       )}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface, opacity: Platform.OS === 'web' ? 0.96 : 0.85 }]} pointerEvents="none" />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: glass?.active ? glass.solid : c.surface, opacity: glass?.active ? 1 : Platform.OS === 'web' ? 0.96 : 0.85 }]} pointerEvents="none" />
       <View style={styles.row}>
         {visibleRoutes.map((route) => {
           const idx = state.routes.findIndex((r) => r.key === route.key);

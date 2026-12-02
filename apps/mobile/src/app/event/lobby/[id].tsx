@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, EmptyState, ErrorState, Skeleton, StatusPill, useToast, blockedBy } from '@/design/components';
@@ -26,6 +25,7 @@ import { checkScan } from '@/features/events/qr';
 import { formatKm } from '@/features/events/routing';
 import type { EventRecord } from '@/features/events/types';
 import { Header } from '@/features/shell/Header';
+import { GlassScreen } from '@/design/glass';
 
 const POLL_MS = 10_000;
 const ETA_CHOICES = [5, 10, 20, 30];
@@ -145,7 +145,7 @@ export default function RideLobby() {
   const shown = valid ? state : 'missing';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="ride-lobby">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="ride-lobby">
       <Header title={t('events.lobby.title')} showBack />
       {shown === 'loading' && (
         <View style={{ padding: space[4], gap: space[3] }}>
@@ -254,6 +254,6 @@ export default function RideLobby() {
           if (r && id) run(removeRider(id, r.userId));
         }}
       />
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

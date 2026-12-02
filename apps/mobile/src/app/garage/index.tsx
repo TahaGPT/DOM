@@ -1,7 +1,6 @@
 /** Garage list screen (F1.4): /garage */
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import {
@@ -20,6 +19,7 @@ import { useBikes } from '@/features/garage/useBikes';
 import type { Bike } from '@/features/garage/api';
 import { OdometerKm } from '@/features/maintenance/OdometerKm';
 import { useState } from 'react';
+import { GlassScreen } from '@/design/glass';
 
 export default function GarageScreen() {
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ export default function GarageScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="garage-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="garage-screen">
       <Header title={t('garage.title')} showBack />
 
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
@@ -181,7 +181,7 @@ export default function GarageScreen() {
         <AppText variant="body" tone="text2">{t('garage.proSheet.body')}</AppText>
         <Button label={t('garage.proSheet.notNow')} variant="secondary" onPress={() => setProSheet(false)} testID="garage-pro-not-now" />
       </Sheet>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

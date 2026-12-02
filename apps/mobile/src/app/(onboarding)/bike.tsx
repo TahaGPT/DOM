@@ -5,13 +5,13 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Chip, SegmentedControl, TextField } from '@/design/components';
 import { BIKE_CATALOGUE, type BikePreset } from '@/features/onboarding/bikeCatalogue';
 import { OnboardingHeader } from '@/features/onboarding/OnboardingHeader';
 import { updateOnboardingDraft, useOnboardingStore } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingBike() {
   const { t } = useTranslation();
@@ -77,7 +77,7 @@ export default function OnboardingBike() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-bike">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-bike">
       <OnboardingHeader step={2} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -177,7 +177,7 @@ export default function OnboardingBike() {
           <Button testID="bike-skip" label={t('onboarding.skipForNow')} variant="ghost" fullWidth onPress={handleSkip} />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useSegments } from 'expo-router';
+import { GlassLayer } from '@/design/glassLayer';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, Platform } from 'react-native';
@@ -165,7 +166,9 @@ function AppShell() {
     <ThemeRoot>
       <StatusBar style={name === 'sun' ? 'dark' : 'light'} />
       <DevGesture>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+        <GlassLayer>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+        </GlassLayer>
       </DevGesture>
       <AuthGate />
       <RideLocationBridge />

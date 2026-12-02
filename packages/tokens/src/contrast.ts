@@ -8,6 +8,7 @@ export type RGBA = RGB & { a: number };
 
 export function parseColor(input: string): RGBA {
   const s = input.trim();
+  if (s === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
   let m = /^#([0-9a-f]{3})$/i.exec(s);
   if (m) {
     const [r, g, b] = m[1]!.split('').map((c) => parseInt(c + c, 16)) as [number, number, number];

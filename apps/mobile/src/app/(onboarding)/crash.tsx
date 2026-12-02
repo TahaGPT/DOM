@@ -8,7 +8,6 @@
 import { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { emergencyNumber } from '@/lib/env';
 import { useTheme } from '@/design/theme';
@@ -19,6 +18,7 @@ import {
   updateOnboardingDraft,
   useOnboardingStore,
 } from '@/features/onboarding/store';
+import { GlassScreen } from '@/design/glass';
 
 export default function OnboardingCrashScreen() {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ export default function OnboardingCrashScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-crash">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} testID="onboarding-crash">
       <OnboardingHeader step={5} onBack={handleBack} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: space[6], gap: space[4] }}>
         <View style={{ gap: space[4] }}>
@@ -127,7 +127,7 @@ export default function OnboardingCrashScreen() {
           onPress={handleContinue}
         />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 

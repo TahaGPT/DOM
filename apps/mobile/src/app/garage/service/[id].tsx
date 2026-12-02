@@ -2,7 +2,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { bikeClass, defaultInterval, nextDue, SERVICE_TYPES, type ServiceType } from '@dom/engine/maintenance';
 import { useTheme } from '@/design/theme';
@@ -16,6 +15,7 @@ import { buildStatuses } from '@/features/maintenance/status';
 import { useMaintenance } from '@/features/maintenance/useMaintenance';
 import { correctOdometer } from '@/features/maintenance/odometer';
 import { useBikeOdometer } from '@/features/maintenance/useBikeOdometer';
+import { GlassScreen } from '@/design/glass';
 
 const num = (s: string): number | null => (s.trim() === '' || Number.isNaN(Number(s)) ? null : Number(s));
 
@@ -51,7 +51,7 @@ export default function AddService() {
     return dflt.intervalKm && dflt.intervalDays ? t('maintenance.add.intervalDefault', p) : dflt.intervalKm ? t('maintenance.add.intervalDefaultKm', p) : t('maintenance.add.intervalDefaultDays', p);
   }, [saved, dflt, cls, t]);
 
-  if (!bike) return <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}><Header title={t('maintenance.add.title')} showBack /></SafeAreaView>;
+  if (!bike) return <GlassScreen style={{ flex: 1, backgroundColor: c.bg }}><Header title={t('maintenance.add.title')} showBack /></GlassScreen>;
 
   const badDate = !parseDay(date);
   const odoN = num(odo);
@@ -92,7 +92,7 @@ export default function AddService() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="add-service-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="add-service-screen">
       <Header title={t('maintenance.add.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }} keyboardShouldPersistTaps="handled">
         <AppText variant="label" tone="text2">{t('maintenance.add.type')}</AppText>
@@ -116,6 +116,6 @@ export default function AddService() {
         {error && <StatusPill testID="svc-error" tone="sos" icon="error" label={error} />}
         <Button testID="svc-save" label={t('maintenance.add.save')} size="lg" fullWidth loading={busy} onPress={() => void save()} />
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

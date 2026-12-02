@@ -4,7 +4,6 @@ import { Alert, Image, Platform, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, StatusPill, TextField, useToast } from '@/design/components';
@@ -13,6 +12,7 @@ import { deleteDoc, deletePhoto, getDoc, saveDoc, setReminderIds, storePhoto } f
 import { isoDay, parseDay } from '@/features/documents/expiry';
 import { cancelReminders, rescheduleReminders } from '@/features/documents/reminders';
 import type { DocType } from '@/features/documents/types';
+import { GlassScreen } from '@/design/glass';
 
 const TYPES: DocType[] = ['licence', 'registration', 'insurance', 'permit', 'tokenTax'];
 
@@ -113,7 +113,7 @@ export default function EditPaper() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="paper-edit-screen">
+    <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="paper-edit-screen">
       <Header title={t(`documents.types.${type}`)} showBack onBack={leave} />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[8] }} keyboardShouldPersistTaps="handled">
         <AppText variant="label" tone="text2">{t('documents.form.photos')}</AppText>
@@ -152,6 +152,6 @@ export default function EditPaper() {
         {existing && <Button testID="paper-delete" label={t('documents.delete')} variant="ghost" fullWidth onPress={remove} />}
         <AppText variant="caption" tone="text3">{t('documents.privacy')}</AppText>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }

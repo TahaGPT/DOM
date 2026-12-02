@@ -9,7 +9,6 @@
 import { useEffect, useState } from 'react';
 import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText, Button, Card, Divider, Icon, useToast, type IconName } from '@/design/components';
 import { useTheme } from '@/design/theme';
@@ -25,6 +24,7 @@ import { resolveEmergencyNumber } from './emergencyNumber';
 import { useIncidentStore } from './incidentStore';
 import { buildMapLink } from './messages';
 import { SharingPill } from './SharingPill';
+import { GlassScreen } from '@/design/glass';
 
 export type StatusScreenProps = {
   incidentId: string;
@@ -152,7 +152,7 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
   };
 
   return (
-    <SafeAreaView
+    <GlassScreen
       style={{ flex: 1, backgroundColor: c.bg }}
       edges={['top', 'bottom']}
       testID="sos-status-screen"
@@ -350,7 +350,7 @@ export function StatusScreen({ incidentId, onResolved }: StatusScreenProps) {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </GlassScreen>
   );
 }
 
