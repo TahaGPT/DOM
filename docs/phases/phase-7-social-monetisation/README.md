@@ -3,7 +3,7 @@
 **Owner decisions (2026-12-02):**
 - **Social stays small.** Follows and Revs only: no comments, chat, challenges or clubs. More would be more than this app needs.
 - **Everything is free for now.** No subscriptions, paywall, Pro/Crew tiers or paid tickets. They are kept below under **Later** as future planning.
-- The app's former "Pro" checks all read one switch, `apps/mobile/src/lib/plan.ts` (`EVERYTHING_FREE = true`), so adding paid tiers later is one change. The old free-tier limits became plain abuse guards (migration `20261202000001`): 10 bikes, 10 active hosted rides, 50 live sharers on a ride. The assistant keeps a fair-use cap of 30 conversations a month to protect the shared model quota.
+- The app's former "Pro" checks all read one switch, `apps/mobile/src/lib/plan.ts` (`EVERYTHING_FREE = true`), so adding paid tiers later is one change. The old free-tier limits became plain abuse guards (migration `20261202000001`): 10 bikes, 10 active hosted rides, 50 live sharers on a ride. The assistant keeps its cap of 5 conversations a month (owner decision) to protect the shared model quota.
 - Safety features stay free in any future plan.
 
 ## Now

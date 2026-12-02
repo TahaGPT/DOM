@@ -5,8 +5,8 @@ import { detectRedFlags } from '../_shared/aiSafety.ts';
 import { RETRY_NOTE, ruleAssessment, SYSTEM_PROMPT } from './prompt.ts';
 import { escalate, hasDefinitiveClaim, parseModelReply, replyText, type Reply } from './schema.ts';
 
-/** Fair-use cap that protects the shared model quota (everything in DOM is free; this is not a paid tier). */
-export const CHATS_PER_MONTH = 30;
+/** Fair-use cap (5 a month, owner decision) that protects the shared model quota (everything in DOM is free; this is not a paid tier). */
+export const CHATS_PER_MONTH = 5;
 export const MAX_MESSAGES = 14;
 export const MAX_CHARS = 1000;
 
