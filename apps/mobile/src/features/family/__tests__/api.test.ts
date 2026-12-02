@@ -1,15 +1,16 @@
-import { clearHistory, extendBeacon, history, markArrived, notifyArrived, ping, startBeacon } from '../api';
+import { clearHistory, extendBeacon, history, markArrived, ping, startBeacon } from '../api';
 
 jest.mock('@/lib/supabase', () => ({ getSupabase: jest.fn(), isSupabaseConfigured: () => true }));
 const sb = (v: unknown) => jest.requireMock('@/lib/supabase').getSupabase.mockReturnValue(v);
 
 describe('beacon API', () => {
-  it('start passes the destination and the people, and returns the link token', async () => {
+  it('start passes the destination and only the NAMES of the people (phone numbers stay on the phone), and returns the link token', async () => {
     const rpc = jest.fn(async () => ({ data: [{ id: 'b1', token: 'tok', expires_at: '2026-12-10T22:00:00Z' }], error: null }));
     sb({ rpc });
     const r = await startBeacon({ lat: 35.3, lng: 74, label: 'Naran' }, [{ name: 'Mom', phone: '+923001234567' }], 12);
     expect(r).toEqual({ id: 'b1', token: 'tok', expiresAt: '2026-12-10T22:00:00Z' });
-    expect(rpc).toHaveBeenCalledWith('start_beacon', { p_dest_lat: 35.3, p_dest_lng: 74, p_dest_label: 'Naran', p_recipients: [{ name: 'Mom', phone: '+923001234567' }], p_hours: 12 });
+    expect(rpc).toHaveBeenCalledWith('start_beacon', { p_dest_lat: 35.3, p_dest_lng: 74, p_dest_label: 'Naran', p_recipients: [{ name: 'Mom' }], p_hours: 12 });
+    expect(JSON.stringify(rpc.mock.calls)).not.toContain('+92');
   });
   it('no destination sends nulls (not zeros)', async () => {
     const rpc = jest.fn(async () => ({ data: [{ id: 'b1', token: 't', expires_at: 'x' }], error: null }));
@@ -38,13 +39,6 @@ describe('beacon API', () => {
     const h = await history();
     expect(h[0]).toMatchObject({ destLabel: 'Naran', names: ['Mom', 'Sara'], arrivedAt: 'a' });
     expect(JSON.stringify(h)).not.toContain('+92');
-  });
-  it('notify maps the server answer and passes no phone numbers to it', async () => {
-    const invoke = jest.fn(async () => ({ data: { smsAvailable: true, sent: 2, failed: 0, message: 'DOM: …', results: [{ name: 'Mom', ok: true }] }, error: null }));
-    sb({ functions: { invoke } });
-    const r = await notifyArrived();
-    expect(r).toMatchObject({ smsAvailable: true, sent: 2, failed: 0 });
-    expect(invoke).toHaveBeenCalledWith('beacon-notify', { body: { kind: 'arrived' } });
   });
   it('clear history calls the function', async () => {
     const rpc = jest.fn(async () => ({ data: null, error: null }));

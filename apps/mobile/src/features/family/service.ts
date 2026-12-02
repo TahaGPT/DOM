@@ -11,9 +11,9 @@ import { locationHub } from '@/sim/sensors';
 import type { GpsFix } from '@dom/engine';
 import { startLivePublisher, type LivePoint, type LivePublisherDeps } from '@/features/safety/livePublisher';
 import { createArrivalDetector } from './arrival';
-import { markArrived, notifyArrived, ping, stopBeacon } from './api';
+import { markArrived, ping, stopBeacon } from './api';
 import { useBeacon } from './store';
-import type { ActiveBeacon, NotifyResult } from './types';
+import type { ActiveBeacon } from './types';
 
 export const BEACON_INTERVALS = { movingMs: 30_000, stationaryMs: 120_000, dbMs: 30_000, noFixMs: 5_000 };
 
@@ -21,9 +21,8 @@ export type FamilyDeps = {
   subscribeLocation: (fn: (fix: GpsFix) => void) => () => void;
   makePublisherDeps: (token: string, getPoint: () => LivePoint | null, onEnded: () => void) => LivePublisherDeps;
   markArrived: typeof markArrived;
-  notifyArrived: typeof notifyArrived;
-  /** called after arrival with what happened, so the app can say so (and offer the fallback) */
-  onArrived: (a: ActiveBeacon, notify: NotifyResult | null) => void;
+  /** called after arrival so the app can remind the rider to tell the family on WhatsApp (the page they watch already says "arrived") */
+  onArrived: (a: ActiveBeacon) => void;
   now: () => number;
   /** pause between retries when there is no signal at the moment of arrival */
   wait: (ms: number) => Promise<void>;
@@ -53,7 +52,6 @@ export function defaultDeps(onArrived: FamilyDeps['onArrived']): FamilyDeps {
       },
     }),
     markArrived,
-    notifyArrived,
     onArrived,
     now: () => Date.now(),
     wait: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -98,8 +96,8 @@ export function startFamilyBeaconBinding(deps: FamilyDeps): () => void {
   };
 
   async function finishArrival(a: ActiveBeacon) {
-    // No signal at the moment of arrival is common in the mountains: keep trying (while this beacon is still the live one)
-    // so the family is told as soon as the phone is back online. The server makes sure the message goes out only once.
+    // No signal at the moment of arrival is common in the mountains: keep trying (while this beacon is still the live one),
+    // so the family's page switches to "arrived" as soon as the phone is back online.
     let arrived: { newly: boolean } | null = null;
     for (let i = 0; i < ARRIVAL_RETRIES && arrived === null; i++) {
       if (useBeacon.getState().active?.token !== a.token) return; // the rider stopped it, or started another
@@ -109,10 +107,8 @@ export function startFamilyBeaconBinding(deps: FamilyDeps): () => void {
         await deps.wait(ARRIVAL_RETRY_MS);
       }
     }
-    let notify: NotifyResult | null = null;
-    if (arrived?.newly) notify = await deps.notifyArrived().catch(() => null);
     if (useBeacon.getState().active?.token === a.token) useBeacon.getState().clear();
-    deps.onArrived(a, notify);
+    deps.onArrived(a);
   }
 
   sync();

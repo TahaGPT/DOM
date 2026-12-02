@@ -1,4 +1,4 @@
-import { arrivedMessage, beaconUrl, startMessage } from '../messages';
+import { arrivedMessage, beaconUrl, startMessage, whatsappLink } from '../messages';
 
 jest.mock('@/lib/env', () => ({ config: { liveBaseUrl: 'https://dom.example' } }));
 
@@ -13,5 +13,8 @@ describe('messages the rider sends', () => {
   it('the fallback arrival text is factual: where and when, with a 12-hour clock', () => {
     expect(arrivedMessage({ lat: 1, lng: 2, label: 'Naran' }, new Date(2026, 11, 10, 15, 36))).toBe('DOM: I reached Naran safely at 3:36 PM ✓');
     expect(arrivedMessage(null, new Date(2026, 11, 10, 0, 5))).toBe('DOM: I reached my destination safely at 12:05 AM ✓');
+  });
+  it('a WhatsApp link needs digits only, and the text is URL-encoded', () => {
+    expect(whatsappLink('+92 300-1234567', 'a b&c')).toBe('https://wa.me/923001234567?text=a%20b%26c');
   });
 });

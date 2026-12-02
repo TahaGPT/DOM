@@ -11,7 +11,7 @@ jest.mock('@/lib/kv', () => {
 jest.mock('@/sim/sensors', () => ({ locationHub: { subscribe: jest.fn() } }));
 jest.mock('expo-battery', () => ({ getBatteryLevelAsync: jest.fn(async () => 0.8) }));
 jest.mock('@/lib/supabase', () => ({ getSupabase: jest.fn(), isSupabaseConfigured: () => true }));
-jest.mock('../api', () => ({ markArrived: jest.fn(), notifyArrived: jest.fn(), ping: jest.fn(), stopBeacon: jest.fn(async () => {}) }));
+jest.mock('../api', () => ({ markArrived: jest.fn(), ping: jest.fn(), stopBeacon: jest.fn(async () => {}) }));
 
 const dest = { lat: 35.3, lng: 74.0, label: 'Naran' };
 const beacon = (over: Partial<ActiveBeacon> = {}): ActiveBeacon => ({ id: 'b1', token: 'tok-aaaaaaaaaaaaaaaa', destination: dest, recipients: [{ name: 'Mom', phone: '+923001234567' }], startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3600_000).toISOString(), ...over });
@@ -30,7 +30,6 @@ function setup(over: Partial<FamilyDeps> = {}) {
       return { now: () => clock, getPoint, getBatteryPct: async () => 80, broadcast: async () => {}, upsertLastLocation: async (_tok, p) => { upserts.push(p); } };
     },
     markArrived: jest.fn(async () => ({ id: 'b1', newly: true })),
-    notifyArrived: jest.fn(async () => ({ smsAvailable: true, sent: 1, failed: 0 })),
     onArrived: jest.fn(),
     now: () => clock,
     wait: jest.fn(async () => { clock += 30_000; }),
@@ -61,7 +60,7 @@ describe('Family beacon service', () => {
     stop();
   });
 
-  it('arrival: 2 minutes within 300 m → marked arrived, the message requested once, the beacon cleared, the rider told', async () => {
+  it('arrival: 2 minutes within 300 m → marked arrived once, the beacon cleared, the rider reminded to tell the family', async () => {
     const { deps, send } = setup();
     const stop = startFamilyBeaconBinding(deps);
     useBeacon.getState().set(beacon());
@@ -70,9 +69,9 @@ describe('Family beacon service', () => {
     send(fix(dest.lat + 0.0004, dest.lng));
     await flush();
     expect(deps.markArrived).toHaveBeenCalledTimes(1);
-    expect(deps.notifyArrived).toHaveBeenCalledTimes(1);
     expect(useBeacon.getState().active).toBeNull();
-    expect(deps.onArrived).toHaveBeenCalledWith(expect.objectContaining({ id: 'b1' }), { smsAvailable: true, sent: 1, failed: 0 });
+    expect(deps.onArrived).toHaveBeenCalledTimes(1);
+    expect(deps.onArrived).toHaveBeenCalledWith(expect.objectContaining({ id: 'b1' }));
     // more fixes at the destination do nothing
     send(fix(dest.lat, dest.lng));
     await flush();
@@ -107,7 +106,7 @@ describe('Family beacon service', () => {
     stop();
   });
 
-  it('no signal at the moment of arrival: it keeps trying, and the message still goes out once', async () => {
+  it('no signal at the moment of arrival: it keeps trying until the server is told, then reminds the rider once', async () => {
     let calls = 0;
     const { deps, send } = setup({ markArrived: jest.fn(async () => { if (++calls < 3) throw new Error('offline'); return { id: 'b1', newly: true }; }) });
     const stop = startFamilyBeaconBinding(deps);
@@ -118,19 +117,7 @@ describe('Family beacon service', () => {
     await flush(); await flush(); await flush();
     expect(deps.markArrived).toHaveBeenCalledTimes(3);
     expect(deps.wait).toHaveBeenCalledTimes(2);
-    expect(deps.notifyArrived).toHaveBeenCalledTimes(1);
-    stop();
-  });
-
-  it('a retry that finds the arrival already recorded sends no second message', async () => {
-    const { deps, send } = setup({ markArrived: jest.fn(async () => ({ id: 'b1', newly: false })) });
-    const stop = startFamilyBeaconBinding(deps);
-    useBeacon.getState().set(beacon());
-    send(fix(dest.lat + 0.0005, dest.lng));
-    deps.advance(ARRIVAL_DWELL_MS);
-    send(fix(dest.lat + 0.0004, dest.lng));
-    await flush();
-    expect(deps.notifyArrived).not.toHaveBeenCalled();
+    expect(deps.onArrived).toHaveBeenCalledTimes(1);
     stop();
   });
 
@@ -145,7 +132,6 @@ describe('Family beacon service', () => {
     useBeacon.getState().clear();
     await flush(); await flush();
     expect(deps.onArrived).not.toHaveBeenCalled();
-    expect(deps.notifyArrived).not.toHaveBeenCalled();
     stop();
   });
 

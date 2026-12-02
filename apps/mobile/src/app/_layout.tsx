@@ -73,7 +73,7 @@ export default function RootLayout() {
     const stopSession = startSession();
     const stopCrash = startCrashServiceBinding();
     const stopLiveSharing = startLiveSharingBinding();
-    const stopFamilyBeacon = startFamilyBeaconBinding(familyDeps((a, n) => void onBeaconArrived(a, n)));
+    const stopFamilyBeacon = startFamilyBeaconBinding(familyDeps((a) => void onBeaconArrived(a)));
     const stopConvoy = startConvoyBinding();
     const stopResolveRetries = startPendingResolveWorker();
     const unsubCrashTrigger = crashService.subscribeEvents((ev) => {

@@ -11,9 +11,11 @@ describe('Family beacon privacy', () => {
   it('nothing logs: no console output of numbers or positions', () => {
     for (const { f, src } of sources) expect({ f, hit: /console\.(log|info|warn|error)/.test(src) }).toEqual({ f, hit: false });
   });
-  it('the rider is never made to look like they sent the start text: it opens their own messages app', () => {
-    const start = sources.find((s) => s.f === 'StartBeacon.tsx')!.src;
-    expect(start).toMatch(/sendFromMyPhone/);
-    expect(start).not.toMatch(/functions\.invoke/);
+  it('no server messaging: nothing here asks the server to send a text, and starting never sends phone numbers anywhere but the phone', () => {
+    const all = sources.map((s) => s.src).join('\n');
+    expect(all).not.toMatch(/functions\.invoke/);
+    expect(all).not.toMatch(/beacon-notify/);
+    const api = sources.find((s) => s.f === 'api.ts')!.src;
+    expect(api).toMatch(/recipients\.map\(\(r\) => \(\{ name: r\.name \}\)\)/);
   });
 });

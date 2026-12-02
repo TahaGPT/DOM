@@ -2,7 +2,7 @@
 export type Recipient = { name: string; /** E.164, e.g. +923001234567 */ phone: string };
 export type Destination = { lat: number; lng: number; label: string };
 
-/** The beacon that is live right now. Kept on the phone so it survives closing the app; the phone numbers stay here for the "send it from my phone" fallback. */
+/** The beacon that is live right now. Kept on the phone so it survives closing the app. The phone numbers live ONLY here (for the WhatsApp buttons); the server never gets them. */
 export type ActiveBeacon = {
   id: string;
   token: string;
@@ -22,4 +22,3 @@ export type BeaconHistoryItem = {
   stoppedAt: string | null;
 };
 
-export type NotifyResult = { smsAvailable: boolean; sent: number; failed: number; already?: boolean; message?: string; results?: { name: string; ok: boolean }[] };

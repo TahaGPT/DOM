@@ -1,22 +1,27 @@
-/** Sending a message from the rider's own phone (F7.7). The rider sees who it goes to and presses send: consent is visible. */
-import { Share } from 'react-native';
-import * as SMS from 'expo-sms';
+/**
+ * Sending a message from the rider's own phone (F7.7). Beacon messages go on WhatsApp: the rider sees who it goes to and presses
+ * send, so DOM needs no messaging service and the server never sees a phone number.
+ */
+import { Linking, Share } from 'react-native';
+import { whatsappLink } from './messages';
 import type { Recipient } from './types';
 
-/** Opens the messages app addressed to everyone, with the text filled in. Falls back to the share sheet where texting is unavailable. */
-export async function sendFromMyPhone(recipients: Recipient[], body: string): Promise<'composer' | 'share' | 'failed'> {
+/** Opens a WhatsApp chat with this person and the text already written. */
+export async function openWhatsApp(to: Recipient, body: string): Promise<boolean> {
   try {
-    if (await SMS.isAvailableAsync()) {
-      await SMS.sendSMSAsync(recipients.map((r) => r.phone), body);
-      return 'composer';
-    }
+    await Linking.openURL(whatsappLink(to.phone, body));
+    return true;
   } catch {
-    // fall through to the share sheet
+    return false;
   }
+}
+
+/** The phone's share sheet: for sending to a WhatsApp group, or any other app. */
+export async function shareText(body: string): Promise<boolean> {
   try {
     await Share.share({ message: body });
-    return 'share';
+    return true;
   } catch {
-    return 'failed';
+    return false;
   }
 }

@@ -13,8 +13,7 @@ import { searchPlaces } from '@/features/events/geocode';
 import type { Place } from '@/features/events/types';
 import { bestKnownLocation } from '@/features/safety/incidentContext';
 import { startBeacon } from './api';
-import { beaconUrl, startMessage } from './messages';
-import { sendFromMyPhone } from './share';
+import { beaconUrl } from './messages';
 import { useBeacon } from './store';
 import type { Destination, Recipient } from './types';
 
@@ -77,9 +76,7 @@ export function StartBeacon({ liveLinkReady = beaconUrl('x') !== null }: { liveL
       const r = await startBeacon(dest, recipients, Number(hours));
       const startedAt = new Date().toISOString();
       useBeacon.getState().set({ id: r.id, token: r.token, destination: dest, recipients, startedAt, expiresAt: r.expiresAt });
-      const url = beaconUrl(r.token);
-      toast.show({ message: t('family.started'), tone: 'success' });
-      if (url) await sendFromMyPhone(recipients, startMessage(dest, url));
+      toast.show({ message: t('family.started'), tone: 'success' }); // the screen now shows the beacon, with one WhatsApp button per person
     } catch {
       toast.show({ message: t('family.startFailed'), tone: 'error' });
     } finally {

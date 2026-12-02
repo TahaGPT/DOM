@@ -19,7 +19,6 @@ jest.mock('@/features/contacts/useContacts', () => ({
 jest.mock('@/features/events/geocode', () => ({ searchPlaces: jest.fn(async () => [{ lat: 35.3, lng: 74.0, label: 'Naran, Mansehra' }]) }));
 jest.mock('@/features/safety/incidentContext', () => ({ bestKnownLocation: () => null }));
 jest.mock('../api', () => ({ startBeacon: jest.fn(async () => ({ id: 'b1', token: 'tok-aaaaaaaaaaaaaaaa', expiresAt: '2026-12-10T22:00:00Z' })) }));
-jest.mock('../share', () => ({ sendFromMyPhone: jest.fn(async () => 'composer') }));
 
 beforeEach(() => { useBeacon.getState().clear(); jest.clearAllMocks(); });
 
@@ -49,9 +48,8 @@ describe('Start beacon', () => {
     expect(screen.getByText(/This is not an SOS/)).toBeTruthy();
   });
 
-  it('starting sends the chosen people, destination and duration, remembers the live beacon, and opens the rider\'s own messages app', async () => {
+  it('starting sends the chosen people, destination and duration, and remembers the live beacon (the screen then offers the WhatsApp buttons)', async () => {
     const api = jest.requireMock('../api');
-    const share = jest.requireMock('../share');
     await renderUI(<StartBeacon liveLinkReady />);
     await fireEvent.press(screen.getByTestId('family-contact-c1'));
     await fireEvent.changeText(screen.getByTestId('family-search'), 'Naran');
@@ -62,7 +60,7 @@ describe('Start beacon', () => {
     await waitFor(() => expect(api.startBeacon).toHaveBeenCalled());
     expect(api.startBeacon).toHaveBeenCalledWith({ lat: 35.3, lng: 74.0, label: 'Naran, Mansehra' }, [{ name: 'Mom', phone: '+923001234567' }], 12);
     await waitFor(() => expect(useBeacon.getState().active?.token).toBe('tok-aaaaaaaaaaaaaaaa'));
-    expect(share.sendFromMyPhone).toHaveBeenCalledWith([{ name: 'Mom', phone: '+923001234567' }], expect.stringContaining('https://dom.example/beacon.html?t=tok-aaaaaaaaaaaaaaaa'));
+    expect(useBeacon.getState().active?.recipients).toEqual([{ name: 'Mom', phone: '+923001234567' }]); // numbers stay on the phone
   });
 
   it('a number typed here is checked before it is added', async () => {

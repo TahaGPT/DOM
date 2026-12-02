@@ -467,7 +467,6 @@
   "functions": {
     "live-track": { "verify_jwt": false },
     "beacon-track": { "verify_jwt": false },
-    "beacon-notify": { "verify_jwt": true },
     "rescue-notify": { "verify_jwt": false },
     "sos-dispatch": { "verify_jwt": false },
     "help-dispatch": { "verify_jwt": false },

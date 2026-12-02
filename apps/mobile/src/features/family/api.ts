@@ -1,6 +1,6 @@
 /** Supabase access for Family Beacons (F7.7). Everything goes through checked database functions; nothing is cached on the server's behalf. */
 import { getSupabase } from '@/lib/supabase';
-import type { BeaconHistoryItem, Destination, NotifyResult, Recipient } from './types';
+import type { BeaconHistoryItem, Destination, Recipient } from './types';
 
 type Row = Record<string, unknown>;
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
@@ -11,8 +11,9 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
   return (data ?? []) as T[];
 }
 
+/** Only the names go to the server: phone numbers stay on this phone. */
 export async function startBeacon(dest: Destination | null, recipients: Recipient[], hours: number): Promise<{ id: string; token: string; expiresAt: string }> {
-  const [r] = await rpc<Row>('start_beacon', { p_dest_lat: dest?.lat ?? null, p_dest_lng: dest?.lng ?? null, p_dest_label: dest?.label ?? null, p_recipients: recipients, p_hours: hours });
+  const [r] = await rpc<Row>('start_beacon', { p_dest_lat: dest?.lat ?? null, p_dest_lng: dest?.lng ?? null, p_dest_label: dest?.label ?? null, p_recipients: recipients.map((r) => ({ name: r.name })), p_hours: hours });
   if (!r) throw new Error('start_failed');
   return { id: String(r.id), token: String(r.token), expiresAt: String(r.expires_at) };
 }
@@ -54,12 +55,4 @@ export async function history(): Promise<BeaconHistoryItem[]> {
 
 export async function clearHistory(): Promise<void> {
   await rpc('clear_beacon_history');
-}
-
-/** Asks the server to send the "reached safely" text to the people the rider chose. */
-export async function notifyArrived(): Promise<NotifyResult> {
-  const { data, error } = await getSupabase().functions.invoke('beacon-notify', { body: { kind: 'arrived' } });
-  if (error) throw new Error(error.message);
-  const d = (data ?? {}) as Partial<NotifyResult>;
-  return { smsAvailable: d.smsAvailable === true, sent: d.sent ?? 0, failed: d.failed ?? 0, already: d.already, message: d.message, results: d.results };
 }
