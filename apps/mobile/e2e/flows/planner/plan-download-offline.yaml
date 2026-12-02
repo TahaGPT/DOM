@@ -1,0 +1,45 @@
+# RG-36 — Route planner: set a start and destination → plan (Curvy) → the summary and fuel stops with reasons → Save → Download
+# for offline → open Saved → the pack lists places and the emergency block with no signal.
+# Needs: a signed-in rider with a bike, signal for the planning and the download, places imported along the route.
+# Airplane mode is switched on by the flow runner after the download (Maestro: setAirplaneMode).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-36
+---
+- launchApp
+- tapOn:
+    id: home-planner
+- assertVisible:
+    id: planner-screen
+- tapOn:
+    id: planner-use-here
+- tapOn:
+    id: planner-search
+- inputText: 'Murree'
+- hideKeyboard
+- tapOn:
+    id: planner-result
+- tapOn: 'Curvy'
+- tapOn:
+    id: planner-plan
+- assertVisible:
+    id: plan-summary
+- tapOn:
+    id: planner-save
+- tapOn:
+    id: planner-download
+- assertVisible:
+    id: planner-pack-done
+- setAirplaneMode: enabled
+- tapOn:
+    id: planner-open-saved
+- tapOn:
+    id: 'pack-open-.*'
+- assertVisible:
+    id: pack-offline-badge
+- assertVisible:
+    id: pack-emergency
+- tapOn:
+    id: pack-chip-fuel
+- setAirplaneMode: disabled

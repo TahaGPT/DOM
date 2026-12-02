@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | [F7.1](F7.1-feed-follows.md) | Follows & Revs (feed of followed riders' rides) | Should | F2.5 | 🚧 built, device run pending |
 | [F7.5](F7.5-pro-ride-analytics.md) | Ride analytics (lean angle, braking, corners, Wrapped): free | Could | F2.5 | ⬜ |
-| [F7.6](F7.6-route-planner-offline-packs.md) | Route planner & offline packs: free | Could | F5.1 | ⬜ |
+| [F7.6](F7.6-route-planner-offline-packs.md) | Route planner & offline packs (no map tiles): free | Could | F5.1 | 🚧 built, device run pending |
 | [F7.7](F7.7-family-beacon.md) | Family Beacon: free | Could | F3.5 | 🚧 built, hosted deploy pending |
 
 Suggested order: F7.1 first; F7.5–F7.7 only if time allows. Their specs were written as Pro features; built now, they are free.

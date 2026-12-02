@@ -30,7 +30,7 @@ export default function NearbyTab() {
   const [radius, setRadius] = useState<RadiusKm>(10);
   const [hideClosed, setHideClosed] = useState(false);
   const [view, setView] = useState<'list' | 'map'>('list');
-  const { places, status, savedAt, origin, retry } = usePlacesNearby(category, radius);
+  const { places, status, savedAt, packName, origin, retry } = usePlacesNearby(category, radius);
 
   // deep link /nearby?category=tyre changes the chip while the tab is already mounted
   const [lastParam, setLastParam] = useState(params.category);
@@ -76,7 +76,7 @@ export default function NearbyTab() {
           options={[{ value: 'list', label: t('places.list') }, { value: 'map', label: t('places.map') }]}
         />
 
-        {status === 'offline' && savedAt && <StatusPill testID="offline-banner" tone="caution" icon="offline" label={t('places.offlineBanner', { ago: savedAgo(savedAt) })} />}
+        {status === 'offline' && savedAt && <StatusPill testID="offline-banner" tone="caution" icon="offline" label={packName ? t('places.offlinePackBanner', { name: packName, ago: savedAgo(savedAt) }) : t('places.offlineBanner', { ago: savedAgo(savedAt) })} />}
 
         {status === 'no-location' && (
           <EmptyState icon="location" title={t('places.noLocationTitle')} body={t('places.noLocationBody')} actionLabel={t('places.openSettings')} onAction={() => void Linking.openSettings().catch(() => {})} />

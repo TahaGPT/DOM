@@ -22,6 +22,8 @@ const mockLastSaved = {
   queueItemId: null,
 };
 
+// the route map is a WebView on a phone; it has its own tests (features/maps)
+jest.mock('@/features/maps/RideMap', () => ({ RideMap: () => null }));
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ localId: 'test-client-id-001' }),
   router: { back: jest.fn(), replace: jest.fn(), push: jest.fn() },

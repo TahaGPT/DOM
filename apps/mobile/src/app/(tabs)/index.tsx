@@ -244,6 +244,7 @@ export default function HomeTab() {
             {maint.bikeId ? (
               <Button testID="home-ask-ai" label={t('ai.homeTile')} variant="ghost" icon="mechanic" fullWidth onPress={() => router.push({ pathname: '/ai/[id]', params: { id: maint.bikeId! } })} />
             ) : null}
+            <Button testID="home-planner" label={t('planner.homeTile')} variant="secondary" icon="route" fullWidth onPress={() => router.push('/planner')} />
             <Button testID="home-family" label={t('family.homeTile')} variant="secondary" icon="live" fullWidth onPress={() => router.push('/family')} />
             <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
