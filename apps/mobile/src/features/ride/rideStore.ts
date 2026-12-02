@@ -20,6 +20,7 @@ import {
   type RideMode,
   type RideStorage,
 } from './rideStorage';
+import { analyseAndKeep } from '@/features/analytics/store';
 
 export type RideLifecycleState = 'idle' | 'starting' | 'recording' | 'paused' | 'stopping';
 
@@ -201,6 +202,8 @@ export const useRideStore = create<RideStoreState>((set, get) => ({
     };
 
     storage().saveCompletedActivity(summary);
+    // F7.5: the ride's points are removed below, so its analytics are worked out now and kept on the phone
+    analyseAndKeep(s.clientId, points);
     // F5.4: remember where the ride ended, unless the rider turned it off or this was a simulated ride
     if (!s.simulated) {
       try {

@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, Dialog, HudNumber, useToast } from '@/design/components';
 import { RideMap } from '@/features/maps/RideMap';
+import { AnalyticsCard, hardBrakeMarks } from '@/features/analytics/AnalyticsCard';
+import { readRideAnalytics } from '@/features/analytics/store';
 import { Header } from '@/features/shell/Header';
 import { fetchActivity, deleteActivity, type ActivityRecord } from '@/features/activity/api';
 import { formatDuration } from '@/features/activity/totals';
@@ -83,6 +85,8 @@ export default function ActivityDetailScreen() {
     );
   }
 
+  const analytics = readRideAnalytics(activity.clientId);
+
   const distanceKm = activity.distanceM / 1000;
 
   return (
@@ -92,7 +96,7 @@ export default function ActivityDetailScreen() {
         onBack={() => router.back()}
       />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
-        <RideMap polyline={activity.polyline} testID="detail-map" />
+        <RideMap polyline={activity.polyline} marks={hardBrakeMarks(analytics, t('analytics.brakeMark'))} testID="detail-map" />
 
         {/* Stats */}
         <Card testID="detail-stats">
@@ -104,6 +108,8 @@ export default function ActivityDetailScreen() {
             <StatCell label={t('summary.elevation')} value={`${activity.elevGainM}`} unit="m" />
           </View>
         </Card>
+
+        <AnalyticsCard analytics={analytics} />
 
         {activity.notes && (
           <Card testID="detail-notes">

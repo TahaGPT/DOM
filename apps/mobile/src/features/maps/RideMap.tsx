@@ -23,7 +23,7 @@ export function pointsOf(polyline: string | null | undefined): LatLng[] {
   }
 }
 
-export function RideMap({ polyline, height = 220, testID = 'ride-map' }: { polyline: string | null | undefined; height?: number; testID?: string }) {
+export function RideMap({ polyline, marks = [], height = 220, testID = 'ride-map' }: { polyline: string | null | undefined; /** places to pin on the route, such as hard-brake spots */ marks?: { lat: number; lng: number; label: string }[]; height?: number; testID?: string }) {
   const { t } = useTranslation();
   const { colors: c, radius, space } = useTheme();
   const route = useMemo(() => pointsOf(polyline), [polyline]);
@@ -35,5 +35,5 @@ export function RideMap({ polyline, height = 220, testID = 'ride-map' }: { polyl
       </View>
     );
   }
-  return <MapPicker meet={null} dest={null} waypoints={[]} route={route} onPick={NOOP} height={height} testID={testID} />;
+  return <MapPicker meet={null} dest={null} waypoints={marks} route={route} onPick={NOOP} height={height} testID={testID} />;
 }

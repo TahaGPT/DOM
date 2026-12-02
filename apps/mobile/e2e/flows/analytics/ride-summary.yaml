@@ -1,0 +1,35 @@
+# RG-35 — Ride analytics: a (simulated) ride on the Murree fixture → stop → the summary shows the analytics card with estimates
+# marked ≈ and the "estimate from GPS" note → More stats → DOM Wrapped opens and pages through the cards.
+# Needs: a signed-in rider; a dev build with the simulation menu (the fixture "isb-murree-solo" has bends and speed changes).
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-35
+---
+- launchApp
+- openLink: 'dom://dev/sim?gps=isb-murree-solo&speed=10'
+- tapOn:
+    id: tab-ride
+- tapOn:
+    id: start-ride
+- extendedWaitUntil:
+    visible:
+      id: strip-elapsed
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 90000
+- longPressOn:
+    id: stop-hold
+- assertVisible:
+    id: analytics-card
+- assertVisible:
+    id: analytics-note
+- openLink: 'dom://you/stats'
+- tapOn:
+    id: stats-wrapped
+- assertVisible:
+    id: wrapped-story
+- tapOn:
+    id: wrapped-next
+- assertVisible:
+    id: wrapped-progress

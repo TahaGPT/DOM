@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import { AppText, Button, Card, useToast } from '@/design/components';
+import { router } from 'expo-router';
 import { Header } from '@/features/shell/Header';
 import { isoDay } from '@/features/documents/expiry';
 import { readAllMaintenance } from '@/features/maintenance/api';
@@ -38,6 +39,8 @@ export default function StatsScreen() {
           <AppText variant="body" testID="stats-alltime">{`${t('stats.km', { n: km(period.allTime.distanceM) })} · ${t('stats.hours', { n: hours(period.allTime.movingS) })} · ${t('stats.ridesN', { count: period.allTime.rides })}`}</AppText>
           <AppText variant="body" tone="text2" testID="stats-longest">{`${t('stats.longest')}: ${t('stats.km', { n: km(period.longestM) })}`}</AppText>
         </Card>
+
+        <Button testID="stats-wrapped" label={t('wrapped.title')} icon="route" variant="secondary" fullWidth onPress={() => router.push('/you/wrapped')} />
 
         <Card style={{ gap: space[3] }}>
           <AppText variant="h2">{t('stats.costTitle')}</AppText>

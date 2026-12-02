@@ -36,6 +36,8 @@ import { buildAutoTitle } from '@/features/activity/autoTitle';
 import { ShareCard, type ShareTemplate } from '@/features/activity/ShareCard';
 import { trimPolyline } from '@/features/activity/gpx';
 import { RideMap } from '@/features/maps/RideMap';
+import { AnalyticsCard, hardBrakeMarks } from '@/features/analytics/AnalyticsCard';
+import { readRideAnalytics } from '@/features/analytics/store';
 
 type SaveState = 'unsaved' | 'saving' | 'saved_phone' | 'saved_synced';
 
@@ -119,6 +121,7 @@ export default function RideSummaryScreen() {
     );
   }
 
+  const analytics = readRideAnalytics(activity.clientId);
   const distanceKm = activity.distanceM / 1000;
   const elapsedMin = Math.round(activity.movingS / 60);
 
@@ -170,7 +173,7 @@ export default function RideSummaryScreen() {
           </Card>
         )}
 
-        <RideMap polyline={activity.polyline} />
+        <RideMap polyline={activity.polyline} marks={hardBrakeMarks(analytics, t('analytics.brakeMark'))} />
 
         {/* Stat grid — HudNumber for scannable display (N6: recognition) */}
         <Card testID="stat-grid">
@@ -210,6 +213,8 @@ export default function RideSummaryScreen() {
         />
 
         {/* Visibility picker — HCI: privacy model (Week 2) plain-English descriptions */}
+        <AnalyticsCard analytics={analytics} />
+
         <Card testID="visibility-picker">
           <AppText variant="label" tone="text1">{t('summary.visibilityLabel')}</AppText>
           {visKeys.map((v) => (
