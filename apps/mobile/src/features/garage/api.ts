@@ -105,7 +105,7 @@ export async function fetchBikes(): Promise<Bike[]> {
 
 // ─── Mutations ───────────────────────────────────────────────────────────────
 
-/** Add a new bike. Returns the created bike. Throws 'PRO_LIMIT_BIKES' on free-tier limit. */
+/** Add a new bike. Returns the created bike. Throws 'BIKE_LIMIT' past the 10-bike guard. */
 export async function addBike(input: BikeInput): Promise<Bike> {
   if (!isSupabaseConfigured()) throw new Error('Supabase not configured');
   const sb = getSupabase();

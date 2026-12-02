@@ -1,10 +1,11 @@
 /**
  * Persisted gesture settings store (F2.3).
  * Stores sensitivity (standard / gloves), showActionButtons, leftHandedMirror,
- * and Pro-gated custom gesture mappings.
+ * and custom gesture mappings (free for everyone while everything is free; see lib/plan).
  */
 import { create } from 'zustand';
 import { kv } from '@/lib/kv';
+import { hasPro } from '@/lib/plan';
 import type { GestureId, SensitivityMode } from './thresholds';
 import type { ActionId } from './actions';
 
@@ -23,14 +24,16 @@ const DEFAULT_DATA: GestureSettingsData = {
   showActionButtons: false,
   leftHandedMirror: false,
   customMappings: {},
-  isPro: false,
+  isPro: hasPro(),
 };
 
 function loadInitial(): GestureSettingsData {
   try {
     const raw = kv.get(SETTINGS_KEY);
     if (!raw) return DEFAULT_DATA;
-    return { ...DEFAULT_DATA, ...(JSON.parse(raw) as Partial<GestureSettingsData>) };
+    const saved = { ...DEFAULT_DATA, ...(JSON.parse(raw) as Partial<GestureSettingsData>) };
+    // a value saved before everything became free must not lock re-mapping
+    return { ...saved, isPro: saved.isPro || hasPro() };
   } catch {
     return DEFAULT_DATA;
   }

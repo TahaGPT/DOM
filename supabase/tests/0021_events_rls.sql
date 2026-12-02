@@ -37,8 +37,12 @@ insert into public.events (id, host_id, title, starts_at, meet_lat, meet_lng, me
   ('ee000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000001', 'Unlisted run', now() + interval '4 days', 33.7, 73.0, 'Here', 'unlisted', 'draft'),
   ('ee000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-000000000001', 'Private run', now() + interval '5 days', 33.7, 73.0, 'Here', 'private', 'draft');
 update public.events set status = 'published' where id = 'ee000000-0000-4000-8000-000000000002';
-select throws_ok($$ update public.events set status = 'published' where id = 'ee000000-0000-4000-8000-000000000003' $$,
-  'P0001', 'HOST_LIMIT_REACHED', 'a Free host cannot publish a 3rd active ride');
+update public.events set status = 'published' where id = 'ee000000-0000-4000-8000-000000000003';
+insert into public.events (host_id, title, starts_at, meet_lat, meet_lng, meet_label, visibility, status)
+select 'e0000000-0000-4000-8000-000000000001', 'Extra run ' || n, now() + interval '6 days', 33.7, 73.0, 'Here', 'private', 'published' from generate_series(1, 7) n;
+select throws_ok($$ insert into public.events (host_id, title, starts_at, meet_lat, meet_lng, meet_label, visibility, status)
+  values ('e0000000-0000-4000-8000-000000000001', 'Eleventh', now() + interval '6 days', 33.7, 73.0, 'Here', 'private', 'published') $$,
+  'P0001', 'HOST_LIMIT_REACHED', 'a host can run 10 active rides (all free); the 11th is refused');
 select throws_ok($$ insert into public.events (host_id, title, starts_at, meet_lat, meet_lng, meet_label, status)
   values ('e0000000-0000-4000-8000-000000000001', 'Old', now() - interval '2 days', 33.7, 73.0, 'x', 'draft');
   update public.events set status = 'cancelled' where title = 'Murree Breakfast Run';

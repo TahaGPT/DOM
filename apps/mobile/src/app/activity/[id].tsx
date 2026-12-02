@@ -2,13 +2,14 @@
  * Activity detail screen (F2.5) — `/activity/[id]`
  *
  * Shows a saved ride detail with stats + map + delete option (soft-delete with 5 s undo).
- * GPX export is Pro-gated.
+ * GPX export (free for everyone while everything is free).
  *
  * HCI:
  *  - Slips (L4): delete requires confirmation + 5 s undo
  *  - Progressive disclosure (N4): GPX export shown but labelled "Pro"
  */
 import { useCallback, useEffect, useState } from 'react';
+import { hasPro } from '@/lib/plan';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -60,7 +61,7 @@ export default function ActivityDetailScreen() {
         startedAt: activity.startedAt,
         name: activity.title ?? 'DOM Ride',
         polyline: activity.polyline,
-        isPro: false, // Pro entitlements wired in F7.x
+        isPro: hasPro(), // everything is free for now (lib/plan)
       });
       void Share.share({ message: gpx, title: `${activity.title ?? 'ride'}.gpx` });
     } catch (e) {

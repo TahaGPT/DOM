@@ -1,5 +1,7 @@
 # DOM: Business Model
 
+> **Status (owner decision, 2026-12-02): future planning only.** Everything in DOM is free for now. There are no subscriptions, Pro or Crew tiers, paywalls or paid tickets in the app. The former Pro checks read one switch (`apps/mobile/src/lib/plan.ts`, `EVERYTHING_FREE = true`). The tiers below describe what could come later.
+
 ## 1. Principles
 
 1. **Safety is free, forever.** Crash detection, SOS, auto-dial, emergency SMS, Help Circle, the roadside beacon, the rescue tag, gap alerts and nearest-hospital lookup are never paywalled. A paywall never appears inside an emergency flow.

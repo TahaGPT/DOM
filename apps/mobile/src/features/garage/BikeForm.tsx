@@ -129,7 +129,7 @@ export function BikeForm({
       });
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      setSubmitError(msg.includes('PRO_LIMIT_BIKES')
+      setSubmitError(msg.includes('BIKE_LIMIT') || msg.includes('PRO_LIMIT_BIKES')
         ? t('garage.proLimitError')
         : t('garage.saveError'));
     } finally {

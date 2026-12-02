@@ -1,13 +1,13 @@
--- F1.4: bikes RLS (owner-only), one primary per owner, free limit, and delete_user_data cleanup.  Run: pnpm test:db
+-- F1.4: bikes RLS (owner-only), one primary per owner, the 10-bike guard, and delete_user_data cleanup.  Run: pnpm test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, instance_id, aud, role, phone, created_at, updated_at)
 values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000097', now(), now()),
        ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '920000000098', now(), now());
 
--- ─── 1–3. Alice inserts her first bike, hits free limit on 2nd, sees only hers ─
+-- ─── 1–3. Alice inserts bikes up to the guard, sees only hers ─
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 
@@ -16,15 +16,20 @@ select lives_ok($$
   values ('11111111-1111-1111-1111-111111111111', 'Honda', 'CG 125', 2021, 'petrol', 0, true)
 $$, 'alice can insert first bike');
 
+select lives_ok($$
+  insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
+  select '11111111-1111-1111-1111-111111111111', 'Yamaha', 'YBR 125', 2022, 'petrol', 0, false from generate_series(1, 9)
+$$, 'everything is free: alice can keep more than one bike (10 in all)');
+
 select throws_like($$
   insert into public.bikes (user_id, make, model, year, fuel_type, odometer_km, is_primary)
-  values ('11111111-1111-1111-1111-111111111111', 'Yamaha', 'YBR 125', 2022, 'petrol', 0, false)
-$$, '%PRO_LIMIT_BIKES%', 'alice cannot insert second bike on free tier');
+  values ('11111111-1111-1111-1111-111111111111', 'Suzuki', 'GS 150', 2022, 'petrol', 0, false)
+$$, '%BIKE_LIMIT%', 'an 11th bike is refused (abuse guard, not a paywall)');
 
 select is(
   (select count(*)::int from public.bikes where user_id = '11111111-1111-1111-1111-111111111111'),
-  1,
-  'alice sees exactly her 1 bike'
+  10,
+  'alice sees exactly her 10 bikes'
 );
 
 -- ─── 4–7. Bob cannot see Alice's bike; inserts his own; single primary check ──

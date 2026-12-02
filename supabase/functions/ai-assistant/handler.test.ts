@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FREE_CHATS_PER_MONTH, handle, monthKey, parseBody, resetsOn, withBikeContext, type Deps, type ModelResult } from './handler.ts';
+import { CHATS_PER_MONTH, handle, monthKey, parseBody, resetsOn, withBikeContext, type Deps, type ModelResult } from './handler.ts';
 import { hasDefinitiveClaim, OUTPUT_SCHEMA, parseModelReply } from './schema.ts';
 
 const bike = { make: 'Honda', model: 'CD70', engineCc: 70, odometerKm: 12843, recentServices: [{ type: 'oil', doneOn: '2026-11-01' }] };
@@ -78,7 +78,7 @@ describe('danger is handled by rules, not the model', () => {
 });
 
 describe('monthly limit', () => {
-  it('a new conversation uses one of the 5 free chats for that month', async () => {
+  it('a new conversation uses one of the monthly chats', async () => {
     const d = deps();
     await call(d, msg('it vibrates'));
     assert.deepEqual(d.quota, ['u1:2026-12']);
@@ -89,10 +89,10 @@ describe('monthly limit', () => {
     assert.deepEqual(d.quota, []);
   });
   it('the 6th is refused with the reset date, and the model is not called', async () => {
-    const d = deps({ consumeChat: async () => ({ allowed: false, used: FREE_CHATS_PER_MONTH }) });
+    const d = deps({ consumeChat: async () => ({ allowed: false, used: CHATS_PER_MONTH }) });
     const r = await call(d, msg('it vibrates'));
     assert.equal(r.status, 429);
-    assert.deepEqual([r.json.error, r.json.limit, r.json.resetsOn], ['limit', 5, '2027-01-01']);
+    assert.deepEqual([r.json.error, r.json.limit, r.json.resetsOn], ['limit', CHATS_PER_MONTH, '2027-01-01']);
     assert.equal(d.calls, 0);
   });
   it('month helpers', () => {

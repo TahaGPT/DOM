@@ -5,7 +5,8 @@ import { detectRedFlags } from '../_shared/aiSafety.ts';
 import { RETRY_NOTE, ruleAssessment, SYSTEM_PROMPT } from './prompt.ts';
 import { escalate, hasDefinitiveClaim, parseModelReply, replyText, type Reply } from './schema.ts';
 
-export const FREE_CHATS_PER_MONTH = 5;
+/** Fair-use cap that protects the shared model quota (everything in DOM is free; this is not a paid tier). */
+export const CHATS_PER_MONTH = 30;
 export const MAX_MESSAGES = 14;
 export const MAX_CHARS = 1000;
 
@@ -85,8 +86,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   // 2. Monthly limit: counted when a conversation starts. Safety answers above are never counted or blocked.
   if (body.newThread) {
-    const q = await deps.consumeChat(userId, monthKey(now), FREE_CHATS_PER_MONTH);
-    if (!q.allowed) return json(429, { error: 'limit', used: q.used, limit: FREE_CHATS_PER_MONTH, resetsOn: resetsOn(now) });
+    const q = await deps.consumeChat(userId, monthKey(now), CHATS_PER_MONTH);
+    if (!q.allowed) return json(429, { error: 'limit', used: q.used, limit: CHATS_PER_MONTH, resetsOn: resetsOn(now) });
   }
 
   // 3. The model: up to two tries, because a reply that is malformed or states a diagnosis as fact is not shown.

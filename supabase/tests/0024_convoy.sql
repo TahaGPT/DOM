@@ -1,4 +1,4 @@
--- F4.4: who may share, who may join the live channel, the 12-sharer cap, automatic ends, and "no positions stored".
+-- F4.4: who may share, who may join the live channel, the 50-sharer cap, automatic ends, and "no positions stored".
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(28);
@@ -6,15 +6,15 @@ select plan(28);
 insert into auth.users (id, instance_id, aud, role, phone, created_at, updated_at)
 select ('c4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        '9200000044' || lpad(n::text, 2, '0'), now(), now()
-from generate_series(1, 16) n;
--- 01 = host, 02 = rider, 03 = rider not checked in, 04 = outsider, 05..16 = a big group
+from generate_series(1, 54) n;
+-- 01 = host, 02 = rider, 03 = rider not checked in, 04 = outsider, 05..54 = a big group
 
 insert into public.events (id, host_id, title, starts_at, meet_lat, meet_lng, meet_label, status) values
   ('c4e00000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000001', 'Convoy ride', now(), 33.7, 73.05, 'Zero Point', 'draft');
 update public.events set status = 'published' where id = 'c4e00000-0000-4000-8000-000000000001';
 insert into public.event_attendees (event_id, user_id, status)
 select 'c4e00000-0000-4000-8000-000000000001', ('c4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, 'going'
-from generate_series(2, 16) n where n <> 4;
+from generate_series(2, 54) n where n <> 4;
 update public.event_attendees set checked_in_at = now() where event_id = 'c4e00000-0000-4000-8000-000000000001' and user_id <> 'c4000000-0000-4000-8000-000000000003';
 
 -- nothing in the schema can hold a convoy position
@@ -47,21 +47,22 @@ select set_config('request.jwt.claims', '{"sub":"c4000000-0000-4000-8000-0000000
 select throws_ok($$ select * from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001') $$, 'P0001', 'NOT_CHECKED_IN', 'outsiders cannot share');
 select is((select count(*)::int from public.convoy_status('c4e00000-0000-4000-8000-000000000001')), 0, 'outsiders learn nothing about who is sharing');
 
--- fill all 12 free places (riders 05..16), then a 13th is refused
+-- fill all 50 places (riders 05..54), then a 51st is refused
 reset role;
 insert into public.convoy_sessions (event_id, user_id, expires_at)
-select 'c4e00000-0000-4000-8000-000000000001', ('c4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, now() + interval '12 hours' from generate_series(5, 16) n;
+select 'c4e00000-0000-4000-8000-000000000001', ('c4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, now() + interval '12 hours' from generate_series(5, 54) n;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c4000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
-select throws_ok($$ select * from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001') $$, 'P0001', 'CONVOY_FULL', 'the 13th free sharer is told it is full');
+select throws_ok($$ select * from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001') $$, 'P0001', 'CONVOY_FULL', 'the 51st sharer is told it is full');
 select set_config('request.jwt.claims', '{"sub":"c4000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
 select lives_ok($$ select * from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001') $$, 'someone already sharing is never pushed out');
 reset role;
-create table public.subscriptions (user_id uuid, event_limit int, convoy_limit int);
-insert into public.subscriptions values ('c4000000-0000-4000-8000-000000000001', 5, 50);
+select is(public.convoy_cap('c4000000-0000-4000-8000-000000000001'), 50, 'every host gets the same 50 places: no paid plan');
+-- one rider leaves, so rider 02 can start sharing (used by the removal checks below)
+delete from public.convoy_sessions where user_id = 'c4000000-0000-4000-8000-000000000054';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c4000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
-select is((select sharers from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001')), 13, 'a Crew host allows more');
+select count(*) from public.start_convoy_session('c4e00000-0000-4000-8000-000000000001');
 
 -- removal ends the session and moves everyone to a new channel
 select set_config('request.jwt.claims', '{"sub":"c4000000-0000-4000-8000-000000000001","role":"authenticated"}', true);

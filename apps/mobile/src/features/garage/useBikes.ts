@@ -3,6 +3,7 @@
  * Fetches active bikes for the signed-in user; exposes add / update / softDelete / restore / setPrimary.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_BIKES } from '@/lib/plan';
 import {
   fetchBikes,
   addBike,
@@ -24,12 +25,12 @@ export type UseBikesResult = {
   softDelete: (id: string) => Promise<void>;
   restore: (id: string) => Promise<void>;
   setPrimary: (id: string) => Promise<void>;
-  /** true when the user is on the free tier and already has ≥ 1 bike */
+  /** true when the rider already has the most bikes allowed (MAX_BIKES) */
   atFreeLimit: boolean;
 };
 
-/** Free-tier limit: 1 bike. F7.3 will update this per subscription. */
-const FREE_LIMIT = 1;
+/** Abuse guard, not a paywall: everything is free (see lib/plan). */
+const FREE_LIMIT = MAX_BIKES;
 
 export function useBikes(): UseBikesResult {
   const [bikes, setBikes] = useState<Bike[]>([]);

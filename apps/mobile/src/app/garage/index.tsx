@@ -171,7 +171,7 @@ export default function GarageScreen() {
         )}
       </ScrollView>
 
-      {/* Pro gate sheet */}
+      {/* bike limit sheet (abuse guard, not a paywall) */}
       <Sheet
         visible={proSheet}
         title={t('garage.proSheet.title')}

@@ -643,7 +643,7 @@
           "deleteConfirm": "Delete",
           "deleted": "Ride deleted",
           "gpxExport": "Export GPX",
-          "gpxProOnly": "GPX export is a Pro feature"
+          "gpxProOnly": "GPX export is not available right now"
         },
         "activity": {
           "km": "{{value}} km",
@@ -721,10 +721,10 @@
     "range": "range",
     "deleteBike": "Delete bike",
     "saveError": "Couldn't save. Please try again.",
-    "proLimitError": "Upgrade to Pro to add more than one bike.",
+    "proLimitError": "You can keep up to 10 bikes. Remove one to add another.",
     "proSheet": {
-      "title": "Unlimited bikes with Pro",
-      "body": "The free plan includes one bike. Upgrade to Pro to add all your motorcycles and switch between them.",
+      "title": "Bike limit reached",
+      "body": "You can keep up to 10 bikes in your garage. Remove one to add another.",
       "notNow": "Not now"
     },
     "form": {
@@ -942,7 +942,7 @@
       "leftMirror": "Left-handed mirror",
       "leftMirrorDesc": "Mirrors left and right panel swipes.",
       "remapTitle": "Custom gesture mapping",
-      "proOnly": "Pro feature — upgrade to re-map gestures.",
+      "proOnly": "Re-mapping is not available right now.",
       "resetMappings": "Reset to defaults",
       "replayTutorial": "Replay gesture tutorial"
     }
@@ -1006,7 +1006,7 @@
     "deleteConfirm": "Delete",
     "deleted": "Ride deleted",
     "gpxExport": "Export GPX",
-    "gpxProOnly": "GPX export is a Pro feature"
+    "gpxProOnly": "GPX export is not available right now"
   },
   "activity": {
     "km": "{{value}} km",
@@ -1380,7 +1380,7 @@
       }
     },
     "errors": {
-      "hostLimit": "You can host 2 active rides at a time on the free plan. End or cancel one to publish another.",
+      "hostLimit": "You can host 10 active rides at a time. End or cancel one to publish another.",
       "startInPast": "Pick a start time in the future.",
       "offline": "You're offline. Your ride is saved on this phone — try again when connected.",
       "generic": "Something went wrong. Please try again."
@@ -1565,7 +1565,7 @@
       "reconnecting": "No connection to the group right now. DOM keeps trying."
     },
     "errors": {
-      "full": "Live sharing is full on this ride (12 riders on the free plan). Ride with the group; the host can add more places with a Crew plan.",
+      "full": "Live sharing is full on this ride (50 riders). Ride with the group.",
       "notCheckedIn": "Check in to the ride first.",
       "notLive": "Sharing starts once the host starts the ride.",
       "offline": "You're offline. Try again when connected.",
@@ -2165,8 +2165,8 @@
     },
     "limit": {
       "title": "You've used your free chats this month",
-      "body": "The free plan includes {{limit}} conversations a month. It resets on {{date}}. Safety warnings always work.",
-      "bodyNoDate": "The free plan includes a few conversations each month. Safety warnings always work."
+      "body": "DOM includes {{limit}} conversations a month. It resets on {{date}}. Safety warnings always work.",
+      "bodyNoDate": "DOM includes a set number of conversations each month. Safety warnings always work."
     },
     "fallback": {
       "title": "You can still:",
