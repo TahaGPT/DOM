@@ -12,7 +12,7 @@
 import type { ColorValue, ThemeColors } from './colors.ts';
 
 /** Measured from the picture file by tools/brand/glass-bg.mjs; a test checks these two numbers still match assets/brand/glass-bg.json. */
-export const GLASS_BACKDROP = { peakLuminance: 0.045, peakColor: '#632806' } as const;
+export const GLASS_BACKDROP = { peakLuminance: 0.045, peakColor: '#612904' } as const;
 
 /** Replaces these tokens while glass is on. `bg` is transparent: the picture shows through; everything else frosts over it. */
 export const glassOverrides = {

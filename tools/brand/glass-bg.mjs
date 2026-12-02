@@ -15,8 +15,8 @@ import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(here, '../../assets/brand');
-const W = 1080;
-const H = 2340;
+const W = 540; // half size: the picture is blurred anyway, and a smaller bitmap decodes faster and uses a quarter of the memory per screen
+const H = 1170;
 /** relative luminance of the brightest pixel. While glass is on, secondary text is lifted (text2 #C2C2C8, text3 #A4A4AC): text3 keeps 4.5:1 up to a backdrop of about 0.046 */
 export const PEAK_LUMINANCE = 0.045;
 
@@ -54,7 +54,7 @@ async function pixels(buf) {
   return { peak, mean: sum / n, peakRgb };
 }
 
-let base = await sharp(input ? input : Buffer.from(svg)).resize(W, H, { fit: 'cover' }).blur(input ? 42 : 70).png().toBuffer();
+let base = await sharp(input ? input : Buffer.from(svg)).resize(W, H, { fit: 'cover' }).blur(input ? 21 : 35).png().toBuffer();
 // darken with a multiply-style factor until the brightest pixel is under the limit (binary search on the factor)
 let lo = 0.05;
 let hi = 1;

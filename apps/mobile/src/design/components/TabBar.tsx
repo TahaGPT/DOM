@@ -63,8 +63,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         },
       ]}
     >
-      {Platform.OS !== 'web' && (
-        <BlurView intensity={glass?.active ? glass.blur : 60} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      {Platform.OS !== 'web' && !glass?.active && (
+        <BlurView intensity={60} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
       )}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: glass?.active ? glass.solid : c.surface, opacity: glass?.active ? 1 : Platform.OS === 'web' ? 0.96 : 0.85 }]} pointerEvents="none" />
       <View style={styles.row}>
