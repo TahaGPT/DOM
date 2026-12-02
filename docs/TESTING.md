@@ -99,7 +99,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-26 | Save parking (airplane mode) → reopen → navigate back | Parking | F5.4 | 🚧 flow written (`parking/save-find.yaml`), device run pending |
 | RG-29 | Add oil-change record → reminder recalculated → notification scheduled | Maintenance | F6.3 | 🚧 flow written (`maintenance/oil-change.yaml`), device run pending |
 | RG-30 | AI chat: symptom → questions → advice; safety-critical symptom → "stop riding" escalation; AI offline → fallback | AI | F6.4 | 🚧 flow written (`ai/troubleshoot.yaml`), device run pending; needs the deployed function for the AI steps |
-| RG-31 | Find a rider → Follow → their ride in the feed → Rev → take it back → Block hides them (no comments: owner decision) | Social | F7.1 | 🚧 flow written (`social/follow-rev.yaml`); hosted migration + device run pending |
+| RG-31 | Find a rider → Follow → their ride in the feed → Rev → take it back → Block hides them (no comments: owner decision) | Social | F7.1 | 🚧 flow written (`social/follow-rev.yaml`); device run pending |
 | RG-32 | Club page → join → club calendar shows its rides | Clubs | F7.2 | ⬜ |
 | RG-33 | Paywall → sandbox purchase → Pro features unlocked; **safety features never gated** before or after | Subscriptions | F7.3 | ⬜ |
 | RG-34 | Paid ride → sandbox checkout → ticket issued → check-in with ticket | Ticketing | F7.4 | ⬜ |
