@@ -105,7 +105,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-34 | Paid ride → sandbox checkout → ticket issued → check-in with ticket | Ticketing | F7.4 | ⬜ |
 | RG-35 | Pro ride summary shows lean angle and braking events | Pro analytics | F7.5 | ⬜ |
 | RG-36 | Plan a curvy route with fuel stops → download offline pack → airplane mode → map + POIs still visible | Planner/offline | F7.6 | ⬜ |
-| RG-37 | Start Beacon → family link live → arrival triggers "reached safely" SMS | Beacon | F7.7 | 🚧 flow written (`family/beacon.yaml`: start → pill on every screen → stop; arrival covered by unit tests); hosted deploy + device run pending |
+| RG-37 | Start Beacon → family link live → arrival triggers "reached safely" SMS | Beacon | F7.7 | 🚧 flow written (`family/beacon.yaml`: start → pill on every screen → stop; arrival covered by unit tests); live-site publish, SMS provider and device run pending |
 | RG-38 | Study Mode: start session → run a task → log exported as CSV → one-tap reset restores the seed | Study Mode | F8.1 | ⬜ |
 | RG-39 | `pnpm a11y:web` on all key routes: 0 critical/serious violations | A11y | F8.2 | ⬜ |
 | RG-40 | Release build smoke: production config, prod emergency numbers present, **test-number guard disabled only in prod** | Release | F8.4 | ⬜ |
