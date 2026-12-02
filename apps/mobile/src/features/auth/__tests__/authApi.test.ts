@@ -37,10 +37,14 @@ describe('oauthRedirectUri', () => {
       expect(require('../authApi').oauthRedirectUri()).toBe('exp://192.168.1.5:8081/--/auth/callback');
     });
     jest.isolateModules(() => {
-      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: { hostUri: '192.168.1.5:8081' } } }));
-      jest.doMock('expo-linking', () => ({ createURL: (path: string) => `dom://${path}` }));
-       
-      expect(require('../authApi').oauthRedirectUri()).toMatch(/^dom:\/\/auth\/callback$/);
+      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: { scheme: 'dom', hostUri: '192.168.1.5:8081' } } }));
+      // a development build's createURL answers exp://<dev server>/…, which Android gives to Expo Go: it must never be used
+      jest.doMock('expo-linking', () => ({ createURL: (path: string) => `exp://192.168.1.5:8081/--/${path}` }));
+      expect(require('../authApi').oauthRedirectUri()).toBe('dom://auth/callback');
+    });
+    jest.isolateModules(() => {
+      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: {} } }));
+      expect(require('../authApi').oauthRedirectUri()).toBe('dom://auth/callback');
     });
   });
 });

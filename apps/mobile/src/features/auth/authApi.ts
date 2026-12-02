@@ -4,7 +4,6 @@
  * Every failure is classified into something the rider can act on (N9): the screens map the kind to copy.
  */
 import Constants from 'expo-constants';
-import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { queryClient } from '@/lib/queryClient';
 import { getSupabase } from '@/lib/supabase';
@@ -132,7 +131,12 @@ export function parseRedirect(url: string): { code?: string; error?: string } {
  */
 export function oauthRedirectUri(): string {
   const expoGoHost = Constants.expoGoConfig ? Constants.expoConfig?.hostUri : null;
-  return expoGoHost ? `exp://${expoGoHost}/--/auth/callback` : Linking.createURL('auth/callback');
+  if (expoGoHost) return `exp://${expoGoHost}/--/auth/callback`;
+  // Always the app's OWN scheme outside Expo Go. `Linking.createURL` answers `exp://<dev server>/--/…` in a development build, and
+  // on a phone that also has Expo Go installed Android hands that link to Expo Go, so the sign-in never reached DOM and the
+  // screen stayed on "Finishing sign-in" (found on a real phone, 2026-12-02).
+  const scheme = Constants.expoConfig?.scheme;
+  return `${(Array.isArray(scheme) ? scheme[0] : scheme) ?? 'dom'}://auth/callback`;
 }
 
 export type OAuthProvider = 'google' | 'apple';
