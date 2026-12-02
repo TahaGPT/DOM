@@ -466,6 +466,8 @@
   // Keep this in sync with deploys: `supabase functions deploy <name>` reads it (no --no-verify-jwt flag needed).
   "functions": {
     "live-track": { "verify_jwt": false },
+    "beacon-track": { "verify_jwt": false },
+    "beacon-notify": { "verify_jwt": true },
     "rescue-notify": { "verify_jwt": false },
     "sos-dispatch": { "verify_jwt": false },
     "help-dispatch": { "verify_jwt": false },

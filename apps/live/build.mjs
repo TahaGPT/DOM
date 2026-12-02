@@ -20,7 +20,7 @@ for (const f of readdirSync(new URL('./src/', import.meta.url))) {
   const js = stripTypeScriptTypes(ts, { mode: 'strip' }).replace(/(from\s+'\.\/[^']+)\.ts'/g, "$1.js'");
   writeFileSync(new URL(f.replace(/\.ts$/, '.js'), out), js);
 }
-for (const f of ['index.html', 'rescue.html', 'styles.css', '_headers']) copyFileSync(new URL(`./${f}`, import.meta.url), new URL(f, out));
+for (const f of ['index.html', 'rescue.html', 'beacon.html', 'styles.css', '_headers']) copyFileSync(new URL(`./${f}`, import.meta.url), new URL(f, out));
 copyFileSync(new URL('./public/og-default.png', import.meta.url), new URL('og-default.png', out));
 
 const url = (process.env.DOM_SUPABASE_URL ?? '').trim();

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- No rider name, location or token in any meta tag: SMS/WhatsApp link previews must never leak them. -->
+    <title>DOM · Ride beacon</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <span class="brand" id="title">DOM · Ride beacon</span>
+      <button class="btn secondary small" id="lang-btn" type="button">اردو / EN</button>
+    </header>
+    <div class="test-flag" id="test-flag" role="note" style="display:none"></div>
+    <div id="map" aria-hidden="true" style="display:none"></div>
+    <main id="content"><div class="card">Loading…</div></main>
+    <script async src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" onload="window.__mapReady && window.__mapReady()"></script>
+    <script src="config.js"></script>
+    <script type="module" src="beaconPage.js"></script>
+  </body>
+</html>

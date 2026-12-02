@@ -42,6 +42,8 @@ import { RideLocationBridge } from '@/features/ride/RideLocationBridge';
 import { crashService, startCrashServiceBinding } from '@/features/safety/crashService';
 import { buildIncidentContext } from '@/features/safety/incidentContext';
 import { startLiveSharingBinding } from '@/features/safety/liveSharing';
+import { defaultDeps as familyDeps, startFamilyBeaconBinding } from '@/features/family/service';
+import { onBeaconArrived } from '@/features/family/arrivalNotice';
 import { startConvoyBinding } from '@/features/convoy';
 import { startPendingResolveWorker, useIncidentStore } from '@/features/safety/incidentStore';
 
@@ -71,6 +73,7 @@ export default function RootLayout() {
     const stopSession = startSession();
     const stopCrash = startCrashServiceBinding();
     const stopLiveSharing = startLiveSharingBinding();
+    const stopFamilyBeacon = startFamilyBeaconBinding(familyDeps((a, n) => void onBeaconArrived(a, n)));
     const stopConvoy = startConvoyBinding();
     const stopResolveRetries = startPendingResolveWorker();
     const unsubCrashTrigger = crashService.subscribeEvents((ev) => {
@@ -86,6 +89,7 @@ export default function RootLayout() {
       stopSession();
       stopCrash();
       stopLiveSharing();
+      stopFamilyBeacon();
       stopConvoy();
       stopResolveRetries();
       unsubCrashTrigger();

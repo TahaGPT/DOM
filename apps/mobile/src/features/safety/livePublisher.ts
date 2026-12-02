@@ -87,13 +87,19 @@ export function createDefaultLivePublisherDeps(
   };
 }
 
-export function intervalForSpeed(speedKmh: number): number {
-  return speedKmh >= 5 ? MOVING_INTERVAL_MS : STATIONARY_INTERVAL_MS;
+/** How often to report. The emergency link uses the defaults; the Family Beacon asks for gentler intervals to save battery. */
+/** `noFixMs`: how soon to look again when there is no GPS fix yet (so the first position is not delayed by a long stationary interval). */
+export type PublisherIntervals = { movingMs: number; stationaryMs: number; dbMs: number; noFixMs?: number };
+const DEFAULT_INTERVALS: PublisherIntervals = { movingMs: MOVING_INTERVAL_MS, stationaryMs: STATIONARY_INTERVAL_MS, dbMs: DB_UPSERT_INTERVAL_MS };
+
+export function intervalForSpeed(speedKmh: number, iv: PublisherIntervals = DEFAULT_INTERVALS): number {
+  return speedKmh >= 5 ? iv.movingMs : iv.stationaryMs;
 }
 
 export function startLivePublisher(
   token: string,
   deps: LivePublisherDeps,
+  iv: PublisherIntervals = DEFAULT_INTERVALS,
 ): { stop: () => void; tickNow: () => Promise<void> } {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -122,7 +128,7 @@ export function startLivePublisher(
       };
       // A network error must never stop the loop: the next tick simply tries again.
       await deps.broadcast(channel, payload).catch(() => {});
-      if (ts - lastDbUpsertMs >= DB_UPSERT_INTERVAL_MS) {
+      if (ts - lastDbUpsertMs >= iv.dbMs) {
         try {
           await deps.upsertLastLocation(token, payload);
           lastDbUpsertMs = ts;
@@ -130,9 +136,9 @@ export function startLivePublisher(
           // retried on the next tick
         }
       }
-      scheduleNext(intervalForSpeed(pt.speedKmh));
+      scheduleNext(intervalForSpeed(pt.speedKmh, iv));
     } else {
-      scheduleNext(STATIONARY_INTERVAL_MS);
+      scheduleNext(iv.noFixMs ?? iv.stationaryMs);
     }
   };
 

@@ -1,0 +1,36 @@
+# RG-37 — Family beacon: start with an emergency contact → the BEACON pill shows on every screen → stop → the pill is gone.
+# Needs: a signed-in rider with at least one emergency contact, and EXPO_PUBLIC_LIVE_BASE_URL set.
+# The arrival part (2 minutes within 300 m → one "reached safely" text) is covered by unit tests with a fake clock, and by the
+# simulated ride to the seeded destination once the live site and an SMS service are deployed.
+appId: app.dom.rider.dev
+tags:
+  - regression
+  - RG-37
+---
+- launchApp
+- tapOn:
+    id: home-family
+- assertVisible:
+    id: start-beacon
+- tapOn:
+    id: 'family-contact-.*'
+- assertVisible: 'can follow your ride'
+- tapOn:
+    id: family-start
+# the rider's own messages app opens with the link; come back
+- back
+- assertVisible:
+    id: active-beacon
+- assertVisible:
+    id: beacon-pill
+# the pill follows the rider to other screens
+- tapOn:
+    id: tab-nearby
+- assertVisible:
+    id: beacon-pill
+- tapOn:
+    id: beacon-pill
+- tapOn:
+    id: beacon-pill-stop
+- assertNotVisible:
+    id: beacon-pill

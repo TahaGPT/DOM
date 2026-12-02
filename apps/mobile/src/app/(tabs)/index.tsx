@@ -20,6 +20,7 @@ import { AppText, Button, Card, StatusPill, useToast } from '@/design/components
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
+import { TellFamilyCard } from '@/features/family/TellFamilyCard';
 import { HomeFeed, openDiscover } from '@/features/social/HomeFeed';
 import { atBottom, isEndSwipe, nearBottom } from '@/features/social/endSwipe';
 import { useRideCards } from '@/features/social/useRideCards';
@@ -243,6 +244,7 @@ export default function HomeTab() {
             {maint.bikeId ? (
               <Button testID="home-ask-ai" label={t('ai.homeTile')} variant="ghost" icon="mechanic" fullWidth onPress={() => router.push({ pathname: '/ai/[id]', params: { id: maint.bikeId! } })} />
             ) : null}
+            <Button testID="home-family" label={t('family.homeTile')} variant="secondary" icon="live" fullWidth onPress={() => router.push('/family')} />
             <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
           </View>
         </Card>
@@ -253,6 +255,8 @@ export default function HomeTab() {
             <Button testID="open-sim" label={t('dev.simulation')} variant="ghost" icon="route" onPress={() => router.push('/dev/menu')} />
           </View>
         ) : null}
+
+        <TellFamilyCard />
 
         {signedInOnboarded ? <HomeFeed feed={feed} /> : null}
       </ScrollView>

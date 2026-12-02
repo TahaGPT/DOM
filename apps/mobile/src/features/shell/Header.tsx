@@ -9,6 +9,7 @@ import { useTheme } from '@/design/theme';
 import { AppText, Badge, IconButton } from '@/design/components';
 import { useNotificationsStore } from '@/features/notifications/store';
 import { LivePill } from '@/features/convoy/LivePill';
+import { BeaconPill } from '@/features/family/BeaconPill';
 import { SosPill } from './SosPill';
 
 export type HeaderProps = {
@@ -62,6 +63,7 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
     </View>
     {/* own row: visible on every screen while sharing, without squeezing the title (F4.4) */}
     <LivePill />
+    <BeaconPill />
     </View>
   );
 }
