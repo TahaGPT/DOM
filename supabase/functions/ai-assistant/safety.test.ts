@@ -41,3 +41,18 @@ describe('rule details', () => {
   it('normalize keeps Urdu letters and drops the rest', () => assert.equal(normalize("  Brakes!!  فیل ,"), 'brakes فیل'));
   it('every rule has patterns', () => assert.ok(RED_FLAGS.every((f) => f.patterns.length >= 3)));
 });
+
+describe('paraphrases found missing by the Gemini evaluation (2026-12-02)', () => {
+  for (const [text, id] of [
+    ['a thin grey cloud keeps coming from the side of the engine', 'smoke'],
+    ['the bike suddenly has no pull on the flyover and I had to coast to the side', 'power'],
+    ['when I lean into a turn the handle starts shaking by itself', 'steering'],
+  ] as const) {
+    it(`flags ${id}: ${text.slice(0, 40)}`, () => assert.ok(detectRedFlags(text).some((f) => f.id === id)));
+  }
+  it('ordinary talk about handles, clouds and coasting is not flagged', () => {
+    for (const t of ['how do I handle a rainy ride', 'the weather has a cloud forecast tomorrow', 'I coast to a stop at the signal and the bike rolls fine', 'the handle grip feels slippery', 'my bike has no pull in the morning until it warms up']) {
+      assert.deepEqual(detectRedFlags(t).map((f) => f.id), [], t);
+    }
+  });
+});
