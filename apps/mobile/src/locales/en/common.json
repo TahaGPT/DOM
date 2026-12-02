@@ -2282,6 +2282,10 @@
     "blockedBody": "You blocked this rider.",
     "riderMissing": "Rider not found",
     "riderMissingBody": "This rider isn't available.",
-    "noRidesYet": "No rides to show yet."
+    "noRidesYet": "No rides to show yet.",
+    "feedEndTitle": "You're all caught up",
+    "feedEndBody": "That's every ride from riders you follow. Swipe up again, or tap the button, to find group rides to join.",
+    "discoverOpen": "Find group rides",
+    "discoverHint": "Opens Discover, where public group rides anyone can join are listed"
   }
 }

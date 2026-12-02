@@ -1,5 +1,5 @@
 /** Home tab (F1.6 + F1.3): header with SOS pill + notifications bell, "Finish setup" card reading permissions + contacts, and ride quick-start. */
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,7 +20,9 @@ import { AppText, Button, Card, StatusPill, useToast } from '@/design/components
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
-import { HomeFeed } from '@/features/social/HomeFeed';
+import { HomeFeed, openDiscover } from '@/features/social/HomeFeed';
+import { atBottom, isEndSwipe, nearBottom } from '@/features/social/endSwipe';
+import { useRideCards } from '@/features/social/useRideCards';
 import { StopOfferBanner } from '@/features/safety/beacon/StopOfferBanner';
 import { useStopOffer } from '@/features/safety/beacon/useStopOffer';
 
@@ -45,6 +47,10 @@ export default function HomeTab() {
   const signedInOnboarded = useSession((s) => s.status === 'signedIn' && s.onboarded);
   const summary = useSetupSummary(userId);
   const stopOffer = useStopOffer(true);
+  // F7.1: the feed of riders you follow is the last thing on Home; swiping up at its end opens Discover
+  const feed = useRideCards('following', null, signedInOnboarded);
+  const bottom = useRef(false);
+  const swipe = useRef({ startedAtBottom: false, startY: 0 });
 
   async function enableNotifications() {
     const res = await requestPermission('notifications');
@@ -68,7 +74,20 @@ export default function HomeTab() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="home-screen">
       <Header title={t('tabs.home')} />
-      <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
+      <ScrollView
+        contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}
+        scrollEventThrottle={100}
+        onScroll={(e) => {
+          const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+          const m = { offsetY: contentOffset.y, viewHeight: layoutMeasurement.height, contentHeight: contentSize.height };
+          bottom.current = atBottom(m);
+          if (nearBottom(m) && feed.hasMore && !feed.loading) void feed.loadMore();
+        }}
+        onTouchStart={(e) => { swipe.current = { startedAtBottom: bottom.current, startY: e.nativeEvent.pageY }; }}
+        onTouchEnd={(e) => {
+          if (isEndSwipe({ ...swipe.current, endY: e.nativeEvent.pageY, hasMore: feed.hasMore, loading: feed.loading })) openDiscover();
+        }}
+      >
         <StopOfferBanner visible={stopOffer.showOffer} onDismiss={stopOffer.dismiss} />
         {!summary.allReady ? (
           <Card variant="glow" testID="finish-setup-card">
@@ -228,14 +247,14 @@ export default function HomeTab() {
           </View>
         </Card>
 
-        {signedInOnboarded ? <HomeFeed /> : null}
-
         {APP_ENV !== 'prod' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>
             <Button testID="open-gallery" label={t('gallery.open')} variant="ghost" icon="info" onPress={() => router.push('/dev/gallery')} />
             <Button testID="open-sim" label={t('dev.simulation')} variant="ghost" icon="route" onPress={() => router.push('/dev/menu')} />
           </View>
         ) : null}
+
+        {signedInOnboarded ? <HomeFeed feed={feed} /> : null}
       </ScrollView>
     </SafeAreaView>
   );

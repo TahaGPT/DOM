@@ -1,4 +1,5 @@
-# RG-31 — Follows & Revs: find a rider → Follow → their public ride is in the feed → Rev (count +1) → take it back → Block hides them.
+# RG-31 — Follows & Revs: find a rider → Follow → their public ride is in the Home feed → Rev (count +1) → take it back → Block hides them
+#         → back on Home, the end of the feed → swipe up → Discover (group rides).
 # Needs: a signed-in rider, plus a second account named "Bilal Biker" with at least one PUBLIC recorded ride.
 appId: app.dom.rider.dev
 tags:
@@ -50,3 +51,12 @@ tags:
     id: rider-unblock
 - assertVisible:
     id: rider-follow
+# the end of the feed: one more swipe up opens Discover (the button does the same)
+- back
+- scrollUntilVisible:
+    element:
+      id: home-feed-end
+- swipe:
+    direction: UP
+- assertVisible:
+    id: create-ride
