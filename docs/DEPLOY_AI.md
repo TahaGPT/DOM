@@ -8,7 +8,7 @@ The assistant is **not live yet**. The phone app, the safety rules and the funct
 | Safety rules ("stop riding") | **phone + function** (same rules, a test keeps them identical) | Work with no signal, no AI and no quota |
 | Conversation | **the phone only** | The function receives the messages each time and stores nothing |
 | Monthly counter | `ai_chat_usage` table (migration `20261201000008`) | 5 conversations a month on the free plan; only the function can change it |
-| Model call | `supabase/functions/ai-assistant` → Gemini API (`gemini.ts`) | Default `gemini-2.5-flash-lite` (cheapest tier), thinking off, replies capped at 600 tokens, JSON schema output. `AI_PROVIDER=anthropic` switches to Claude (`claude-sonnet-5-5`) |
+| Model call | `supabase/functions/ai-assistant` → Gemini API (`gemini.ts`) | Default `gemini-3.1-flash-lite` (cheapest tier), thinking off, replies capped at 600 tokens, JSON schema output. `AI_PROVIDER=anthropic` switches to Claude (`claude-sonnet-5-5`) |
 
 ## 2. Steps (owner)
 1. Create a Gemini API key in Google AI Studio. **The Google project behind the key must be allowed to use the Gemini API.** On 2026-12-02 the key in `apps/mobile/.env.local` listed its models but every call returned `403: The Gemini API free tier is not available for this project` (the free tier is not offered in every country or project). Fix: make a key in a new AI Studio project, or turn on billing for the project (the Flash-Lite tier costs a few cents per thousand chats).

@@ -1,7 +1,7 @@
 // ai-assistant Edge Function (F6.4). JWT verified by the gateway; the handler also looks the caller up.
 // Model: Gemini by default (cheapest tier, free key). Secrets, set with `supabase secrets set` and never committed:
 //   GEMINI_API_KEY   required for the default provider
-//   GEMINI_MODEL     optional, default gemini-2.5-flash-lite
+//   GEMINI_MODEL     optional, default gemini-3.1-flash-lite
 //   AI_PROVIDER      optional, "gemini" (default) or "anthropic" (then ANTHROPIC_API_KEY is needed)
 // The conversation is not stored: the phone keeps it and sends it each time; the server only counts how many conversations a rider starts per month.
 import { createClient } from 'npm:@supabase/supabase-js@2';

@@ -5,7 +5,7 @@ import type { ChatMessage, ModelResult } from './handler.ts';
 import { OUTPUT_SCHEMA } from './schema.ts';
 
 /** Cheapest tier. Override with the GEMINI_MODEL secret (`supabase secrets set GEMINI_MODEL=…`) without redeploying code. */
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
 /** A chat turn is a short JSON object (a question with options, or an assessment): this cap keeps each reply cheap. */
 export const MAX_OUTPUT_TOKENS = 600;
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
