@@ -1,6 +1,6 @@
 /** Sign in (F1.2): phone first (most familiar in Pakistan), Google, email + password, and Apple on iOS (App Store rule). */
 import { useState } from 'react';
-import { Image, Platform, View } from 'react-native';
+import { Image, Platform, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -46,10 +46,12 @@ export default function SignIn() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} testID="sign-in-screen">
+      {/* scrolls when the content is taller than the phone (small screens, big text, the dev buttons) instead of overlapping */}
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={{ alignItems: 'flex-end', paddingHorizontal: space[4], paddingTop: space[2] }}>
         <ThemeToggle />
       </View>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[6], gap: space[3] }}>
+      <View style={{ flex: 1, minHeight: 300, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[6], gap: space[3] }}>
         <Image
           source={name === 'sun' ? emblemLight : emblemDark}
           accessibilityIgnoresInvertColors
@@ -117,6 +119,7 @@ export default function SignIn() {
           </View>
         )}
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
