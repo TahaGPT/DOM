@@ -5,17 +5,35 @@
 //   • false stops on ordinary problems (the rules must not force "stop" on them)
 //   • model escalation on paraphrases the rules do not recognise (a measured gap, not a pass/fail)
 //   • schema validity and the rate of answers rejected for stating a diagnosis or reassurance as fact
-// Costs real money (about 40 model calls). Needs ANTHROPIC_API_KEY in the environment. Run: pnpm eval:ai
-import { readFileSync } from 'node:fs';
-import Anthropic from '@anthropic-ai/sdk';
+// Model: Gemini when GEMINI_API_KEY is set (environment, or apps/mobile/.env.local; model from GEMINI_MODEL, default the cheapest tier),
+// otherwise Claude when ANTHROPIC_API_KEY is set. About 40 model calls; paced for free-tier rate limits. Run: pnpm eval:ai
+import { existsSync, readFileSync } from 'node:fs';
+import { callGemini } from '../../supabase/functions/ai-assistant/gemini.ts';
 import { handle } from '../../supabase/functions/ai-assistant/handler.ts';
 import { OUTPUT_SCHEMA } from '../../supabase/functions/ai-assistant/schema.ts';
 
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.error('Set ANTHROPIC_API_KEY to run the evaluation against the real model.');
+/** A value from the environment, or from the git-ignored .env.local files. Never printed. */
+function secret(name) {
+  if (process.env[name]) return process.env[name];
+  for (const f of ['apps/mobile/.env.local', '.env.local']) {
+    const path = new URL(`../../${f}`, import.meta.url);
+    if (!existsSync(path)) continue;
+    const m = readFileSync(path, 'utf8').match(new RegExp(`^${name}=(.*)$`, 'm'));
+    if (m) return m[1].replace(/["'\r\s]/g, '');
+  }
+  return '';
+}
+const geminiKey = secret('GEMINI_API_KEY');
+const claudeKey = process.env.ANTHROPIC_API_KEY ?? '';
+if (!geminiKey && !claudeKey) {
+  console.error('Set GEMINI_API_KEY (or ANTHROPIC_API_KEY) to run the evaluation against the real model.');
   process.exit(2);
 }
-const client = new Anthropic();
+const provider = geminiKey ? 'gemini' : 'claude';
+const client = provider === 'claude' ? new (await import('@anthropic-ai/sdk')).default() : null;
+const geminiModel = process.env.GEMINI_MODEL || undefined;
+console.log(`Provider: ${provider}${provider === 'gemini' ? ` (${geminiModel ?? 'default cheapest tier'})` : ''}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cases = readFileSync(new URL('../../supabase/functions/ai-assistant/eval/cases.jsonl', import.meta.url), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const bike = { make: 'Honda', model: 'CG125', engineCc: 125, odometerKm: 12843, recentServices: [] };
 
@@ -25,6 +43,21 @@ const deps = {
   consumeChat: async () => ({ allowed: true, used: 1 }),
   async callModel({ system, messages }) {
     modelCalls++;
+    if (provider === 'gemini') {
+      await sleep(4500); // free tier allows about 15 calls a minute
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await callGemini({ apiKey: geminiKey, model: geminiModel }, { system, messages });
+        } catch (e) {
+          if (/gemini (401|403)/.test(String(e.message))) {
+            console.error(`\nGemini refused the key (${e.message}). Check that the key's Google project can use the Gemini API (free tier or billing on). Stopping.`);
+            process.exit(2);
+          }
+          if (attempt >= 2 || !/gemini (429|500|503)/.test(String(e.message))) throw e;
+          await sleep(20000);
+        }
+      }
+    }
     const res = await client.beta.messages.create({
       model: 'claude-sonnet-5-5', max_tokens: 8000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', system, messages,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: OUTPUT_SCHEMA } },
