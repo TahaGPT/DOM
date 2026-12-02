@@ -15,14 +15,15 @@ tags:
     text: 'Settings'
 - tapOn:
     id: edit-ride
+# the map comes first: keep the route, go on
+- tapOn:
+    id: route-next
 - tapOn:
     id: pick-time
 # change the time in the native picker, then walk to Review
 - tapOn: 'OK'
 - tapOn:
     id: basics-next
-- tapOn:
-    id: route-next
 - tapOn:
     id: details-next
 - tapOn:

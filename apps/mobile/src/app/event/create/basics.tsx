@@ -1,4 +1,4 @@
-/** Create ride — Step 1 Basics (F4.1): title, date & time, cover. */
+/** Create ride — Step 2 Basics (F4.1): title, date & time, cover, and what to call the meeting point (the map came first). */
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { router } from 'expo-router';
@@ -6,7 +6,7 @@ import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from 
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Chip, TextField, useToast, blockedBy, PressableX } from '@/design/components';
+import { AppText, Button, Chip, TextField, useToast, blockedBy, PressableX } from '@/design/components';
 import { secureUuid } from '@/lib/random';
 import { useSession } from '@/features/auth/session';
 import { uploadCover } from '@/features/events/api';
@@ -20,7 +20,7 @@ export default function Basics() {
   const { colors: c, space, radius } = useTheme();
   const toast = useToast();
   const uid = useSession((s) => s.userId);
-  const { draft, set, resumable, editing, open, resume, discard } = useCreateRide();
+  const { draft, set, editing, open } = useCreateRide();
   const [touched, setTouched] = useState(false);
   const [iosPicker, setIosPicker] = useState<'date' | 'time' | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -61,12 +61,12 @@ export default function Basics() {
 
   const next = () => {
     setTouched(true);
-    if (reasons.length === 0) router.push('/event/create/route');
+    if (reasons.length === 0) router.push('/event/create/details');
   };
 
   return (
     <WizardFrame
-      step={1}
+      step={2}
       title={t('events.create.basicsTitle')}
       testID="create-basics"
       footer={
@@ -80,17 +80,6 @@ export default function Basics() {
         />
       }
     >
-      {resumable && (
-        <Card testID="resume-draft">
-          <View style={{ gap: space[2] }}>
-            <AppText variant="label">{t('events.create.resumeTitle')}</AppText>
-            <View style={{ flexDirection: 'row', gap: space[2] }}>
-              <Button testID="resume-yes" label={t('events.create.resume')} onPress={resume} />
-              <Button testID="resume-no" label={t('events.create.startFresh')} variant="ghost" onPress={discard} />
-            </View>
-          </View>
-        </Card>
-      )}
       <TextField
         testID="event-title"
         label={t('events.create.titleLabel')}
@@ -101,6 +90,15 @@ export default function Basics() {
         onChangeText={(v) => set({ title: v })}
         onBlur={() => setTouched(true)}
       />
+      {draft.meet && (
+        <TextField
+          testID="meet-label"
+          label={t('events.create.meetName')}
+          value={draft.meet.label}
+          maxLength={120}
+          onChangeText={(v) => set({ meet: { ...draft.meet!, label: v }, route: draft.route })}
+        />
+      )}
       <View style={{ gap: space[2] }}>
         <AppText variant="label" tone="text2">{t('events.create.whenLabel')}</AppText>
         <View style={{ flexDirection: 'row', gap: space[2] }}>

@@ -30,7 +30,7 @@ export function GroupRides() {
 
   const create = () => {
     if (uid) useCreateRide.getState().open(uid);
-    router.push('/event/create/basics');
+    router.push('/event/create/route');
   };
 
   return (
@@ -231,7 +231,7 @@ function Mine() {
                       if (!uid) return;
                       useCreateRide.getState().open(uid);
                       useCreateRide.getState().set({ ...d, id: d.id, skipRoute: !d.route && !!d.dest });
-                      router.push('/event/create/basics');
+                      router.push('/event/create/route');
                     }}
                   >
                     <Card>

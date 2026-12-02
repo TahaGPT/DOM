@@ -10,27 +10,16 @@ tags:
     id: tab-rides
 - tapOn:
     id: create-ride
-- assertVisible:
-    id: create-basics
-# Next is refused with the reason until the basics are valid
-- tapOn:
-    id: basics-next
-- assertVisible: 'Add a ride name (at least 3 letters).'
-- tapOn:
-    id: event-title
-- inputText: 'Murree Breakfast Run'
-- tapOn:
-    id: basics-next
-# Step 2: meeting point by search, destination by search, route draws
+# Step 1 (map first): start by search, destination by search, route draws
 - assertVisible:
     id: create-route
 - tapOn:
-    id: place-search
+    id: place-search-meet
 - inputText: 'Zero Point Islamabad'
 - tapOn:
     id: search-result-0
 - tapOn:
-    id: place-search
+    id: place-search-dest
 - inputText: 'Murree'
 - tapOn:
     id: search-result-0
@@ -40,6 +29,17 @@ tags:
     timeout: 10000
 - tapOn:
     id: route-next
+# Step 2: the basics. Next is refused with the reason until they are valid
+- assertVisible:
+    id: create-basics
+- tapOn:
+    id: basics-next
+- assertVisible: 'Add a ride name (at least 3 letters).'
+- tapOn:
+    id: event-title
+- inputText: 'Murree Breakfast Run'
+- tapOn:
+    id: basics-next
 # Step 3: details
 - assertVisible:
     id: create-details

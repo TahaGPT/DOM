@@ -7,6 +7,7 @@
 import type { ComponentType } from 'react';
 import Svg, { Circle, Line } from 'react-native-svg';
 import {
+  ArrowUpDown,
   Bell,
   Bike,
   Check,
@@ -74,6 +75,7 @@ export const ICONS = {
   live: Radio,
   safe: ShieldCheck,
   add: Plus,
+  swap: ArrowUpDown,
   minus: Minus,
   calendar: Calendar,
   clock: Clock,

@@ -118,7 +118,7 @@ export default function ManageRide() {
   const edit = () => {
     if (!event) return;
     useCreateRide.getState().startEdit(event, toDraft(event));
-    router.push('/event/create/basics');
+    router.push('/event/create/route');
   };
 
   const active = event && (event.status === 'published' || event.status === 'live');

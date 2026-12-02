@@ -113,7 +113,7 @@ export default function PlannerScreen() {
       waypoints: p.pts.vias.map((v) => ({ lat: v.lat, lng: v.lng, label: v.label })),
       route: { polyline: encodePolyline6(resample(trip.route.points, 100)), distanceM: trip.route.distanceM, durationS: trip.route.durationS },
     });
-    router.push('/event/create/basics');
+    router.push('/event/create/route');
   }
 
   return (

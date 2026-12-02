@@ -8,7 +8,7 @@
  *   - Keep-awake + full brightness while active; 20-minute auto-dim; restores previous brightness on Stop/unmount.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, View } from 'react-native';
 import * as Battery from 'expo-battery';
 import * as Brightness from 'expo-brightness';
 import * as KeepAwake from 'expo-keep-awake';

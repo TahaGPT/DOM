@@ -5,7 +5,7 @@
  * is decorative for assistive tech).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/design/components';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
@@ -22,12 +22,15 @@ export type MapPickerProps = {
   route: LatLng[] | null;
   onPick: (p: LatLng) => void;
   height?: number;
+  /** fill the parent (the map-first create screen): no border, the Road/Satellite switch floats on the map, and the route is framed below `padTop` so the search card never covers it */
+  fill?: boolean;
+  padTop?: number;
   testID?: string;
 };
 
 export { styleUrl } from '@/features/maps/baseMap';
 
-export function buildMapHtml(opts: { styleUrl: string; brand: string; ink: string; center: LatLng }): string {
+export function buildMapHtml(opts: { styleUrl: string; brand: string; ink: string; center: LatLng; padTop?: number }): string {
   const style = opts.styleUrl.startsWith('{') ? opts.styleUrl : JSON.stringify(opts.styleUrl);
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -52,8 +55,8 @@ function draw(s,keepView){
   map.addLayer({id:'r',type:'line',source:'r',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'${opts.brand}','line-width':5}});}
  if(keepView)return;
  const pts=[s.meet,s.dest,...s.waypoints,...(s.route||[])].filter(Boolean);
- if(pts.length>1){const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend([p.lng,p.lat]));map.fitBounds(b,{padding:40,maxZoom:15,duration:400});}
- else if(pts.length===1)map.easeTo({center:[pts[0].lng,pts[0].lat],zoom:14});}
+ if(pts.length>1){const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend([p.lng,p.lat]));map.fitBounds(b,{padding:{top:${opts.padTop ?? 40},bottom:40,left:40,right:40},maxZoom:15,duration:400});}
+ else if(pts.length===1)map.easeTo({center:[pts[0].lng,pts[0].lat],zoom:14,padding:{top:${opts.padTop ?? 0},bottom:0,left:0,right:0}});}
 // styleReady flips on every style.load: not map.loaded()/isStyleLoaded(), which are false whenever tiles are loading and would drop an update
 window.update=function(s,keepView){last=s;lastKeep=!!keepView;if(styleReady)draw(s,!!keepView);};
 map.on('style.load',function(){styleReady=true;if(last)draw(last,lastKeep||firstDone);firstDone=true;});
@@ -65,7 +68,7 @@ map.on('load',()=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessa
 </script></body></html>`;
 }
 
-export function MapPicker({ meet, dest, waypoints, route, onPick, height = 260, testID }: MapPickerProps) {
+export function MapPicker({ meet, dest, waypoints, route, onPick, height = 260, fill = false, padTop, testID }: MapPickerProps) {
   const { colors: c, radius } = useTheme();
   // explicit type argument: the package's default (P = undefined) makes its props `never` under TS 6
   const ref = useRef<WebView<object>>(null);
@@ -74,7 +77,7 @@ export function MapPicker({ meet, dest, waypoints, route, onPick, height = 260, 
   const [base, setBase] = useState<BaseMap>(() => getBaseMap());
   // build once: re-rendering the page would reset the map
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => buildMapHtml({ styleUrl: styleUrl(config.maptilerKey, base), brand: c.brand, ink: c.info, center }), []);
+  const html = useMemo(() => buildMapHtml({ styleUrl: styleUrl(config.maptilerKey, base), brand: c.brand, ink: c.info, center, padTop }), []);
   const changeBase = (b: BaseMap) => {
     setBase(b);
     setBaseMap(b);
@@ -103,6 +106,19 @@ export function MapPicker({ meet, dest, waypoints, route, onPick, height = 260, 
   if (Platform.OS === 'web') {
     // react-native-webview has no web renderer; the web build (used for accessibility scans) relies on search.
     return <WebMapNote height={height} testID={testID} />;
+  }
+
+  if (fill) {
+    return (
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <View testID={testID} style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <WebView<object> ref={ref} originWhitelist={['*']} source={{ html }} onMessage={onMessage} javaScriptEnabled style={{ backgroundColor: c.surface }} />
+        </View>
+        <View style={{ position: 'absolute', right: 12, bottom: 12, width: 190 }}>
+          <BaseMapToggle value={base} onChange={changeBase} testID="picker-base-map" />
+        </View>
+      </View>
+    );
   }
 
   return (
