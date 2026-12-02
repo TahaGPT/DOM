@@ -30,21 +30,24 @@ it('reads the PKCE code or the provider error from a redirect URL', () => {
 });
 
 describe('oauthRedirectUri', () => {
-  it('uses the exp:// address in Expo Go and dom:// in a build', () => {
+  const env = { StoreClient: 'storeClient', Bare: 'bare', Standalone: 'standalone' };
+  const withConstants = (c: Record<string, unknown>) => {
+    let uri = '';
     jest.isolateModules(() => {
-      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: { developer: {} }, expoConfig: { hostUri: '192.168.1.5:8081' } } }));
-       
-      expect(require('../authApi').oauthRedirectUri()).toBe('exp://192.168.1.5:8081/--/auth/callback');
+      jest.doMock('expo-constants', () => ({ __esModule: true, default: c, ExecutionEnvironment: env }));
+      uri = require('../authApi').oauthRedirectUri();
     });
-    jest.isolateModules(() => {
-      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: { scheme: 'dom', hostUri: '192.168.1.5:8081' } } }));
-      // a development build's createURL answers exp://<dev server>/…, which Android gives to Expo Go: it must never be used
-      jest.doMock('expo-linking', () => ({ createURL: (path: string) => `exp://192.168.1.5:8081/--/${path}` }));
-      expect(require('../authApi').oauthRedirectUri()).toBe('dom://auth/callback');
-    });
-    jest.isolateModules(() => {
-      jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoGoConfig: null, expoConfig: {} } }));
-      expect(require('../authApi').oauthRedirectUri()).toBe('dom://auth/callback');
-    });
+    return uri;
+  };
+
+  it('Expo Go (store client) returns to the dev server through exp://', () => {
+    expect(withConstants({ executionEnvironment: 'storeClient', expoGoConfig: { developer: {} }, expoConfig: { scheme: 'dom', hostUri: '192.168.1.5:8081' } })).toBe('exp://192.168.1.5:8081/--/auth/callback');
+  });
+  it('a development build served from a laptop uses dom:// even though it also has an Expo Go config (that mix-up sent sign-in to Expo Go)', () => {
+    expect(withConstants({ executionEnvironment: 'bare', expoGoConfig: { developer: {} }, expoConfig: { scheme: 'dom', hostUri: 'localhost:8081' } })).toBe('dom://auth/callback');
+  });
+  it('a release build uses dom:// too, and falls back to dom when no scheme is configured', () => {
+    expect(withConstants({ executionEnvironment: 'standalone', expoGoConfig: null, expoConfig: { scheme: 'dom' } })).toBe('dom://auth/callback');
+    expect(withConstants({ executionEnvironment: 'standalone', expoGoConfig: null, expoConfig: {} })).toBe('dom://auth/callback');
   });
 });

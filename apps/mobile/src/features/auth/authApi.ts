@@ -3,7 +3,7 @@
  * to Supabase over HTTPS and never stored, logged or kept in app state after the screen closes.
  * Every failure is classified into something the rider can act on (N9): the screens map the kind to copy.
  */
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { queryClient } from '@/lib/queryClient';
 import { getSupabase } from '@/lib/supabase';
@@ -130,7 +130,10 @@ export function parseRedirect(url: string): { code?: string; error?: string } {
  * Redirect URLs).
  */
 export function oauthRedirectUri(): string {
-  const expoGoHost = Constants.expoGoConfig ? Constants.expoConfig?.hostUri : null;
+  // Expo Go is recognised by its execution environment. `Constants.expoGoConfig` is NOT a safe test: a development build served
+  // from a laptop receives it too, which made this return `exp://…` and send the sign-in to Expo Go (found on a phone).
+  const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  const expoGoHost = inExpoGo ? Constants.expoConfig?.hostUri : null;
   if (expoGoHost) return `exp://${expoGoHost}/--/auth/callback`;
   // Always the app's OWN scheme outside Expo Go. `Linking.createURL` answers `exp://<dev server>/--/…` in a development build, and
   // on a phone that also has Expo Go installed Android hands that link to Expo Go, so the sign-in never reached DOM and the
