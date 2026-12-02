@@ -15,7 +15,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Dialog, HudNumber, Icon, useToast } from '@/design/components';
+import { AppText, Button, Card, Dialog, HudNumber, useToast } from '@/design/components';
+import { RideMap } from '@/features/maps/RideMap';
 import { Header } from '@/features/shell/Header';
 import { fetchActivity, deleteActivity, type ActivityRecord } from '@/features/activity/api';
 import { formatDuration } from '@/features/activity/totals';
@@ -91,11 +92,7 @@ export default function ActivityDetailScreen() {
         onBack={() => router.back()}
       />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
-        {/* Route map placeholder */}
-        <View style={[styles.mapPlaceholder, { backgroundColor: c.surface2, borderColor: c.border }]} testID="detail-map">
-          <Icon name="route" size={32} color={c.text3} />
-          <AppText variant="caption" tone="text3">{t('ridemode.mapComingSoon')}</AppText>
-        </View>
+        <RideMap polyline={activity.polyline} testID="detail-map" />
 
         {/* Stats */}
         <Card testID="detail-stats">
@@ -159,7 +156,6 @@ function StatCell({ label, value, unit }: { label: string; value: string; unit: 
 
 const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  mapPlaceholder: { height: 200, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between' },
   statCell: { alignItems: 'center', minWidth: 80 },
   actions: { gap: 12, paddingBottom: 32 },

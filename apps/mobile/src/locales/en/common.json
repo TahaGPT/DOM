@@ -2216,7 +2216,8 @@
   "maps": {
     "view": "Map view",
     "road": "Road",
-    "satellite": "Satellite"
+    "satellite": "Satellite",
+    "noRoute": "No route was recorded for this ride."
   },
   "social": {
     "feedTitle": "Rides from riders you follow",

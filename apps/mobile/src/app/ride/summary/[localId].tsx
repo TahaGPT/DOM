@@ -35,6 +35,7 @@ import { updateActivity, type ActivityVisibility } from '@/features/activity/api
 import { buildAutoTitle } from '@/features/activity/autoTitle';
 import { ShareCard, type ShareTemplate } from '@/features/activity/ShareCard';
 import { trimPolyline } from '@/features/activity/gpx';
+import { RideMap } from '@/features/maps/RideMap';
 
 type SaveState = 'unsaved' | 'saving' | 'saved_phone' | 'saved_synced';
 
@@ -168,6 +169,8 @@ export default function RideSummaryScreen() {
             </View>
           </Card>
         )}
+
+        <RideMap polyline={activity.polyline} />
 
         {/* Stat grid — HudNumber for scannable display (N6: recognition) */}
         <Card testID="stat-grid">
