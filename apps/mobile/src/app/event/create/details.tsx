@@ -29,7 +29,7 @@ export default function Details() {
       testID="create-details"
       footer={
         <View style={{ flexDirection: 'row', gap: space[2] }}>
-          <Button testID="details-back" label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+          <Button testID="details-back" label={t('common.back')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/event/create/route'))} />
           <View style={{ flex: 1 }}>
             <Button
               testID="details-next"
