@@ -16,7 +16,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { kv } from '@/lib/kv';
-import { AppText, Button, Card, Dialog, Icon } from '@/design/components';
+import { AppText, Button, Card, Dialog, Icon, PressableX } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import {
   AUTO_DIM_MINUTES,
@@ -289,7 +289,7 @@ export function BeaconScreen({ hw = defaultBeaconHardwareDeps, onStop }: BeaconS
             {GET_SAFE_CHECKLIST.map((key) => {
               const isChecked = checked[key];
               return (
-                <Pressable
+                <PressableX
                   key={key}
                   testID={`checklist-${key}`}
                   accessibilityRole="checkbox"
@@ -321,7 +321,7 @@ export function BeaconScreen({ hw = defaultBeaconHardwareDeps, onStop }: BeaconS
                   >
                     {t(`beacon.checklist.${key}`)}
                   </AppText>
-                </Pressable>
+                </PressableX>
               );
             })}
           </View>
@@ -359,7 +359,7 @@ export function BeaconScreen({ hw = defaultBeaconHardwareDeps, onStop }: BeaconS
               </View>
             </View>
 
-            <Pressable
+            <PressableX
               testID="beacon-stop-button"
               accessibilityRole="button"
               accessibilityLabel={t('beacon.stop')}
@@ -376,7 +376,7 @@ export function BeaconScreen({ hw = defaultBeaconHardwareDeps, onStop }: BeaconS
               <AppText variant="h2" style={{ color: c.onSos }}>
                 {t('beacon.stop')}
               </AppText>
-            </Pressable>
+            </PressableX>
           </View>
         </Card>
       </ScrollView>

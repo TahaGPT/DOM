@@ -107,7 +107,7 @@ Each row is one Maestro flow (or a small group of flows) tagged `RG-xx`.
 | RG-36 | Plan a curvy route with fuel stops → download offline pack → airplane mode → map + POIs still visible | Planner/offline | F7.6 | 🚧 flow written (`planner/plan-download-offline.yaml`), device run pending |
 | RG-37 | Start Beacon → WhatsApp buttons send the link → arrival: the family page says "reached safely" and the rider is reminded to tell them on WhatsApp | Beacon | F7.7 | 🚧 flow written (`family/beacon.yaml`: start → WhatsApp buttons → pill on every screen → stop; arrival covered by unit tests); live-site publish + device run pending |
 | RG-38 | Study Mode: start session → run a task → log exported as CSV → one-tap reset restores the seed | Study Mode | F8.1 | ⬜ |
-| RG-39 | `pnpm a11y:web` on all key routes: 0 critical/serious violations | A11y | F8.2 | ⬜ |
+| RG-39 | `pnpm a11y:web` on all key routes: 0 critical/serious violations | A11y | F8.2 | 🚧 `pnpm a11y:web` built: 0 critical/serious on 20 routes (390 px and 320 px); manual keyboard + screen-reader passes are for the team |
 | RG-40 | Release build smoke: production config, prod emergency numbers present, **test-number guard disabled only in prod** | Release | F8.4 | ⬜ |
 | RG-41 | Pre-ride sheet shows the forecast (mocked provider) and suggests rain lock when rain is likely | Weather | F2.6 | ⬜ |
 | RG-42 | Help Circle: I've stopped → person → problem → cancel in countdown → send → Seen + reply → I'm moving stops sharing | Help Circle | F3.6 | ⬜ |

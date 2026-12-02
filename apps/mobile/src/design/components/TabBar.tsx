@@ -79,7 +79,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               <View key={route.key} style={styles.centreSlot}>
                 <PressableX
                   testID="tab-ride"
-                  accessibilityRole="button"
+                  accessibilityRole="tab"
                   accessibilityLabel={t('tabs.startRide')}
                   accessibilityState={{ selected: focused }}
                   onPress={() => handlePress(route.key, route.name, focused)}

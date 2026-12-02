@@ -53,7 +53,7 @@ export default function NearbyTab() {
           {origin ? t('places.locationLine', { acc: Math.round(origin.acc) }) : t('places.searching')}
         </AppText>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }} accessibilityRole="tablist">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
           {order.map((cat) => (
             <Chip key={cat} testID={`chip-${cat}`} label={t(`places.chips.${cat}`)} icon={cat} selected={category === cat} onPress={() => setCategory(cat)} />
           ))}

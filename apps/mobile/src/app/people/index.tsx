@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Avatar, Button, Card, EmptyState, ListItem, SectionHeader, TextField } from '@/design/components';
+import { AppText, Avatar, Button, Card, EmptyState, ListItem, PressableX, SectionHeader, TextField } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { FeedCard, useAgoText } from '@/features/social/FeedCard';
 import { FollowButton } from '@/features/social/FollowButton';
@@ -45,17 +45,21 @@ export default function PeopleScreen() {
 
   const open = useCallback((id: string) => router.push({ pathname: '/rider/[id]', params: { id } }), []);
 
-  const person = (r: RiderSummary) => (
-    <ListItem
-      key={r.id}
-      testID={`person-${r.id}`}
-      title={r.name}
-      subtitle={r.sharedRides > 0 ? t('social.sharedRides', { count: r.sharedRides }) : (r.city ?? undefined)}
-      left={<Avatar name={r.name} size={40} />}
-      right={<FollowButton userId={r.id} name={r.name} initial={r.iFollow} />}
-      onPress={() => open(r.id)}
-    />
-  );
+  const person = (r: RiderSummary) => {
+    const sub = r.sharedRides > 0 ? t('social.sharedRides', { count: r.sharedRides }) : (r.city ?? '');
+    return (
+      <View key={r.id} testID={`person-${r.id}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56 }}>
+        <PressableX accessibilityRole="button" onPress={() => open(r.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 48 }}>
+          <Avatar name={r.name} size={40} />
+          <View style={{ flex: 1 }}>
+            <AppText variant="body">{r.name}</AppText>
+            {sub ? <AppText variant="caption" tone="text2">{sub}</AppText> : null}
+          </View>
+        </PressableX>
+        <FollowButton userId={r.id} name={r.name} initial={r.iFollow} />
+      </View>
+    );
+  };
 
   const header = (
     <View style={{ gap: space[4] }}>

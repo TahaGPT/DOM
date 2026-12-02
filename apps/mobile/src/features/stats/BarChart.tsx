@@ -92,7 +92,7 @@ export function BarChart({
       {series.length > 1 && (
         <View style={{ flexDirection: 'row', gap: space[4], flexWrap: 'wrap' }} accessibilityRole="list">
           {series.map((s) => (
-            <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
+            <View key={s.name} accessibilityRole="listitem" style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
               <View accessible={false} style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: s.color }} />
               <AppText variant="caption" tone="text2">{s.name}</AppText>
             </View>
@@ -104,7 +104,7 @@ export function BarChart({
       </AppText>
 
       {!table ? (
-        <View onLayout={onLayout} accessible accessibilityLabel={`${chartLabel}. ${valueName}`} testID={`${testID}-chart`}>
+        <View onLayout={onLayout} accessible accessibilityRole="image" accessibilityLabel={`${chartLabel}. ${valueName}`} testID={`${testID}-chart`}>
           <Svg width="100%" height={height}>
             {[0, top / 2, top].map((tick) => (
               <Line key={tick} x1={padL} x2={width - PAD.r} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? c.borderStrong : c.border} strokeWidth={1} />
@@ -137,7 +137,7 @@ export function BarChart({
       ) : (
         <View testID={`${testID}-table`} accessibilityRole="list" style={{ gap: space[1] }}>
           {data.map((d) => (
-            <AppText key={d.key} variant="body">{`${d.label}: ${series.length > 1 ? d.segments.map((v, i) => `${series[i]!.name} ${format(v)}`).join(' · ') : format(d.segments[0] ?? 0)}`}</AppText>
+            <AppText key={d.key} variant="body" accessibilityRole="listitem">{`${d.label}: ${series.length > 1 ? d.segments.map((v, i) => `${series[i]!.name} ${format(v)}`).join(' · ') : format(d.segments[0] ?? 0)}`}</AppText>
           ))}
         </View>
       )}

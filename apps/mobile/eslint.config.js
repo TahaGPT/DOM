@@ -6,7 +6,7 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['dist/*', '.expo/*', 'node_modules/*'] },
+  { ignores: ['dist/*', 'dist-a11y/*', '.expo/*', 'node_modules/*'] },
   // jest.mock() must run before the imports it affects
   // Jest setup / mock files run in the Jest environment
   { files: ['jest.setup.js', 'test/**/*.js'], languageOptions: { globals: { jest: 'readonly' } } },

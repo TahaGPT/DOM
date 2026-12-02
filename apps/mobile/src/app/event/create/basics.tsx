@@ -1,12 +1,12 @@
 /** Create ride — Step 1 Basics (F4.1): title, date & time, cover. */
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Chip, TextField, useToast, blockedBy } from '@/design/components';
+import { AppText, Button, Card, Chip, TextField, useToast, blockedBy, PressableX } from '@/design/components';
 import { secureUuid } from '@/lib/random';
 import { useSession } from '@/features/auth/session';
 import { uploadCover } from '@/features/events/api';
@@ -125,7 +125,7 @@ export default function Basics() {
         <Cover preset={draft.coverPreset} path={draft.coverPath} height={120} />
         <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
           {COVER_PRESETS.map((p) => (
-            <Pressable
+            <PressableX
               key={p}
               testID={`cover-${p}`}
               accessibilityRole="radio"
@@ -135,7 +135,7 @@ export default function Basics() {
               style={{ width: 64, height: 48, borderRadius: radius.sm, overflow: 'hidden', borderWidth: 2, borderColor: draft.coverPreset === p && !draft.coverPath ? c.brandInk : 'transparent' }}
             >
               <Cover preset={p} path={null} height={44} radius={6} />
-            </Pressable>
+            </PressableX>
           ))}
           <Chip testID="cover-upload" icon="add" label={uploading ? t('common.loading') : t('events.create.coverUpload')} onPress={() => void uploadPhoto()} />
         </View>

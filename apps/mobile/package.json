@@ -72,10 +72,12 @@
     "@types/jest": "30.0.0",
     "@types/node": "^22.20.5",
     "@types/react": "~19.3.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.15",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.3"
@@ -90,7 +92,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "bundle:check": "expo export --platform android --platform web --output-dir dist --clear",
-    "bundle:check:prod": "node scripts/check-prod-bundle.mjs"
+    "bundle:check:prod": "node scripts/check-prod-bundle.mjs",
+    "a11y:web": "node e2e/a11y/run.mjs"
   },
   "private": true
 }

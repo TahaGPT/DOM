@@ -56,6 +56,9 @@ export function Button(props: ButtonProps) {
     ghost: { bg: 'transparent', pressed: c.surface2, fg: 'text1' as const, border: 'transparent' },
     danger: { bg: c.sos, pressed: c.sos, fg: 'onSos' as const, border: c.sos },
   }[variant];
+  // a disabled button is still tapped to hear why, so it stays READABLE (a quiet fill and border, text2 on surface2) instead of
+  // being dimmed to 45%, which pushed its text under the 4.5:1 contrast limit (found by the axe scan, F8.2)
+  const look = disabled ? { bg: c.surface2, pressed: c.surface2, fg: 'text2' as const, border: c.borderStrong } : palette;
 
   const handlePress = () => {
     if (disabled) {
@@ -87,10 +90,9 @@ export function Button(props: ButtonProps) {
           minHeight: HEIGHT[size],
           paddingHorizontal: size === 'ride' ? space[6] : space[5],
           borderRadius: radius.md,
-          backgroundColor: pressed && !disabled && !loading ? palette.pressed : palette.bg,
-          borderColor: palette.border,
-          opacity: disabled ? 0.45 : 1,
-          transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],
+          backgroundColor: pressed && !disabled && !loading ? look.pressed : look.bg,
+          borderColor: look.border,
+                    transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
         },
         style,
@@ -98,15 +100,15 @@ export function Button(props: ButtonProps) {
     >
       {loading ? (
         <View style={styles.row}>
-          <ActivityIndicator color={c[palette.fg]} accessibilityLabel={t('common.loading')} />
-          <AppText variant="label" tone={palette.fg}>
+          <ActivityIndicator color={c[look.fg]} accessibilityLabel={t('common.loading')} />
+          <AppText variant="label" tone={look.fg}>
             {label}
           </AppText>
         </View>
       ) : (
         <View style={styles.row}>
-          {icon && <Icon name={icon} size={size === 'ride' ? 28 : 20} color={c[palette.fg]} />}
-          <AppText variant={size === 'ride' ? 'h2' : 'label'} tone={palette.fg}>
+          {icon && <Icon name={icon} size={size === 'ride' ? 28 : 20} color={c[look.fg]} />}
+          <AppText variant={size === 'ride' ? 'h2' : 'label'} tone={look.fg}>
             {label}
           </AppText>
         </View>

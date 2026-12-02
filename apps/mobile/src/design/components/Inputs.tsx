@@ -4,8 +4,9 @@
  * the error sits right under its field with an icon, is announced to screen readers, and the typed value is
  * never cleared (Prototype lecture: Recovery). Outline uses borderStrong (≥ 3:1), never the decorative border.
  */
+import { PressableX } from './PressableX';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { Switch } from './Toggles';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
@@ -119,7 +120,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
       {options.map((o) => {
         const selected = o.value === value;
         return (
-          <Pressable
+          <PressableX
             key={o.value}
             testID={testID ? `${testID}-${o.value}` : undefined}
             accessibilityRole="radio"
@@ -134,7 +135,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
             <AppText variant="label" tone={selected ? 'onBrand' : 'text2'}>
               {o.label}
             </AppText>
-          </Pressable>
+          </PressableX>
         );
       })}
     </View>
@@ -145,7 +146,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
 export function SwitchRow({ label, description, value, onChange, testID }: { label: string; description?: string; value: boolean; onChange: (v: boolean) => void; testID?: string }) {
   const { target, space } = useTheme();
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={label}
@@ -166,7 +167,7 @@ export function SwitchRow({ label, description, value, onChange, testID }: { lab
       <View accessible={false} importantForAccessibility="no-hide-descendants">
         <Switch value={value} testID={testID ? `${testID}-switch` : undefined} />
       </View>
-    </Pressable>
+    </PressableX>
   );
 }
 

@@ -27,7 +27,7 @@ export default function YouTab() {
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
 
         {/* Profile header card */}
-        <Card onPress={() => router.push('/you/profile')} accessibilityLabel={t('profile.edit.editProfile')} testID="you-profile-card">
+        <Card onPress={() => router.push('/you/profile')} accessibilityHint={t('profile.edit.editProfile')} testID="you-profile-card">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <Avatar name={displayName} size={56} />
             <View style={{ flex: 1, gap: space[1] }}>

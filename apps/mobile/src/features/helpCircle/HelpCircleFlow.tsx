@@ -10,7 +10,6 @@ import React from 'react';
 import {
   View,
   ScrollView,
-  Pressable,
   Linking,
 } from 'react-native';
 import * as SMS from 'expo-sms';
@@ -25,8 +24,7 @@ import {
   Icon,
   EmptyState,
   OfflineBanner,
-  type IconName,
-} from '@/design/components';
+  type IconName, PressableX } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { Header } from '@/features/shell/Header';
 import { LocationPreview } from '@/features/safety/LocationPreview';
@@ -378,7 +376,7 @@ type PersonTileProps = {
 function PersonTile({ name, relation, selected, onPress, testID }: PersonTileProps) {
   const { colors: c, space, radius } = useTheme();
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       onPress={onPress}
       accessibilityRole="checkbox"
@@ -401,7 +399,7 @@ function PersonTile({ name, relation, selected, onPress, testID }: PersonTilePro
         {relation ? <AppText variant="caption" tone="text3">{relation}</AppText> : null}
       </View>
       {selected && <Icon name="check" size={20} color={c.brand} />}
-    </Pressable>
+    </PressableX>
   );
 }
 
@@ -415,7 +413,7 @@ type ProblemTileProps = {
 function ProblemTile({ label, icon, onPress, testID }: ProblemTileProps) {
   const { colors: c, space, radius } = useTheme();
   return (
-    <Pressable
+    <PressableX
       testID={testID}
       onPress={onPress}
       accessibilityRole="button"
@@ -434,6 +432,6 @@ function ProblemTile({ label, icon, onPress, testID }: ProblemTileProps) {
       <Icon name={icon} size={28} color={c.text2} />
       <AppText variant="label" style={{ flex: 1 }}>{label}</AppText>
       <Icon name="chevron" size={20} color={c.text3} />
-    </Pressable>
+    </PressableX>
   );
 }

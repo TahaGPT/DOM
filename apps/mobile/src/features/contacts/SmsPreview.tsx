@@ -3,11 +3,11 @@
  * HCI: match the real world & transparency (N2). Emergency number always comes from emergencyNumber().
  */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { emergencyNumber } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Card, Icon } from '@/design/components';
+import { AppText, Card, Icon, PressableX } from '@/design/components';
 
 export type SmsPreviewProps = {
   riderName?: string;
@@ -27,7 +27,7 @@ export function SmsPreview({ riderName, testID = 'sms-preview' }: SmsPreviewProp
 
   return (
     <Card testID={testID}>
-      <Pressable
+      <PressableX
         testID={`${testID}-toggle`}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
@@ -40,7 +40,7 @@ export function SmsPreview({ riderName, testID = 'sms-preview' }: SmsPreviewProp
           <AppText variant="label">{t('contacts.smsPreview.title')}</AppText>
         </View>
         <Icon name="chevron" size={18} color={c.text3} />
-      </Pressable>
+      </PressableX>
       {expanded ? (
         <View
           testID={`${testID}-body`}

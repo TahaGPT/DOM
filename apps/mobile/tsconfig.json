@@ -8,5 +8,5 @@
     "paths": { "@/*": ["./src/*"], "@test/*": ["./test/*"] }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "dist-a11y"]
 }

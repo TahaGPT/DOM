@@ -15,11 +15,13 @@ export type CardProps = {
   variant?: 'default' | 'raised' | 'glow';
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** what pressing it does, when the name (read from the card's own text) doesn't say */
+  accessibilityHint?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Card({ children, variant = 'default', onPress, accessibilityLabel, testID, style }: CardProps) {
+export function Card({ children, variant = 'default', onPress, accessibilityLabel, accessibilityHint, testID, style }: CardProps) {
   const { name, colors: c, radius, space } = useTheme();
   const g = variant === 'glow' ? glow(name) : glow(name, 'none');
   const base: ViewStyle = {
@@ -40,6 +42,7 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [base, pressed && { backgroundColor: c.surface3 }, style]}
     >
@@ -96,7 +99,8 @@ export function ListItem({ title, subtitle, left, right, onPress, testID }: List
     <PressableX
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      // no custom label: the name is read from the text on screen (title, then subtitle), so what a voice-control user sees is
+      // exactly what they can say (WCAG 2.5.3 Label in Name; an explicit "Title, subtitle" label failed the axe scan)
       onPress={onPress}
       style={({ pressed }) => [style, pressed && { backgroundColor: c.surface2 }]}
     >

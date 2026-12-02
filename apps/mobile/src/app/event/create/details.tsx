@@ -1,10 +1,10 @@
 /** Create ride — Step 3 Details (F4.1): pace, bike class, capacity, visibility, approval, rules. */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Chip, IconButton, SegmentedControl, SwitchRow, TextField, blockedBy } from '@/design/components';
+import { AppText, Button, Card, Chip, IconButton, SegmentedControl, SwitchRow, TextField, blockedBy, PressableX } from '@/design/components';
 import { RULES_MAX, stepReasons, useCreateRide } from '@/features/events/createStore';
 import type { BikeClass, Pace, Visibility } from '@/features/events/types';
 import { WizardFrame } from '@/features/events/WizardFrame';
@@ -83,12 +83,12 @@ export default function Details() {
         {VISIBILITY.map((v) => {
           const on = draft.visibility === v;
           return (
-            <Pressable key={v} testID={`vis-${v}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => set({ visibility: v })}>
+            <PressableX key={v} testID={`vis-${v}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => set({ visibility: v })}>
               <Card style={{ borderWidth: 2, borderColor: on ? c.brandInk : c.border, borderRadius: radius.md }}>
                 <AppText variant="label">{t(`events.visibility.${v}`)}</AppText>
                 <AppText variant="caption" tone="text2">{t(`events.visibilityHelp.${v}`)}</AppText>
               </Card>
-            </Pressable>
+            </PressableX>
           );
         })}
       </View>

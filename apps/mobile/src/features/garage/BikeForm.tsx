@@ -3,7 +3,7 @@
  * HCI: recognition over recall (autocomplete), error on blur not on keystroke, progressive disclosure.
  */
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
 import {
@@ -12,8 +12,7 @@ import {
   Divider,
   Icon,
   SegmentedControl,
-  TextField,
-} from '@/design/components';
+  TextField, PressableX } from '@/design/components';
 import { CATALOGUE_MAKES, modelsForMake, lookupPreset } from './catalogue';
 import {
   validateBikeForm,
@@ -152,7 +151,7 @@ export function BikeForm({
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 44 }}>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             {CATALOGUE_MAKES.map((make) => (
-              <Pressable
+              <PressableX
                 key={make}
                 testID={`${testID ?? 'bike-form'}-make-${make}`}
                 accessibilityRole="radio"
@@ -166,10 +165,10 @@ export function BikeForm({
                 }}
               >
                 <AppText variant="caption" tone={values.make === make ? 'onBrand' : 'text1'}>{make}</AppText>
-              </Pressable>
+              </PressableX>
             ))}
             {/* Free-text fallback */}
-            <Pressable
+            <PressableX
               testID={`${testID ?? 'bike-form'}-make-other`}
               accessibilityRole="radio"
               accessibilityState={{ selected: !CATALOGUE_MAKES.includes(values.make) && values.make !== '' }}
@@ -182,7 +181,7 @@ export function BikeForm({
               }}
             >
               <AppText variant="caption" tone="text2">{t('garage.form.otherMake')}</AppText>
-            </Pressable>
+            </PressableX>
           </View>
         </ScrollView>
         {(!CATALOGUE_MAKES.includes(values.make)) && (
@@ -209,7 +208,7 @@ export function BikeForm({
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 44 }}>
               <View style={{ flexDirection: 'row', gap: space[2] }}>
                 {modelOptions.map((model) => (
-                  <Pressable
+                  <PressableX
                     key={model}
                     testID={`${testID ?? 'bike-form'}-model-${model}`}
                     accessibilityRole="radio"
@@ -223,7 +222,7 @@ export function BikeForm({
                     }}
                   >
                     <AppText variant="caption" tone={values.model === model ? 'onBrand' : 'text1'}>{model}</AppText>
-                  </Pressable>
+                  </PressableX>
                 ))}
               </View>
             </ScrollView>
@@ -310,7 +309,7 @@ export function BikeForm({
       />
 
       {/* Progressive disclosure: More details */}
-      <Pressable
+      <PressableX
         testID={`${testID ?? 'bike-form'}-more-toggle`}
         accessibilityRole="button"
         accessibilityLabel={showMore ? t('garage.form.hideDetails') : t('garage.form.moreDetails')}
@@ -321,7 +320,7 @@ export function BikeForm({
         <AppText variant="label" tone="text2">
           {showMore ? t('garage.form.hideDetails') : t('garage.form.moreDetails')}
         </AppText>
-      </Pressable>
+      </PressableX>
 
       {showMore ? (
         <View style={{ gap: space[4] }}>

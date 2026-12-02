@@ -33,7 +33,7 @@ describe('TabBar', () => {
     for (const label of ['Home', 'Rides', 'RIDE', 'Nearby', 'You']) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    expect(screen.getByRole('button', { name: 'Start a ride' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Start a ride' })).toBeTruthy();
   });
 
   it('marks the active tab with selected state, text and active indicator dot', async () => {
@@ -53,7 +53,7 @@ describe('TabBar', () => {
     await fireEvent.press(screen.getByTestId('tab-nearby'));
     expect(props.navigateToTab).toHaveBeenCalledWith('nearby-k');
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Start a ride' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Start a ride' }));
     expect(props.navigateToTab).toHaveBeenCalledWith('ride-k');
   });
 
