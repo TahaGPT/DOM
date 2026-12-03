@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTheme } from '@/design/theme';
 import { haptic, playSignature } from '@/design/haptics';
-import { AppText, Icon, SosButton } from '@/design/components';
+import { AppText, Card, Icon, MetricCell, SosButton, StatusPill } from '@/design/components';
 import { useRideStore } from '@/features/ride/rideStore';
 import { stopLocationTask } from '@/features/ride/locationTask';
 import { useActiveBike } from '@/features/garage/useActiveBike';
@@ -51,11 +51,42 @@ import { crashService } from '@/features/safety/crashService';
 
 const PANEL_COUNT = 3;
 
-function MapPanel() {
+function MapPanel({
+  lastFix,
+  distanceM,
+  movingMs,
+}: {
+  lastFix: { lat: number; lng: number; acc: number } | null;
+  distanceM: number;
+  movingMs: number;
+}) {
   const { t } = useTranslation('common');
+  const { space } = useTheme();
+  const totalSec = Math.floor(movingMs / 1000);
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
   return (
     <View style={[styles.panel, styles.centre]}>
-      <AppText variant="label" tone="text3">{t('ridemode.mapComingSoon')}</AppText>
+      <Card style={{ width: '100%', gap: space[3] }}>
+        <StatusPill
+          tone={lastFix ? 'ok' : 'caution'}
+          icon={lastFix ? 'check' : 'location'}
+          label={
+            lastFix
+              ? t('ride.gpsReady', { accuracy: Math.round(lastFix.acc) })
+              : t('ride.gpsSearching', { accuracy: '—' })
+          }
+        />
+        {lastFix ? (
+          <AppText variant="label" tone="text2" style={{ fontVariant: ['tabular-nums'] }}>
+            {`${lastFix.lat.toFixed(4)}°, ${lastFix.lng.toFixed(4)}°`}
+          </AppText>
+        ) : null}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[3] }}>
+          <MetricCell label={t('summary.distance')} value={(distanceM / 1000).toFixed(2)} unit="km" />
+          <MetricCell label={t('summary.movingTime')} value={`${min}:${String(sec).padStart(2, '0')}`} />
+        </View>
+      </Card>
     </View>
   );
 }
@@ -356,7 +387,13 @@ function RideModeHudInner({ initialRainLock = false }: RideModeHudProps) {
                     {sharingNow && <QuickMessageBar speedKmh={speedKmh} onSend={sendQuick} />}
                   </View>
                 )}
-                {activePanel === 2 && <MapPanel />}
+                {activePanel === 2 && (
+                  <MapPanel
+                    lastFix={lastFix ? { lat: lastFix.lat, lng: lastFix.lng, acc: lastFix.acc } : null}
+                    distanceM={stats.distanceM}
+                    movingMs={stats.movingMs}
+                  />
+                )}
               </View>
 
               <HintChips touchSeq={touchSeq} />

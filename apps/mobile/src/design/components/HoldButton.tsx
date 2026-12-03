@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableX } from './PressableX';
-import Animated, { Easing, cancelAnimation, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { haptic } from '../haptics';
@@ -49,16 +49,17 @@ export function HoldButton({
   style,
   children,
 }: HoldButtonProps) {
-  const { colors: c } = useTheme();
+  const { colors: c, motion } = useTheme();
   const { t } = useTranslation();
+  const reduce = useReducedMotion();
   const [holding, setHolding] = useState(false);
   const progress = useSharedValue(0);
+  const pressScale = useSharedValue(1);
   const done = useRef(false);
   const timers = useRef<{ complete?: ReturnType<typeof setTimeout>; tick?: ReturnType<typeof setInterval> }>({});
 
   const ringR = size / 2 - 4;
   const circumference = 2 * Math.PI * ringR;
-  const ringProps = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.value) }));
 
   const clear = () => {
     if (timers.current.complete) clearTimeout(timers.current.complete);
@@ -66,6 +67,12 @@ export function HoldButton({
     timers.current = {};
   };
   useEffect(() => clear, []);
+  useEffect(() => {
+    pressScale.value = holding && !reduce ? withSpring(0.95, motion.spring) : reduce ? 1 : withSpring(1, motion.spring);
+  }, [holding, reduce, motion.spring, pressScale]);
+
+  const ringProps = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.value) }));
+  const faceStyle = useAnimatedStyle(() => ({ transform: [{ scale: pressScale.value }] }));
 
   const start = () => {
     done.current = false;
@@ -88,7 +95,7 @@ export function HoldButton({
     clear();
     setHolding(false);
     cancelAnimation(progress);
-    progress.value = withTiming(0, { duration: 150 });
+    progress.value = reduce ? 0 : withTiming(0, { duration: 150 });
     onCancel?.();
   };
 
@@ -125,13 +132,15 @@ export function HoldButton({
           />
         </Svg>
       </View>
-      {children ?? (
-        <View style={{ width: size - 20, height: size - 20, borderRadius: size, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' }}>
-          <AppText variant="label" tone={tone === 'sos' ? 'onSos' : 'onBrand'} align="center">
-            {label}
-          </AppText>
-        </View>
-      )}
+      <Animated.View style={[{ alignItems: 'center', justifyContent: 'center' }, faceStyle]}>
+        {children ?? (
+          <View style={{ width: size - 20, height: size - 20, borderRadius: size, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' }}>
+            <AppText variant="label" tone={tone === 'sos' ? 'onSos' : 'onBrand'} align="center">
+              {label}
+            </AppText>
+          </View>
+        )}
+      </Animated.View>
       {holding && (
         <AppText testID="hold-feedback" variant="caption" tone="text2" style={styles.feedback} accessibilityLiveRegion="polite">
           {holdingLabel ?? t('hold.keepHolding')}

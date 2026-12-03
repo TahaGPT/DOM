@@ -8,6 +8,7 @@ import { PressableX } from './PressableX';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { BlurView } from 'expo-blur';
 import { useTranslation } from 'react-i18next';
+import { glow } from '@dom/tokens';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
 import { AppText } from './AppText';
@@ -55,129 +56,167 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
       testID="tab-bar"
       accessibilityRole="tablist"
       style={[
-        styles.outer,
+        styles.dockWrap,
         {
-          minHeight: 64 + insets.bottom,
+          backgroundColor: c.bg,
           paddingBottom: Math.max(insets.bottom, space[2]),
-          borderTopColor: c.border,
+          paddingHorizontal: space[3],
         },
       ]}
     >
-      {Platform.OS !== 'web' && !glass?.active && (
-        <BlurView intensity={60} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      )}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: glass?.active ? glass.solid : c.surface, opacity: glass?.active ? 1 : Platform.OS === 'web' ? 0.96 : 0.85 }]} pointerEvents="none" />
-      <View style={styles.row}>
-        {visibleRoutes.map((route) => {
-          const idx = state.routes.findIndex((r) => r.key === route.key);
-          const focused = state.index === idx;
-          const cfg = TAB_CONFIG[route.name as TabKey];
-          const label = t(cfg.labelKey);
+      <View
+        style={[
+          styles.pillShell,
+          {
+            borderColor: c.borderStrong,
+          },
+        ]}
+      >
+        <View style={[StyleSheet.absoluteFill, styles.pillBackdrop]} pointerEvents="none">
+          {Platform.OS !== 'web' && !glass?.active && (
+            <BlurView intensity={70} tint={name === 'sun' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} pointerEvents="none" />
+          )}
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: glass?.active ? glass.solid : c.surface, opacity: glass?.active ? 1 : Platform.OS === 'web' ? 0.96 : 0.92 },
+            ]}
+            pointerEvents="none"
+          />
+        </View>
 
-          if (route.name === 'ride') {
+        <View style={styles.row}>
+          {visibleRoutes.map((route) => {
+            const idx = state.routes.findIndex((r) => r.key === route.key);
+            const focused = state.index === idx;
+            const cfg = TAB_CONFIG[route.name as TabKey];
+            const label = t(cfg.labelKey);
+
+            if (route.name === 'ride') {
+              const rideGlow = glow(name, 'brand');
+              return (
+                <View key={route.key} style={styles.centreSlot}>
+                  <PressableX
+                    testID="tab-ride"
+                    accessibilityRole="tab"
+                    accessibilityLabel={t('tabs.startRide')}
+                    accessibilityState={{ selected: focused }}
+                    onPress={() => handlePress(route.key, route.name, focused)}
+                    style={({ pressed }) => [
+                      styles.rideButton,
+                      {
+                        backgroundColor: pressed ? c.brandPressed : c.brand,
+                        borderColor: c.bg,
+                        shadowColor: rideGlow.shadowColor,
+                        shadowOpacity: rideGlow.shadowOpacity,
+                        shadowRadius: rideGlow.shadowRadius,
+                        shadowOffset: rideGlow.shadowOffset,
+                        transform: [{ scale: pressed ? 0.94 : focused ? 1.04 : 1 }],
+                      },
+                    ]}
+                  >
+                    <Icon name={cfg.icon} size={22} color={c.onBrand} />
+                    <AppText variant="caption" tone="onBrand" style={styles.rideLabel} numberOfLines={1}>
+                      {label}
+                    </AppText>
+                  </PressableX>
+                </View>
+              );
+            }
+
             return (
-              <View key={route.key} style={styles.centreSlot}>
-                <PressableX
-                  testID="tab-ride"
-                  accessibilityRole="tab"
-                  accessibilityLabel={t('tabs.startRide')}
-                  accessibilityState={{ selected: focused }}
-                  onPress={() => handlePress(route.key, route.name, focused)}
-                  style={({ pressed }) => [
-                    styles.rideButton,
-                    {
-                      backgroundColor: pressed ? c.brandPressed : c.brand,
-                      borderColor: c.bg,
-                      transform: [{ scale: pressed ? 0.96 : 1 }],
-                    },
-                  ]}
-                >
-                  <Icon name={cfg.icon} size={22} color={c.onBrand} />
-                  <AppText variant="caption" tone="onBrand" style={styles.rideLabel} numberOfLines={1}>
-                    {label}
-                  </AppText>
-                </PressableX>
-              </View>
-            );
-          }
-
-          return (
-            <PressableX
-              key={route.key}
-              testID={`tab-${route.name}`}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: focused }}
-              onPress={() => handlePress(route.key, route.name, focused)}
-              style={({ pressed }) => [
-                styles.tabItem,
-                { minHeight: target.min, opacity: pressed ? 0.75 : 1 },
-              ]}
-            >
-              <Icon name={cfg.icon} size={22} color={focused ? c.brandInk : c.text2} />
-              <AppText
-                variant="caption"
-                tone={focused ? 'text1' : 'text2'}
-                align="center"
-                numberOfLines={2}
-                style={focused ? styles.activeLabel : undefined}
+              <PressableX
+                key={route.key}
+                testID={`tab-${route.name}`}
+                accessibilityRole="tab"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: focused }}
+                onPress={() => handlePress(route.key, route.name, focused)}
+                style={({ pressed }) => [
+                  styles.tabItem,
+                  {
+                    minHeight: target.min,
+                    backgroundColor: focused ? c.surface2 : 'transparent',
+                    opacity: pressed ? 0.78 : 1,
+                    transform: [{ scale: pressed ? 0.96 : 1 }],
+                  },
+                ]}
               >
-                {label}
-              </AppText>
-              <View
-                testID={focused ? `tab-dot-${route.name}` : undefined}
-                accessible={false}
-                style={[styles.dot, { backgroundColor: focused ? c.brandInk : 'transparent' }]}
-              />
-            </PressableX>
-          );
-        })}
+                <Icon name={cfg.icon} size={20} color={focused ? c.brandInk : c.text2} />
+                <AppText
+                  variant="caption"
+                  tone={focused ? 'text1' : 'text2'}
+                  align="center"
+                  numberOfLines={1}
+                  style={focused ? styles.activeLabel : undefined}
+                >
+                  {label}
+                </AppText>
+                <View
+                  testID={focused ? `tab-dot-${route.name}` : undefined}
+                  accessible={false}
+                  style={[styles.dot, { backgroundColor: focused ? c.brandInk : 'transparent' }]}
+                />
+              </PressableX>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  outer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'flex-end',
+  dockWrap: {
     paddingTop: 6,
-    paddingHorizontal: 4,
+  },
+  pillShell: {
+    borderRadius: 32,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    position: 'relative',
+  },
+  pillBackdrop: {
+    borderRadius: 32,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-around',
+    gap: 2,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 24,
     gap: 2,
-    paddingVertical: 4,
-    paddingHorizontal: 2,
+    paddingVertical: 5,
+    paddingHorizontal: 4,
   },
   activeLabel: {
     fontWeight: '600',
   },
   dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 14,
+    height: 2.5,
+    borderRadius: 2,
     marginTop: 1,
   },
   centreSlot: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingBottom: 2,
+    justifyContent: 'center',
   },
   rideButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 3,
-    marginTop: -22,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    borderWidth: 2.5,
+    marginTop: -14,
+    marginBottom: -4,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,

@@ -146,7 +146,19 @@ export default function RouteStep() {
   return (
     <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="create-route">
       <View style={{ flex: 1 }}>
-        <MapPicker fill padTop={CARD_PAD} meet={draft.meet} dest={draft.dest} waypoints={draft.waypoints} route={routeLine} onPick={(p) => void pickOnMap(p)} testID="map-picker" />
+        <MapPicker
+          fill
+          padTop={CARD_PAD}
+          padBottom={190}
+          controlsBottomOffset={20}
+          meet={draft.meet}
+          dest={draft.dest}
+          waypoints={draft.waypoints}
+          route={routeLine}
+          userLoc={here}
+          onPick={(p) => void pickOnMap(p)}
+          testID="map-picker"
+        />
 
         {/* the card: where from, which stops, where to */}
         <View pointerEvents="box-none" style={{ position: 'absolute', top: space[2], left: space[3], right: space[3], gap: space[2] }}>
@@ -155,10 +167,10 @@ export default function RouteStep() {
               testID="route-back"
               icon="chevron"
               accessibilityLabel={t('shell.back')}
-              style={{ transform: [{ scaleX: I18nManager.isRTL ? 1 : -1 }], backgroundColor: card, borderWidth: 1, borderColor: c.border }}
+              style={{ transform: [{ scaleX: I18nManager.isRTL ? 1 : -1 }], backgroundColor: card, borderWidth: 1, borderColor: c.borderStrong }}
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             />
-            <View style={{ flex: 1, backgroundColor: card, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, borderTopColor: glass?.highlight ?? c.border, paddingStart: space[3], flexDirection: 'row', alignItems: 'center' }} testID="route-fields">
+            <View style={{ flex: 1, backgroundColor: card, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong, borderTopColor: glass?.highlight ?? c.borderStrong, paddingStart: space[3], flexDirection: 'row', alignItems: 'center' }} testID="route-fields">
               <View style={{ flex: 1 }}>
                 {rows.map(({ slot, place }, idx) => {
                   const isActive = sameSlot(slot, active);
@@ -246,8 +258,8 @@ export default function RouteStep() {
               <View style={{ gap: space[2] }}>
                 <AppText variant="label">{t('events.create.resumeTitle')}</AppText>
                 <View style={{ flexDirection: 'row', gap: space[2] }}>
-                  <Button testID="resume-yes" label={t('events.create.resume')} onPress={resume} />
-                  <Button testID="resume-no" label={t('events.create.startFresh')} variant="ghost" onPress={discard} />
+                  <Button testID="resume-yes" label={t('events.create.resume')} pill onPress={resume} />
+                  <Button testID="resume-no" label={t('events.create.startFresh')} variant="ghost" pill onPress={discard} />
                 </View>
               </View>
             </Card>
@@ -265,8 +277,8 @@ export default function RouteStep() {
             <View style={{ gap: space[2] }} testID="route-failed">
               <StatusPill tone="caution" icon="alert" label={t('events.create.routeFailed')} />
               <View style={{ flexDirection: 'row', gap: space[2] }}>
-                <Button testID="route-retry" label={t('common.retry')} variant="secondary" onPress={() => setRetry((n) => n + 1)} />
-                <Button testID="route-skip" label={t('events.create.publishWithout')} variant="ghost" onPress={() => set({ skipRoute: true, route: null })} />
+                <Button testID="route-retry" label={t('common.retry')} variant="secondary" pill onPress={() => setRetry((n) => n + 1)} />
+                <Button testID="route-skip" label={t('events.create.publishWithout')} variant="ghost" pill onPress={() => set({ skipRoute: true, route: null })} />
               </View>
             </View>
           )}
@@ -282,6 +294,7 @@ export default function RouteStep() {
               accessibilityHint={t('events.create.addStopsHint', { max: MAX_STOPS })}
               variant="secondary"
               size="lg"
+              pill
               icon="add"
               onPress={addStop}
               {...blockedBy(stopCount >= MAX_STOPS || addingStop ? t('events.create.maxStops', { max: MAX_STOPS }) : null)}
@@ -292,6 +305,7 @@ export default function RouteStep() {
                 label={t('common.next')}
                 fullWidth
                 size="lg"
+                pill
                 onPress={() => {
                   setTouched(true);
                   if (reasons.length === 0) router.push('/event/create/basics');

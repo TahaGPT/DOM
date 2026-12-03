@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, EmptyState, ErrorState, Skeleton } from '@/design/components';
+import { AppText, Card, Divider, EmptyState, ErrorState, Skeleton } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { fetchPlace } from '@/features/places/api';
 import { PlaceCard } from '@/features/places/PlaceCard';
@@ -43,23 +43,29 @@ export default function PlaceDetail() {
         </View>
       )}
       {shown === 'ready' && place && (
-        <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4] }}>
-          <PlaceCard place={place} onChanged={() => setAttempt((n) => n + 1)} />
-          <View style={{ gap: space[1] }}>
-            <AppText variant="label">{t('places.detail.hours')}</AppText>
-            <AppText variant="body" tone="text2" testID="place-hours">{place.openingHours ?? t('places.status.unknown')}</AppText>
-          </View>
-          <View style={{ gap: space[1] }}>
-            <AppText variant="label">{t('places.detail.address')}</AppText>
-            <AppText variant="body" tone="text2">{place.address ?? t('places.detail.unknownAddress')}</AppText>
-          </View>
-          {place.phone && (
+        <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[10] }}>
+          <PlaceCard place={place} index={0} onChanged={() => setAttempt((n) => n + 1)} />
+          <Card style={{ gap: space[3] }}>
             <View style={{ gap: space[1] }}>
-              <AppText variant="label">{t('places.detail.phone')}</AppText>
-              <AppText variant="body" tone="text2" selectable>{place.phone}</AppText>
+              <AppText variant="label">{t('places.detail.hours')}</AppText>
+              <AppText variant="body" tone="text2" testID="place-hours">{place.openingHours ?? t('places.status.unknown')}</AppText>
             </View>
-          )}
-          <AppText variant="caption" tone="text3">{t('places.attribution')}</AppText>
+            <Divider />
+            <View style={{ gap: space[1] }}>
+              <AppText variant="label">{t('places.detail.address')}</AppText>
+              <AppText variant="body" tone="text2">{place.address ?? t('places.detail.unknownAddress')}</AppText>
+            </View>
+            {place.phone ? (
+              <>
+                <Divider />
+                <View style={{ gap: space[1] }}>
+                  <AppText variant="label">{t('places.detail.phone')}</AppText>
+                  <AppText variant="body" tone="text2" selectable>{place.phone}</AppText>
+                </View>
+              </>
+            ) : null}
+          </Card>
+          <AppText variant="caption" tone="text3" align="center">{t('places.attribution')}</AppText>
         </ScrollView>
       )}
     </GlassScreen>

@@ -14,7 +14,7 @@ import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Dialog, HudNumber, useToast } from '@/design/components';
+import { AppText, Button, Card, Dialog, Divider, HudNumber, Skeleton, useToast } from '@/design/components';
 import { RideMap } from '@/features/maps/RideMap';
 import { AnalyticsCard, hardBrakeMarks } from '@/features/analytics/AnalyticsCard';
 import { readRideAnalytics } from '@/features/analytics/store';
@@ -78,8 +78,10 @@ export default function ActivityDetailScreen() {
     return (
       <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('history.title')} onBack={() => router.back()} />
-        <View style={styles.centre}>
-          <AppText variant="body" tone="text2">{t('common.loading')}</AppText>
+        <View style={{ padding: space[4], gap: space[3] }}>
+          <Skeleton height={220} />
+          <Skeleton height={110} />
+          <Skeleton height={80} />
         </View>
       </GlassScreen>
     );
@@ -99,7 +101,7 @@ export default function ActivityDetailScreen() {
         <RideMap polyline={activity.polyline} marks={hardBrakeMarks(analytics, t('analytics.brakeMark'))} testID="detail-map" />
 
         {/* Stats */}
-        <Card testID="detail-stats">
+        <Card ambient testID="detail-stats">
           <View style={styles.statGrid}>
             <StatCell label={t('summary.distance')} value={distanceKm.toFixed(2)} unit="km" />
             <StatCell label={t('summary.movingTime')} value={formatDuration(activity.movingS)} unit="" />
@@ -118,23 +120,30 @@ export default function ActivityDetailScreen() {
           </Card>
         )}
 
-        {/* Actions */}
-        <View style={styles.actions}>
+        {/* Actions grouped in one container (Gestalt Common Region) */}
+        <Card style={{ gap: space[3] }}>
           <Button
             label={t('history.gpxExport')}
-            variant="ghost"
+            variant="secondary"
+            pill
+            icon="route"
             size="md"
+            fullWidth
             onPress={handleGpxExport}
             testID="gpx-export-button"
           />
+          <Divider />
           <Button
             label={t('history.deleteRide')}
             variant="ghost"
+            pill
+            icon="close"
             size="md"
+            fullWidth
             onPress={() => setDeleteVisible(true)}
             testID="delete-button"
           />
-        </View>
+        </Card>
       </ScrollView>
 
       <Dialog

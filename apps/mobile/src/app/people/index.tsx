@@ -1,10 +1,10 @@
 /** People (F7.1): find riders, riders from your group rides, your feed, and what happened on your side (new followers, Revs). */
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Avatar, Button, Card, EmptyState, ListItem, PressableX, SectionHeader, TextField } from '@/design/components';
+import { AppText, Avatar, Button, Card, Divider, EmptyState, ListItem, PressableX, SectionHeader, TextField } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { FeedCard, useAgoText } from '@/features/social/FeedCard';
 import { FollowButton } from '@/features/social/FollowButton';
@@ -77,28 +77,48 @@ export default function PeopleScreen() {
       {found !== null && (
         <View style={{ gap: space[2] }} testID="people-results">
           <SectionHeader title={t('social.results')} />
-          {found.length === 0 ? <AppText variant="body" tone="text2" testID="people-no-results">{t('social.noResults')}</AppText> : <Card>{found.map(person)}</Card>}
+          {found.length === 0 ? (
+            <AppText variant="body" tone="text2" testID="people-no-results">{t('social.noResults')}</AppText>
+          ) : (
+            <Card>
+              {found.map((r, idx) => (
+                <Fragment key={r.id}>
+                  {idx > 0 && <Divider />}
+                  {person(r)}
+                </Fragment>
+              ))}
+            </Card>
+          )}
         </View>
       )}
       {searchFailed && <AppText variant="caption" tone="sosInk">{t('social.searchFailed')}</AppText>}
       {found === null && suggested.length > 0 && (
         <View style={{ gap: space[2] }} testID="people-suggested">
           <SectionHeader title={t('social.suggested')} />
-          <Card>{suggested.map(person)}</Card>
+          <Card>
+            {suggested.map((r, idx) => (
+              <Fragment key={r.id}>
+                {idx > 0 && <Divider />}
+                {person(r)}
+              </Fragment>
+            ))}
+          </Card>
         </View>
       )}
       {found === null && events.length > 0 && (
         <View style={{ gap: space[2] }} testID="people-activity">
           <SectionHeader title={t('social.activityTitle')} />
           <Card>
-            {events.slice(0, 6).map((e) => (
-              <ListItem
-                key={`${e.kind}-${e.userId}-${e.at}`}
-                title={e.kind === 'follower' ? t('social.newFollower', { name: e.name }) : e.others > 0 ? t('social.revsOn', { name: e.name, count: e.others, title: e.title ?? t('social.untitled') }) : t('social.revOn', { name: e.name, title: e.title ?? t('social.untitled') })}
-                subtitle={ago(e.at)}
-                left={<Avatar name={e.name} size={36} />}
-                onPress={() => open(e.userId)}
-              />
+            {events.slice(0, 6).map((e, idx) => (
+              <Fragment key={`${e.kind}-${e.userId}-${e.at}`}>
+                {idx > 0 && <Divider />}
+                <ListItem
+                  title={e.kind === 'follower' ? t('social.newFollower', { name: e.name }) : e.others > 0 ? t('social.revsOn', { name: e.name, count: e.others, title: e.title ?? t('social.untitled') }) : t('social.revOn', { name: e.name, title: e.title ?? t('social.untitled') })}
+                  subtitle={ago(e.at)}
+                  left={<Avatar name={e.name} size={36} />}
+                  onPress={() => open(e.userId)}
+                />
+              </Fragment>
             ))}
           </Card>
         </View>

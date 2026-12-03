@@ -12,7 +12,7 @@
  *  - Recognition (N6): stat grid uses HudNumber style so numbers are scannable
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
@@ -20,10 +20,14 @@ import {
   AppText,
   Button,
   Card,
+  Chip,
   Dialog,
+  Divider,
   HudNumber,
   Icon,
+  PressableX,
   Sheet,
+  Skeleton,
   TextField,
   useToast,
 } from '@/design/components';
@@ -114,8 +118,10 @@ export default function RideSummaryScreen() {
     return (
       <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
         <Header title={t('summary.title')} onBack={() => router.back()} />
-        <View style={styles.centre}>
-          <AppText variant="body" tone="text2">{t('common.loading')}</AppText>
+        <View style={{ padding: space[4], gap: space[3] }}>
+          <Skeleton height={220} />
+          <Skeleton height={110} />
+          <Skeleton height={80} />
         </View>
       </GlassScreen>
     );
@@ -173,7 +179,9 @@ export default function RideSummaryScreen() {
           </Card>
         )}
 
-        <RideMap polyline={activity.polyline} marks={hardBrakeMarks(analytics, t('analytics.brakeMark'))} />
+        <View testID="route-map">
+          <RideMap polyline={activity.polyline} marks={hardBrakeMarks(analytics, t('analytics.brakeMark'))} />
+        </View>
 
         {/* Stat grid — HudNumber for scannable display (N6: recognition) */}
         <Card testID="stat-grid">
@@ -186,76 +194,81 @@ export default function RideSummaryScreen() {
           </View>
         </Card>
 
-        {/* Route map placeholder */}
-        <View style={[styles.mapPlaceholder, { backgroundColor: c.surface2, borderColor: c.border }]} testID="route-map">
-          <Icon name="route" size={32} color={c.text3} />
-          <AppText variant="caption" tone="text3">{t('ridemode.mapComingSoon')}</AppText>
-        </View>
-
-        {/* Title */}
-        <TextField
-          label={t('summary.titleLabel')}
-          value={title}
-          onChangeText={setTitle}
-          placeholder={t('summary.titleHint')}
-          testID="title-field"
-        />
-
-        {/* Notes */}
-        <TextField
-          label={t('summary.notesLabel')}
-          value={notes}
-          onChangeText={setNotes}
-          placeholder={t('summary.notesHint')}
-          multiline
-          numberOfLines={3}
-          testID="notes-field"
-        />
+        {/* Title & Notes grouped in one region (Gestalt Common Region) */}
+        <Card style={{ gap: space[3] }}>
+          <TextField
+            label={t('summary.titleLabel')}
+            value={title}
+            onChangeText={setTitle}
+            placeholder={t('summary.titleHint')}
+            testID="title-field"
+          />
+          <TextField
+            label={t('summary.notesLabel')}
+            value={notes}
+            onChangeText={setNotes}
+            placeholder={t('summary.notesHint')}
+            multiline
+            numberOfLines={3}
+            testID="notes-field"
+          />
+        </Card>
 
         {/* Visibility picker — HCI: privacy model (Week 2) plain-English descriptions */}
         <AnalyticsCard analytics={analytics} />
 
-        <Card testID="visibility-picker">
+        <Card testID="visibility-picker" style={{ gap: space[2] }}>
           <AppText variant="label" tone="text1">{t('summary.visibilityLabel')}</AppText>
-          {visKeys.map((v) => (
-            <TouchableOpacity
-              key={v}
-              onPress={() => setVisibility(v)}
-              style={styles.visRow}
-              testID={`vis-${v}`}
-            >
-              <Icon
-                name={visibility === v ? 'check' : 'close'}
-                size={18}
-                color={visibility === v ? c.brandInk : c.text3}
-              />
-              <View style={{ flex: 1 }}>
-                <AppText variant="label" tone={visibility === v ? 'text1' : 'text2'}>
-                  {t(`summary.vis${v.charAt(0).toUpperCase() + v.slice(1)}` as Parameters<typeof t>[0])}
-                </AppText>
-                <AppText variant="caption" tone="text3">
-                  {t(`summary.vis${v.charAt(0).toUpperCase() + v.slice(1)}Desc` as Parameters<typeof t>[0])}
-                </AppText>
+          {visKeys.map((v, idx) => {
+            const active = visibility === v;
+            return (
+              <View key={v}>
+                {idx > 0 ? <Divider /> : null}
+                <PressableX
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active, checked: active }}
+                  accessibilityLabel={t(`summary.vis${v.charAt(0).toUpperCase() + v.slice(1)}` as Parameters<typeof t>[0])}
+                  onPress={() => setVisibility(v)}
+                  style={styles.visRow}
+                  testID={`vis-${v}`}
+                >
+                  <View
+                    accessible={false}
+                    style={[
+                      styles.radioOuter,
+                      { borderColor: active ? c.brandInk : c.borderStrong },
+                    ]}
+                  >
+                    {active ? <View style={[styles.radioInner, { backgroundColor: c.brandInk }]} /> : null}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="label" tone={active ? 'text1' : 'text2'}>
+                      {t(`summary.vis${v.charAt(0).toUpperCase() + v.slice(1)}` as Parameters<typeof t>[0])}
+                    </AppText>
+                    <AppText variant="caption" tone="text3">
+                      {t(`summary.vis${v.charAt(0).toUpperCase() + v.slice(1)}Desc` as Parameters<typeof t>[0])}
+                    </AppText>
+                  </View>
+                </PressableX>
               </View>
-            </TouchableOpacity>
-          ))}
+            );
+          })}
         </Card>
 
-        {/* Save / Discard — Fitts: destructive action is text button, far from Save */}
+        {/* Save / Discard — Fitts: destructive action separated from Save */}
         {saveState === 'unsaved' && (
           <View style={styles.saveRow}>
-            <TouchableOpacity
+            <Button
+              label={t('summary.discardRide')}
+              variant="ghost"
+              icon="close"
               onPress={() => setDiscardVisible(true)}
               testID="discard-button"
-              style={styles.discardButton}
-            >
-              <Icon name="close" size={16} color={c.sosInk} />
-              <AppText variant="label" tone="sosInk">{t('summary.discardRide')}</AppText>
-            </TouchableOpacity>
+            />
             <Button
               label={t('summary.saveRide')}
               variant="primary"
-              size="md"
+              size="lg"
               onPress={() => void handleSave()}
               testID="save-button"
             />
@@ -292,19 +305,13 @@ export default function RideSummaryScreen() {
         </View>
         <View style={styles.row}>
           {(['route_art', 'map', 'minimal'] as ShareTemplate[]).map((tmpl) => (
-            <TouchableOpacity
+            <Chip
               key={tmpl}
+              selected={shareTemplate === tmpl}
               onPress={() => setShareTemplate(tmpl)}
-              style={[styles.tmplChip, shareTemplate === tmpl && { borderColor: c.brandInk }]}
               testID={`tmpl-${tmpl}`}
-            >
-              <AppText
-                variant="caption"
-                tone={shareTemplate === tmpl ? 'brandInk' : 'text2'}
-              >
-                {t(`summary.template${tmpl.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('')}` as Parameters<typeof t>[0])}
-              </AppText>
-            </TouchableOpacity>
+              label={t(`summary.template${tmpl.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('')}` as Parameters<typeof t>[0])}
+            />
           ))}
         </View>
         <View style={styles.row}>
@@ -336,7 +343,6 @@ function StatCell({ label, value, unit }: { label: string; value: string; unit: 
 }
 
 const styles = StyleSheet.create({
-  centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   statGrid: {
     flexDirection: 'row',
@@ -345,27 +351,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statCell: { alignItems: 'center', minWidth: 80 },
-  mapPlaceholder: {
-    height: 180,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  visRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  visRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, minHeight: 48 },
+  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  radioInner: { width: 10, height: 10, borderRadius: 5 },
   saveRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingBottom: 24,
-  },
-  discardButton: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
-  tmplChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'transparent',
   },
 });

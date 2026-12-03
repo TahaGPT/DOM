@@ -5,8 +5,9 @@
  * never cleared (Prototype lecture: Recovery). Outline uses borderStrong (≥ 3:1), never the decorative border.
  */
 import { PressableX } from './PressableX';
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { I18nManager, StyleSheet, TextInput, View, type LayoutChangeEvent, type TextInputProps } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Switch } from './Toggles';
 import { haptic } from '../haptics';
 import { useTheme } from '../theme';
@@ -114,9 +115,59 @@ export type SegmentedControlProps<T extends string> = {
 };
 
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel, testID }: SegmentedControlProps<T>) {
-  const { colors: c, radius, target } = useTheme();
+  const { colors: c, radius, target, motion } = useTheme();
+  const reduce = useReducedMotion();
+  const [trackW, setTrackW] = useState(0);
+  const activeIdx = Math.max(0, options.findIndex((o) => o.value === value));
+  const count = Math.max(1, options.length);
+  const pad = 4;
+  const gap = 4;
+  const segW = trackW > 0 ? Math.max(0, (trackW - pad * 2 - gap * (count - 1)) / count) : 0;
+  const dir = I18nManager.isRTL ? -1 : 1;
+  const targetX = activeIdx * (segW + gap) * dir;
+  const slideX = useSharedValue(targetX);
+
+  useEffect(() => {
+    if (segW <= 0) return;
+    slideX.value = reduce ? targetX : withTiming(targetX, { duration: motion.duration.fast, easing: Easing.out(Easing.cubic) });
+  }, [targetX, segW, reduce, motion.duration.fast, slideX]);
+
+  const pillStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slideX.value }],
+  }));
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && Math.abs(w - trackW) > 0.5) setTrackW(w);
+  };
+
   return (
-    <View testID={testID} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={[styles.seg, { backgroundColor: c.surface2, borderRadius: radius.md, borderColor: c.borderStrong }]}>
+    <View
+      testID={testID}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+      onLayout={onLayout}
+      style={[styles.seg, { backgroundColor: c.surface2, borderRadius: radius.md, borderColor: c.borderStrong }]}
+    >
+      {segW > 0 && (
+        <Animated.View
+          accessible={false}
+          importantForAccessibility="no"
+          pointerEvents="none"
+          style={[
+            styles.segPill,
+            {
+              width: segW,
+              top: pad,
+              bottom: pad,
+              start: pad,
+              borderRadius: radius.sm,
+              backgroundColor: c.brand,
+            },
+            pillStyle,
+          ]}
+        />
+      )}
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -130,9 +181,16 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
               haptic.light();
               onChange(o.value);
             }}
-            style={[styles.segItem, { minHeight: target.min - 4, borderRadius: radius.sm, backgroundColor: selected ? c.brand : 'transparent' }]}
+            style={[
+              styles.segItem,
+              {
+                minHeight: target.min - 4,
+                borderRadius: radius.sm,
+                backgroundColor: segW <= 0 && selected ? c.brand : 'transparent',
+              },
+            ]}
           >
-            <AppText variant="label" tone={selected ? 'onBrand' : 'text2'}>
+            <AppText variant="label" tone={selected ? 'onBrand' : 'text2'} numberOfLines={1}>
               {o.label}
             </AppText>
           </PressableX>
@@ -175,7 +233,8 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, minHeight: 18 },
   errorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   flex: { flex: 1 },
-  seg: { flexDirection: 'row', padding: 4, gap: 4, borderWidth: 1, alignSelf: 'stretch' },
+  seg: { position: 'relative', flexDirection: 'row', padding: 4, gap: 4, borderWidth: 1, alignSelf: 'stretch' },
+  segPill: { position: 'absolute' },
   segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   switchRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
 });

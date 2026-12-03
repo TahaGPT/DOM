@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Dialog, Icon, ListItem, SectionHeader, SwitchRow, ThemeToggle, useToast } from '@/design/components';
+import { AppText, Button, Card, Dialog, Divider, Icon, ListItem, SectionHeader, SwitchRow, ThemeToggle, useToast } from '@/design/components';
 import { deleteAccount, signOut } from '@/features/auth/authApi';
 import { maskE164 } from '@/features/auth/phone';
 import { useSession } from '@/features/auth/session';
@@ -28,45 +28,54 @@ export default function SettingsScreen() {
       <Header title={t('shell.settings')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[3], paddingBottom: space[12] }}>
         <SectionHeader title={t('shell.appearanceSection')} />
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Card style={{ gap: space[2] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space[1] }}>
             <AppText variant="body">{t('theme.label')}</AppText>
             <ThemeToggle />
           </View>
-        </Card>
-        <Card style={{ gap: space[2] }}>
-          <SwitchRow testID="settings-glass" label={t('glass.label')} value={glassOn} onChange={setGlass} />
-          <AppText variant="caption" tone="text2">{t('glass.help')}</AppText>
-        </Card>
-        <Card>
+          <Divider />
+          <SwitchRow testID="settings-glass" label={t('glass.label')} description={t('glass.help')} value={glassOn} onChange={setGlass} />
+          <Divider />
           <ListItem
             testID="settings-open-gestures"
             title={t('gestures.settings.title')}
-            subtitle={t('gestures.settings.subtitle')}
             left={<Icon name="route" size={20} color={c.text2} />}
             onPress={() => router.push('/settings/gestures')}
           />
-        </Card>
-        <Card>
+          <Divider />
           <ListItem
             testID="settings-open-voice"
             title={t('voice.settings.title')}
-            subtitle={t('voice.settings.subtitle')}
             left={<Icon name="live" size={20} color={c.text2} />}
             onPress={() => router.push('/settings/voice')}
           />
         </Card>
 
-        <SectionHeader title={t('shell.accountSection')} />
+        <SectionHeader title={t('sos.safety.title')} />
         <Card>
           <ListItem
             testID="settings-open-contacts"
             title={t('contacts.title')}
-            subtitle={t('contacts.youSub')}
             left={<Icon name="convoy" size={20} color={c.text2} />}
             onPress={() => router.push('/settings/contacts')}
           />
+          <Divider />
+          <ListItem
+            testID="settings-open-safety"
+            title={t('sos.safety.title')}
+            left={<Icon name="safe" size={20} color={c.sosInk} />}
+            onPress={() => router.push('/settings/safety')}
+          />
+          <Divider />
+          <ListItem
+            testID="settings-open-rescue-tag"
+            title={t('rescueTag.title')}
+            left={<Icon name="alert" size={20} color={c.text2} />}
+            onPress={() => router.push('/settings/rescue-tag')}
+          />
         </Card>
+
+        <SectionHeader title={t('shell.accountSection')} />
         <Card>
           <View style={{ gap: space[3] }}>
             <AppText variant="body" tone="text2" testID="settings-signed-in-as">
@@ -96,10 +105,11 @@ export default function SettingsScreen() {
         {APP_ENV !== 'prod' ? (
           <>
             <SectionHeader title={t('shell.developerSection')} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
-              <Button testID="settings-gallery" label={t('gallery.open')} variant="ghost" icon="info" onPress={() => router.push('/dev/gallery')} />
-              <Button testID="settings-sim" label={t('dev.simulation')} variant="ghost" icon="route" onPress={() => router.push('/dev/menu')} />
-            </View>
+            <Card>
+              <ListItem testID="settings-gallery" title={t('gallery.open')} left={<Icon name="info" size={20} color={c.text2} />} onPress={() => router.push('/dev/gallery')} />
+              <Divider />
+              <ListItem testID="settings-sim" title={t('dev.simulation')} left={<Icon name="route" size={20} color={c.text2} />} onPress={() => router.push('/dev/menu')} />
+            </Card>
           </>
         ) : null}
       </ScrollView>

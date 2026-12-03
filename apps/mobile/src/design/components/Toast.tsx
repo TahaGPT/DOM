@@ -5,6 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
@@ -74,45 +75,87 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastView({ toast, onDone }: { toast: ToastState; onDone: () => void }) {
-  const { colors: c, radius, space, target, glass } = useTheme();
+  const { colors: c, radius, space, target, glass, motion } = useTheme();
   const insets = useSafeAreaInsets();
+  const reduce = useReducedMotion();
+  const durationMs = toast.durationMs ?? (toast.action ? UNDO_TOAST_MS : TOAST_MS);
+  const enter = useSharedValue(reduce ? 1 : 0);
+  const remain = useSharedValue(1);
+
+  useEffect(() => {
+    enter.value = reduce ? 1 : 0;
+    remain.value = 1;
+    if (!reduce) {
+      enter.value = withTiming(1, { duration: motion.duration.fast, easing: Easing.out(Easing.cubic) });
+      remain.value = withTiming(0, { duration: durationMs, easing: Easing.linear });
+    }
+  }, [toast.id, durationMs, reduce, motion.duration.fast, enter, remain]);
+
+  const wrapStyle = useAnimatedStyle(() => ({
+    opacity: enter.value,
+    transform: [{ translateY: (1 - enter.value) * 14 }],
+  }));
+  const barStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: remain.value }],
+  }));
+
   const icon = toast.tone === 'success' ? 'check' : toast.tone === 'error' ? 'alert' : 'info';
   const iconColor = toast.tone === 'success' ? c.okInk : toast.tone === 'error' ? c.sosInk : c.infoInk;
+  const barColor = toast.action ? c.brandInk : iconColor;
+
   return (
-    <View
+    <Animated.View
       testID="toast"
       accessibilityLiveRegion="polite"
       style={[
         styles.wrap,
-        { bottom: insets.bottom + space[4], left: space[4], right: space[4], backgroundColor: glass?.active ? glass.solid : c.surface3, borderRadius: radius.md, borderColor: c.borderStrong },
+        {
+          bottom: insets.bottom + space[4],
+          left: space[4],
+          right: space[4],
+          backgroundColor: glass?.active ? glass.solid : c.surface3,
+          borderRadius: radius.md,
+          borderColor: c.borderStrong,
+        },
+        wrapStyle,
       ]}
     >
-      <Icon name={icon} color={iconColor} size={20} />
-      <AppText variant="label" style={styles.msg} numberOfLines={3}>
-        {toast.message}
-      </AppText>
-      {toast.action && (
-        <Pressable
-          testID="toast-action"
-          accessibilityRole="button"
-          accessibilityLabel={toast.action.label}
-          hitSlop={8}
-          onPress={() => {
-            toast.action?.onPress();
-            onDone();
-          }}
-          style={{ minHeight: target.min, minWidth: target.min, justifyContent: 'center', paddingHorizontal: space[3] }}
-        >
-          <AppText variant="label" tone="brandInk">
-            {toast.action.label}
-          </AppText>
-        </Pressable>
+      <View style={styles.row}>
+        <Icon name={icon} color={iconColor} size={20} />
+        <AppText variant="label" style={styles.msg} numberOfLines={3}>
+          {toast.message}
+        </AppText>
+        {toast.action && (
+          <Pressable
+            testID="toast-action"
+            accessibilityRole="button"
+            accessibilityLabel={toast.action.label}
+            hitSlop={8}
+            onPress={() => {
+              toast.action?.onPress();
+              onDone();
+            }}
+            style={{ minHeight: target.min, minWidth: target.min, justifyContent: 'center', paddingHorizontal: space[3] }}
+          >
+            <AppText variant="label" tone="brandInk">
+              {toast.action.label}
+            </AppText>
+          </Pressable>
+        )}
+      </View>
+      {!reduce && (
+        <View accessible={false} style={[styles.barTrack, { backgroundColor: c.border }]}>
+          <Animated.View style={[styles.barFill, { backgroundColor: barColor }, barStyle]} />
+        </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, borderWidth: 1, minHeight: 56, zIndex: 50 },
+  wrap: { position: 'absolute', borderWidth: 1, minHeight: 56, zIndex: 50, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16 },
   msg: { flex: 1, paddingVertical: 12 },
+  barTrack: { height: 3, alignSelf: 'stretch', overflow: 'hidden' },
+  barFill: { height: 3, width: '100%' },
 });

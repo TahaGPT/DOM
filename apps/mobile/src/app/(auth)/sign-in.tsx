@@ -72,12 +72,13 @@ export default function SignIn() {
             {error}
           </AppText>
         ) : null}
-        <Button testID="continue-phone" label={t('auth.signIn.phone')} size="lg" fullWidth onPress={() => router.push('/phone')} {...disabled} />
+        <Button testID="continue-phone" label={t('auth.signIn.phone')} size="lg" pill fullWidth onPress={() => router.push('/phone')} {...disabled} />
         <Button
           testID="continue-google"
           label={t('auth.signIn.google')}
           variant="secondary"
           size="lg"
+          pill
           fullWidth
           loading={busy === 'google'}
           onPress={() => void social('google')}
@@ -85,10 +86,10 @@ export default function SignIn() {
         />
         <View style={{ flexDirection: 'row', gap: space[3] }}>
           <View style={{ flex: 1 }}>
-            <Button testID="email-sign-up" label={t('auth.email.signUpShort')} accessibilityHint={t('auth.email.signUpTitle')} variant="secondary" size="lg" fullWidth onPress={() => router.push('/sign-up')} {...disabled} />
+            <Button testID="email-sign-up" label={t('auth.email.signUpShort')} accessibilityHint={t('auth.email.signUpTitle')} variant="secondary" size="lg" pill fullWidth onPress={() => router.push('/sign-up')} {...disabled} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button testID="email-log-in" label={t('auth.email.logInShort')} accessibilityHint={t('auth.email.logInTitle')} variant="secondary" size="lg" fullWidth onPress={() => router.push('/log-in')} {...disabled} />
+            <Button testID="email-log-in" label={t('auth.email.logInShort')} accessibilityHint={t('auth.email.logInTitle')} variant="secondary" size="lg" pill fullWidth onPress={() => router.push('/log-in')} {...disabled} />
           </View>
         </View>
         {Platform.OS === 'ios' && (
@@ -97,6 +98,7 @@ export default function SignIn() {
             label={t('auth.signIn.apple')}
             variant="secondary"
             size="lg"
+            pill
             fullWidth
             loading={busy === 'apple'}
             onPress={() => void social('apple')}

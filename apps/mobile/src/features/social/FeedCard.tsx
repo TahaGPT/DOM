@@ -3,11 +3,11 @@
  * The Rev button shows an icon, the count and the word "Rev", and its state is read out; the colour is never the only signal.
  */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Avatar, Button, Card, useOptionalToast } from '@/design/components';
+import { AppText, Avatar, Button, Card, Divider, MetricCell, useOptionalToast } from '@/design/components';
 import { formatDuration } from '@/features/activity/totals';
 import { agoOf, kmText } from './format';
 import { RouteDrawing } from './RouteDrawing';
@@ -51,24 +51,25 @@ export function FeedCard({ card, onChange, send = setRev }: { card: RideCard; on
   return (
     <Card testID={`feed-card-${card.id}`}>
       <View style={{ gap: space[3] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-          <Avatar name={card.name} size={36} />
-          <View style={{ flex: 1 }}>
+        <View style={styles.headerRow}>
+          <Avatar name={card.name} size={40} />
+          <View style={styles.headerMeta}>
             <AppText variant="label" onPress={() => router.push({ pathname: '/rider/[id]', params: { id: card.userId } })} accessibilityRole="link" testID={`feed-name-${card.id}`}>{card.name}</AppText>
             <AppText variant="caption" tone="text2">{ago(card.startedAt)}</AppText>
           </View>
         </View>
         {/* one spoken summary of the ride; the name link and the Rev button stay separate so a screen reader can reach them */}
         <View accessible accessibilityLabel={summary} testID={`feed-summary-${card.id}`} style={{ gap: space[3] }}>
-        <AppText variant="h2" accessibilityRole="header">{title}</AppText>
-        {card.route && <RouteDrawing route={card.route} accessibilityLabel={t('social.routeLabel', { name: card.name })} />}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Stat label={t('social.distance')} value={kmText(card.distanceM)} />
-          <Stat label={t('social.time')} value={formatDuration(card.movingS)} />
-          <Stat label={t('social.avgSpeed')} value={`${Math.round(card.avgKmh)} km/h`} />
+          <AppText variant="h2" accessibilityRole="header">{title}</AppText>
+          {card.route && <RouteDrawing route={card.route} accessibilityLabel={t('social.routeLabel', { name: card.name })} />}
+          <View style={styles.statRow}>
+            <MetricCell label={t('social.distance')} value={kmText(card.distanceM)} />
+            <MetricCell label={t('social.time')} value={formatDuration(card.movingS)} />
+            <MetricCell label={t('social.avgSpeed')} value={`${Math.round(card.avgKmh)} km/h`} />
+          </View>
         </View>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Divider />
+        <View style={styles.footerRow}>
           <AppText variant="caption" tone="text2" testID={`rev-count-${card.id}`}>{t('social.revsCount', { count: state.revCount })}</AppText>
           {card.isMine ? null : (
             <Button
@@ -77,6 +78,7 @@ export function FeedCard({ card, onChange, send = setRev }: { card: RideCard; on
               icon="bike"
               variant={state.revved ? 'primary' : 'secondary'}
               size="md"
+              pill
               accessibilityHint={state.revved ? t('social.revvedHint', { name: card.name }) : t('social.revHint', { name: card.name })}
               onPress={onRev}
             />
@@ -87,11 +89,9 @@ export function FeedCard({ card, onChange, send = setRev }: { card: RideCard; on
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <View accessible accessibilityLabel={`${label} ${value}`}>
-      <AppText variant="label">{value}</AppText>
-      <AppText variant="caption" tone="text2">{label}</AppText>
-    </View>
-  );
-}
+const styles = StyleSheet.create({
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerMeta: { flex: 1, gap: 2 },
+  statRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+});

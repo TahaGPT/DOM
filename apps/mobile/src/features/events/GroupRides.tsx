@@ -3,11 +3,11 @@
  * and My rides (Hosting · Going · Past, plus your drafts).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, Chip, blockedBy, EmptyState, ErrorState, Icon, SegmentedControl, Skeleton, StatusPill, TextField } from '@/design/components';
+import { AppText, Button, Card, Chip, blockedBy, EmptyState, ErrorState, Icon, Skeleton, StatusPill, SubTabBar, TextField } from '@/design/components';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/features/auth/session';
 import { bestKnownLocation } from '@/features/safety/incidentContext';
@@ -35,19 +35,18 @@ export function GroupRides() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: space[3], paddingTop: space[3], gap: space[3] }}>
-        <Button testID="create-ride" label={t('events.create.cta')} icon="add" size="lg" fullWidth onPress={create} />
-        <SegmentedControl<View_>
-          testID="group-view"
-          accessibilityLabel={t('events.groupRides')}
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'discover', label: t('events.discover.title') },
-            { value: 'mine', label: t('events.mine.title') },
-          ]}
-        />
+      <View style={{ paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[2] }}>
+        <Button testID="create-ride" label={t('events.create.cta')} icon="add" size="lg" pill fullWidth onPress={create} />
       </View>
+      <SubTabBar<View_>
+        testID="group-view"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'discover', label: t('events.discover.title') },
+          { value: 'mine', label: t('events.mine.title') },
+        ]}
+      />
       {view === 'discover' ? <Discover /> : <Mine />}
     </View>
   );
@@ -57,23 +56,25 @@ function RideCard({ e, right, testID }: { e: EventRecord; right?: string; testID
   const { t } = useTranslation();
   const { colors: c, space } = useTheme();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${e.title}, ${formatWhen(e.startsAt)}${e.meet ? `, ${e.meet.label}` : ''}${right ? `, ${right}` : ''}`} onPress={() => router.push(`/event/${e.id}`)}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-          <View style={{ flex: 1, gap: space[1] }}>
-            <AppText variant="label">{e.title}</AppText>
-            <AppText variant="caption" tone="text2">
-              {formatWhen(e.startsAt)}
-              {e.meet ? ` · ${e.meet.label}` : ''}
-            </AppText>
-            <AppText variant="caption" tone="text3">
-              {[t(`events.pace.${e.pace}`), e.route ? formatKm(e.route.distanceM) : null, right].filter(Boolean).join(' · ')}
-            </AppText>
-          </View>
-          <Icon name="chevron" size={18} color={c.text3} />
+    <Card
+      testID={testID}
+      accessibilityLabel={`${e.title}, ${formatWhen(e.startsAt)}${e.meet ? `, ${e.meet.label}` : ''}${right ? `, ${right}` : ''}`}
+      onPress={() => router.push(`/event/${e.id}`)}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+        <View style={{ flex: 1, gap: space[1] }}>
+          <AppText variant="label">{e.title}</AppText>
+          <AppText variant="caption" tone="text2">
+            {formatWhen(e.startsAt)}
+            {e.meet ? ` · ${e.meet.label}` : ''}
+          </AppText>
+          <AppText variant="caption" tone="text3">
+            {[t(`events.pace.${e.pace}`), e.route ? formatKm(e.route.distanceM) : null, right].filter(Boolean).join(' · ')}
+          </AppText>
         </View>
-      </Card>
-    </Pressable>
+        <Icon name="chevron" size={18} color={c.text3} />
+      </View>
+    </Card>
   );
 }
 
@@ -135,21 +136,23 @@ function Discover() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: space[3] }}>
-          <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'flex-end' }}>
-            <View style={{ flex: 1 }}>
-              <TextField testID="join-code" label={t('events.discover.codeLabel')} value={code} onChangeText={(v) => setCode(v.toUpperCase())} maxLength={6} autoCapitalize="characters" autoCorrect={false} />
+          <Card style={{ gap: space[3] }}>
+            <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'flex-end' }}>
+              <View style={{ flex: 1 }}>
+                <TextField testID="join-code" label={t('events.discover.codeLabel')} value={code} onChangeText={(v) => setCode(v.toUpperCase())} maxLength={6} autoCapitalize="characters" autoCorrect={false} />
+              </View>
+              <View style={{ paddingBottom: space[5] }}>
+                <Button testID="join-code-go" label={t('events.discover.open')} variant="secondary" onPress={() => router.push(`/event/by-code/${cleanCode}`)} {...blockedBy(codeValid ? null : t('events.discover.codeHelp'))} />
+              </View>
             </View>
-            <View style={{ paddingBottom: space[5] }}>
-              <Button testID="join-code-go" label={t('events.discover.open')} variant="secondary" onPress={() => router.push(`/event/by-code/${cleanCode}`)} {...blockedBy(codeValid ? null : t('events.discover.codeHelp'))} />
-            </View>
-          </View>
-          <TextField testID="discover-search" label={t('events.discover.search')} value={query} onChangeText={setQuery} autoCorrect={false} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
-            <Chip testID="f-weekend" label={t('events.discover.weekend')} selected={weekend} onPress={() => setWeekend((v) => !v)} />
-            <Chip testID="f-near" label={t('events.discover.near')} selected={nearMe && !!here} onPress={() => setNearMe((v) => !v)} />
-            <Chip testID="f-bike" label={t('events.discover.myBike')} selected={myBike} onPress={() => setMyBike((v) => !v)} />
-            <Chip testID="f-pace" label={pace ? t(`events.pace.${pace}`) : t('events.discover.anyPace')} selected={pace !== null} onPress={nextPace} />
-          </View>
+            <TextField testID="discover-search" label={t('events.discover.search')} value={query} onChangeText={setQuery} autoCorrect={false} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2], paddingEnd: space[6] }}>
+              <Chip testID="f-weekend" label={t('events.discover.weekend')} selected={weekend} onPress={() => setWeekend((v) => !v)} />
+              <Chip testID="f-near" label={t('events.discover.near')} selected={nearMe && !!here} onPress={() => setNearMe((v) => !v)} />
+              <Chip testID="f-bike" label={t('events.discover.myBike')} selected={myBike} onPress={() => setMyBike((v) => !v)} />
+              <Chip testID="f-pace" label={pace ? t(`events.pace.${pace}`) : t('events.discover.anyPace')} selected={pace !== null} onPress={nextPace} />
+            </ScrollView>
+          </Card>
           {nearMe && !here && <AppText variant="caption" tone="text3">{t('events.discover.noLocation')}</AppText>}
           {state === 'loading' && <Skeleton height={72} />}
           {state === 'error' && <ErrorState message={t('events.listFailed')} onRetry={() => { setState('loading'); setAttempt((n) => n + 1); }} />}
@@ -214,7 +217,7 @@ function Mine() {
   if (state === 'error') return <ErrorState message={t('events.listFailed')} onRetry={() => { setState('loading'); setAttempt((n) => n + 1); }} />;
   const empty = rides.length === 0 && drafts.length === 0;
   return (
-    <ScrollView contentContainerStyle={{ padding: space[3], gap: space[4] }}>
+    <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
       {empty ? (
           <EmptyState icon="convoy" title={t('events.emptyTitle')} body={t('events.emptyBody')} />
         ) : (
@@ -223,10 +226,10 @@ function Mine() {
               <View style={{ gap: space[2] }}>
                 <AppText variant="label" tone="text2">{t('events.mine.drafts')}</AppText>
                 {drafts.map((d) => (
-                  <Pressable
+                  <Card
                     key={d.id}
                     testID={`draft-${d.id}`}
-                    accessibilityRole="button"
+                    style={{ gap: space[2] }}
                     onPress={() => {
                       if (!uid) return;
                       useCreateRide.getState().open(uid);
@@ -234,13 +237,11 @@ function Mine() {
                       router.push('/event/create/route');
                     }}
                   >
-                    <Card>
-                      <AppText variant="label">{d.title}</AppText>
-                      <View style={{ flexDirection: 'row' }}>
-                        <StatusPill tone="neutral" icon="info" label={t('events.status.draft')} />
-                      </View>
-                    </Card>
-                  </Pressable>
+                    <AppText variant="label">{d.title}</AppText>
+                    <View style={{ flexDirection: 'row' }}>
+                      <StatusPill tone="neutral" icon="info" label={t('events.status.draft')} />
+                    </View>
+                  </Card>
                 ))}
               </View>
             )}

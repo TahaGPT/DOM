@@ -11,10 +11,11 @@ const ride = (startedAt: string, distanceM: number, simulated = false) => ({ cli
 
 describe('RidingStatsCard', () => {
   beforeEach(() => { mockRides.list = []; mockPush.mockClear(); });
-  it('no rides: an invitation, not an empty chart', async () => {
+  it('no rides: shows Strava 0-baseline chart alongside invitation', async () => {
     await renderUI(<RidingStatsCard now={NOW} />);
     expect(screen.getByTestId('stats-empty')).toHaveTextContent(/Record a ride/);
-    expect(screen.queryByTestId('stats-weeks')).toBeNull();
+    expect(screen.getByTestId('stats-weeks')).toBeTruthy();
+    expect(screen.getByTestId('bento-goal-card')).toBeTruthy();
   });
   it('shows weeks and the three totals', async () => {
     mockRides.list = [ride('2026-12-01T05:00:00Z', 85_200), ride('2026-11-20T05:00:00Z', 20_000)];
@@ -38,5 +39,14 @@ describe('RidingStatsCard', () => {
     await renderUI(<RidingStatsCard now={NOW} />);
     await fireEvent.press(screen.getByTestId('stats-more'));
     expect(mockPush).toHaveBeenCalledWith('/you/stats');
+  });
+  it('renders Strava bento goal, all-time/best, weekly log bubbles, and supports tapping a trend node', async () => {
+    mockRides.list = [ride('2026-12-01T05:00:00Z', 85_200), ride('2026-11-23T05:00:00Z', 20_000)];
+    await renderUI(<RidingStatsCard now={NOW} />);
+    expect(screen.getByTestId('bento-goal-card')).toBeTruthy();
+    expect(screen.getByTestId('bento-best-card')).toBeTruthy();
+    expect(screen.getByTestId('bento-week-log')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('stats-weeks-bar-10'));
+    expect(screen.getByTestId('stats-weeks-readout')).toHaveTextContent(/Week of 11-23: 20 km/);
   });
 });

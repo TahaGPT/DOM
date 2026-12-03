@@ -68,6 +68,8 @@ jest.mock('@/design/components', () => {
       <TouchableOpacity onPress={onPress} testID={testID}><Text>{label}</Text></TouchableOpacity>,
     Card: ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
       <View testID={testID}>{children}</View>,
+    Chip: ({ label, onPress, testID }: { label: string; onPress?: () => void; testID?: string; selected?: boolean }) =>
+      <TouchableOpacity onPress={onPress} testID={testID}><Text>{label}</Text></TouchableOpacity>,
     Dialog: ({ visible, title, confirmLabel, cancelLabel, onConfirm, onCancel, testID }: {
       visible: boolean; title: string; body?: string; confirmLabel?: string; cancelLabel?: string;
       onConfirm?: () => void; onCancel?: () => void; testID?: string; destructive?: boolean;
@@ -79,6 +81,12 @@ jest.mock('@/design/components', () => {
           <TouchableOpacity onPress={onCancel} testID={`${testID}-cancel`}><Text>{cancelLabel}</Text></TouchableOpacity>
         </View>
       ) : null,
+    Divider: () => <View />,
+    HudNumber: ({ value, unit }: { value: string; unit: string }) =>
+      <Text>{value} {unit}</Text>,
+    Icon: ({ name }: { name: string }) => <Text>{name}</Text>,
+    PressableX: ({ children, onPress, testID }: { children?: React.ReactNode; onPress?: () => void; testID?: string }) =>
+      <TouchableOpacity onPress={onPress} testID={testID}>{children}</TouchableOpacity>,
     Sheet: ({ visible, title, onClose, testID, children }: {
       visible: boolean; title: string; onClose?: () => void; testID?: string; children?: React.ReactNode;
     }) =>
@@ -89,9 +97,7 @@ jest.mock('@/design/components', () => {
           <TouchableOpacity onPress={onClose} testID={`${testID}-close`}><Text>Close</Text></TouchableOpacity>
         </View>
       ) : null,
-    HudNumber: ({ value, unit }: { value: string; unit: string }) =>
-      <Text>{value} {unit}</Text>,
-    Icon: ({ name }: { name: string }) => <Text>{name}</Text>,
+    Skeleton: () => <View />,
     TextField: ({ value, onChangeText, testID, placeholder }: {
       label?: string; value?: string; onChangeText?: (v: string) => void; testID?: string; placeholder?: string; multiline?: boolean; numberOfLines?: number;
     }) =>

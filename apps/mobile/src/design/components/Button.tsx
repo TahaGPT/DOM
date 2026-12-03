@@ -25,6 +25,7 @@ type Common = {
   onPress: () => void;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  pill?: boolean;
   icon?: IconName;
   loading?: boolean;
   accessibilityHint?: string;
@@ -43,7 +44,7 @@ export function blockedBy(reason: string | null | undefined): { disabled?: false
 const HEIGHT: Record<ButtonSize, number> = { md: 48, lg: 56, ride: 72 };
 
 export function Button(props: ButtonProps) {
-  const { label, onPress, variant = 'primary', size = 'md', icon, loading = false, accessibilityHint, testID, style, fullWidth } = props;
+  const { label, onPress, variant = 'primary', size = 'md', pill = false, icon, loading = false, accessibilityHint, testID, style, fullWidth } = props;
   const disabled = props.disabled === true;
   const { colors: c, radius, space } = useTheme();
   const { t } = useTranslation();
@@ -89,7 +90,7 @@ export function Button(props: ButtonProps) {
         {
           minHeight: HEIGHT[size],
           paddingHorizontal: size === 'ride' ? space[6] : space[5],
-          borderRadius: radius.md,
+          borderRadius: pill ? radius.pill : radius.md,
           backgroundColor: pressed && !disabled && !loading ? look.pressed : look.bg,
           borderColor: look.border,
                     transform: [{ scale: pressed && !disabled && !loading ? 0.98 : 1 }],

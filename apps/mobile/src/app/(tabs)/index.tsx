@@ -1,6 +1,6 @@
 /** Home tab (F1.6 + F1.3): header with SOS pill + notifications bell, "Finish setup" card reading permissions + contacts, and ride quick-start. */
 import { useMemo, useRef } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { APP_ENV } from '@/lib/env';
@@ -15,7 +15,7 @@ import { attentionItems } from '@/features/dues/summary';
 import { listDocs } from '@/features/documents/documentsStore';
 import { expiryOf } from '@/features/documents/expiry';
 import { saveParkingHere } from '@/features/parking/saveParking';
-import { AppText, Button, Card, StatusPill, useToast } from '@/design/components';
+import { AppText, Button, Card, Icon, PressableX, StatusPill, useToast, type IconName } from '@/design/components';
 import { useSession } from '@/features/auth/session';
 import { useSetupSummary } from '@/features/onboarding/setupStatus';
 import { Header } from '@/features/shell/Header';
@@ -96,9 +96,6 @@ export default function HomeTab() {
               <AppText variant="h2" accessibilityRole="header">
                 {t('shell.finishSetupTitle')}
               </AppText>
-              <AppText variant="body" tone="text2">
-                {t('shell.finishSetupBody')}
-              </AppText>
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
                 <StatusPill
@@ -147,108 +144,120 @@ export default function HomeTab() {
 
         {signedInOnboarded && !hasNumber ? (
           <Card testID="add-number-card">
-            <View style={{ gap: space[2] }}>
-              <AppText variant="label" accessibilityRole="header">{t('shell.addNumberTitle')}</AppText>
-              <AppText variant="body" tone="text2">{t('shell.addNumberBody')}</AppText>
-              <View style={{ flexDirection: 'row' }}>
-                <Button testID="add-number-btn" label={t('shell.addNumber')} variant="secondary" onPress={() => router.push('/you/profile')} />
-              </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] }}>
+              <AppText variant="label" accessibilityRole="header" style={styles.flex}>
+                {t('shell.addNumberTitle')}
+              </AppText>
+              <Button testID="add-number-btn" label={t('shell.addNumber')} variant="secondary" pill onPress={() => router.push('/you/profile')} />
             </View>
           </Card>
         ) : null}
 
         {dueItems.length > 0 ? (
           <Card variant="glow" testID="dues-card" style={{ gap: space[2] }}>
-            {dueItems.slice(0, 3).map((i) => (
-              <AppText key={`${i.kind}-${i.bikeId}`} variant="label" testID={`dues-item-${i.kind}`}>
-                {i.kind === 'challan'
-                  ? t('dues.home.challans', { bike: i.bikeLabel, count: i.count, total: i.totalPkr.toLocaleString() })
-                  : i.expiry.level === 'expired'
-                    ? t('dues.home.tokenExpired', { bike: i.bikeLabel })
-                    : i.expiry.daysLeft === 0
-                      ? t('dues.home.tokenToday', { bike: i.bikeLabel })
-                      : t('dues.home.tokenExpiring', { bike: i.bikeLabel, count: i.expiry.daysLeft ?? 0 })}
-              </AppText>
-            ))}
-            <Button testID="dues-open" label={t('dues.home.open')} variant="secondary" onPress={() => router.push({ pathname: '/garage/dues/[id]', params: { id: dueItems[0]!.bikeId } })} />
+            <View style={styles.alertRow}>
+              <Icon name="alert" size={20} color={c.cautionInk} />
+              <View style={styles.flex}>
+                {dueItems.slice(0, 3).map((i) => (
+                  <AppText key={`${i.kind}-${i.bikeId}`} variant="label" testID={`dues-item-${i.kind}`}>
+                    {i.kind === 'challan'
+                      ? t('dues.home.challans', { bike: i.bikeLabel, count: i.count, total: i.totalPkr.toLocaleString() })
+                      : i.expiry.level === 'expired'
+                        ? t('dues.home.tokenExpired', { bike: i.bikeLabel })
+                        : i.expiry.daysLeft === 0
+                          ? t('dues.home.tokenToday', { bike: i.bikeLabel })
+                          : t('dues.home.tokenExpiring', { bike: i.bikeLabel, count: i.expiry.daysLeft ?? 0 })}
+                  </AppText>
+                ))}
+              </View>
+            </View>
+            <Button testID="dues-open" label={t('dues.home.open')} variant="secondary" pill onPress={() => router.push({ pathname: '/garage/dues/[id]', params: { id: dueItems[0]!.bikeId } })} />
           </Card>
         ) : null}
 
         {urgentPaper ? (
-          <Card variant="glow" testID="paper-expiring-card">
-            <AppText variant="label">
-              {urgentPaper.e.level === 'expired'
-                ? t('documents.home.expired', { doc: t(`documents.types.${urgentPaper.d.type}`) })
-                : urgentPaper.e.daysLeft === 0
-                  ? t('documents.home.expiringToday', { doc: t(`documents.types.${urgentPaper.d.type}`) })
-                  : t('documents.home.expiring', { doc: t(`documents.types.${urgentPaper.d.type}`), count: urgentPaper.e.daysLeft ?? 0 })}
-            </AppText>
-            <Button testID="paper-expiring-open" label={t('documents.home.open')} variant="secondary" onPress={() => router.push('/papers')} />
+          <Card variant="glow" testID="paper-expiring-card" style={{ gap: space[2] }}>
+            <View style={styles.alertRow}>
+              <Icon name="safe" size={20} color={c.cautionInk} />
+              <AppText variant="label" style={styles.flex}>
+                {urgentPaper.e.level === 'expired'
+                  ? t('documents.home.expired', { doc: t(`documents.types.${urgentPaper.d.type}`) })
+                  : urgentPaper.e.daysLeft === 0
+                    ? t('documents.home.expiringToday', { doc: t(`documents.types.${urgentPaper.d.type}`) })
+                    : t('documents.home.expiring', { doc: t(`documents.types.${urgentPaper.d.type}`), count: urgentPaper.e.daysLeft ?? 0 })}
+              </AppText>
+            </View>
+            <Button testID="paper-expiring-open" label={t('documents.home.open')} variant="secondary" pill onPress={() => router.push('/papers')} />
           </Card>
         ) : null}
 
         {maint.bikeId && maint.due.length > 0 ? (
           <Card testID="maintenance-due-card" style={{ gap: space[2] }}>
-            <AppText variant="label">{t('maintenance.homeTitle')}</AppText>
+            <View style={styles.alertRow}>
+              <Icon name="mechanic" size={20} color={c.brandInk} />
+              <AppText variant="label" style={styles.flex}>{t('maintenance.homeTitle')}</AppText>
+            </View>
             {maint.due.slice(0, 3).map((s) => {
               const text = statusText(s.due);
               return (
-                <AppText key={s.type} variant="body" testID={`maintenance-due-${s.type}`}>
+                <AppText key={s.type} variant="body" tone="text2" testID={`maintenance-due-${s.type}`}>
                   {`${t(`maintenance.types.${s.type}`)}: ${t(text.key, text.params)}`}
                 </AppText>
               );
             })}
-            <Button testID="maintenance-due-open" label={t('maintenance.homeMore')} variant="secondary" onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: maint.bikeId! } })} />
+            <Button testID="maintenance-due-open" label={t('maintenance.homeMore')} variant="secondary" pill onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: maint.bikeId! } })} />
           </Card>
         ) : null}
 
-        <Card>
-          <View style={{ alignItems: 'center', gap: space[3], paddingVertical: space[2] }}>
+        {/* Strava-clean Ride Launch Hero */}
+        <Card variant="raised" ambient style={{ gap: space[3] }}>
+          <View style={styles.heroRow}>
             <Image
               source={name === 'sun' ? emblemLight : emblemDark}
               accessibilityIgnoresInvertColors
               accessible={false}
-              style={{ width: 96, height: 96 }}
+              style={styles.heroEmblem}
             />
-            <AppText variant="h2" align="center">
-              {t('app.tagline')}
-            </AppText>
-            <Button
-              testID="home-start-ride"
-              label={t('tabs.startRide')}
-              icon="bike"
-              fullWidth
-              onPress={() => router.push('/(tabs)/ride')}
-            />
-            <Button
-              testID="home-make-visible"
-              label={t('beacon.makeMeVisible')}
-              variant="secondary"
-              icon="alert"
-              fullWidth
-              onPress={() => router.push('/sos/beacon' as never)}
-            />
-            <Button
-              testID="home-save-parking"
-              label={t('parking.save')}
-              variant="secondary"
-              icon="location"
-              fullWidth
-              onPress={() => {
-                const spot = saveParkingHere();
-                if (!spot) return toast.show({ message: t('parking.noFix'), tone: 'error' });
-                toast.show({ message: t('parking.savedAddMore'), tone: 'success', action: { label: t('parking.open'), onPress: () => router.push('/parking') } });
-              }}
-            />
-            <Button testID="home-papers" label={t('documents.homeButton')} variant="secondary" icon="safe" fullWidth onPress={() => router.push('/papers')} />
-            {maint.bikeId ? (
-              <Button testID="home-ask-ai" label={t('ai.homeTile')} variant="ghost" icon="mechanic" fullWidth onPress={() => router.push({ pathname: '/ai/[id]', params: { id: maint.bikeId! } })} />
-            ) : null}
-            <Button testID="home-planner" label={t('planner.homeTile')} variant="secondary" icon="route" fullWidth onPress={() => router.push('/planner')} />
-            <Button testID="home-family" label={t('family.homeTile')} variant="secondary" icon="live" fullWidth onPress={() => router.push('/family')} />
-            <Button testID="home-find-bike" label={t('parking.open')} variant="ghost" icon="route" fullWidth onPress={() => router.push('/parking')} />
+            <View style={styles.flex}>
+              <AppText variant="h2">{t('app.name')}</AppText>
+            </View>
           </View>
+          <Button
+            testID="home-start-ride"
+            label={t('tabs.startRide')}
+            icon="bike"
+            size="lg"
+            pill
+            fullWidth
+            onPress={() => router.push('/(tabs)/ride')}
+          />
         </Card>
+
+        {/* Horizontal peeking Quick-Tools strip (Gestalt Closure: next tile peeks at right edge) */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: space[2], paddingEnd: space[8] }}
+        >
+          <QuickToolTile testID="home-planner" icon="route" label={t('planner.homeTile')} onPress={() => router.push('/planner')} />
+          <QuickToolTile
+            testID="home-save-parking"
+            icon="location"
+            label={t('parking.save')}
+            onPress={() => {
+              const spot = saveParkingHere();
+              if (!spot) return toast.show({ message: t('parking.noFix'), tone: 'error' });
+              toast.show({ message: t('parking.savedAddMore'), tone: 'success', action: { label: t('parking.open'), onPress: () => router.push('/parking') } });
+            }}
+          />
+          <QuickToolTile testID="home-find-bike" icon="route" label={t('parking.open')} onPress={() => router.push('/parking')} />
+          <QuickToolTile testID="home-papers" icon="safe" label={t('documents.homeButton')} onPress={() => router.push('/papers')} />
+          <QuickToolTile testID="home-family" icon="live" label={t('family.homeTile')} onPress={() => router.push('/family')} />
+          <QuickToolTile testID="home-make-visible" icon="alert" label={t('beacon.makeMeVisible')} tone="caution" onPress={() => router.push('/sos/beacon' as never)} />
+          {maint.bikeId ? (
+            <QuickToolTile testID="home-ask-ai" icon="mechanic" label={t('ai.homeTile')} onPress={() => router.push({ pathname: '/ai/[id]', params: { id: maint.bikeId! } })} />
+          ) : null}
+        </ScrollView>
 
         {APP_ENV !== 'prod' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[3] }}>
@@ -264,3 +273,42 @@ export default function HomeTab() {
     </GlassScreen>
   );
 }
+
+function QuickToolTile({ testID, icon, label, tone = 'brand', onPress }: { testID: string; icon: IconName; label: string; tone?: 'brand' | 'caution'; onPress: () => void }) {
+  const { colors: c, radius, space } = useTheme();
+  return (
+    <PressableX
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.toolTile,
+        {
+          borderRadius: radius.md,
+          backgroundColor: pressed ? c.surface3 : c.surface,
+          borderColor: c.borderStrong,
+          padding: space[3],
+          gap: space[2],
+          transform: [{ scale: pressed ? 0.97 : 1 }],
+        },
+      ]}
+    >
+      <View style={[styles.toolIconWrap, { backgroundColor: c.surface2, borderRadius: radius.pill }]}>
+        <Icon name={icon} size={20} color={tone === 'caution' ? c.cautionInk : c.brandInk} />
+      </View>
+      <AppText variant="caption" tone="text1" numberOfLines={2}>
+        {label}
+      </AppText>
+    </PressableX>
+  );
+}
+
+const styles = StyleSheet.create({
+  alertRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  flex: { flex: 1 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroEmblem: { width: 48, height: 48 },
+  toolTile: { width: 118, minHeight: 88, borderWidth: 1, justifyContent: 'space-between' },
+  toolIconWrap: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
+});

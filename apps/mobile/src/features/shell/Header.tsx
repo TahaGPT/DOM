@@ -38,7 +38,14 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
             testID="header-back"
             icon="chevron"
             accessibilityLabel={t('shell.back')}
-            style={{ transform: [{ scaleX: I18nManager.isRTL ? 1 : -1 }], marginStart: -space[2] }}
+            style={[
+              styles.circleBtn,
+              {
+                backgroundColor: c.surface,
+                borderColor: c.borderStrong,
+                transform: [{ scaleX: I18nManager.isRTL ? 1 : -1 }],
+              },
+            ]}
             onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'))}
           />
         ) : null}
@@ -51,6 +58,7 @@ export function Header({ title, showBack = false, onBack, hideSos = false, hideN
           <IconButton
             testID="header-notifications"
             icon="bell"
+            style={[styles.circleBtn, { backgroundColor: c.surface, borderColor: c.borderStrong }]}
             accessibilityLabel={
               unreadCount > 0 ? t('notifications.unreadBadge', { count: unreadCount }) : t('notifications.title')
             }
@@ -73,14 +81,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    minHeight: 56,
+    minHeight: 54,
   },
   left: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 10,
     paddingRight: 8,
   },
   title: {
@@ -89,6 +96,12 @@ const styles = StyleSheet.create({
   right: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  circleBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
   },
 });
 

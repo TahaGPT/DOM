@@ -4,11 +4,11 @@
  * GPS accuracy guard prevents accidental start with poor signal (error prevention).
  */
 import { useState, useEffect } from 'react';
-import { View, Pressable, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
-import { AppText, Button, Sheet, SegmentedControl } from '@/design/components';
+import { AppText, Button, Card, Icon, PressableX, Sheet, SegmentedControl, StatusPill } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { originalsCheckEnabled } from '@/features/documents/documentsStore';
 import { WeatherLine } from '@/features/weather/WeatherLine';
@@ -28,7 +28,7 @@ export type PreRideSheetProps = {
 
 export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
   const { t } = useTranslation('common');
-  const { colors: c } = useTheme();
+  const { colors: c, space } = useTheme();
   const lowBatteryWarning = useRideStore((s) => s.lowBatteryWarning);
   const rainLockPreferred = useRideStore((s) => s.rainLockPreferred);
   const setRainLockPreferred = useRideStore((s) => s.setRainLockPreferred);
@@ -96,68 +96,69 @@ export function PreRideSheet({ visible, onStart, onClose }: PreRideSheetProps) {
     <Sheet visible={visible} title={t('ride.startRide')} onClose={onClose} testID="pre-ride-sheet">
       {/* Low-battery banner */}
       {lowBatteryWarning && (
-        <View className="bg-caution-tint rounded-lg px-4 py-2 mb-3" testID="low-battery-banner">
-          <AppText variant="caption" tone="cautionInk">
-            {t('ride.lowBattery')}
-          </AppText>
-        </View>
+        <StatusPill testID="low-battery-banner" tone="caution" icon="alert" label={t('ride.lowBattery')} />
       )}
 
       {/* Ride mode */}
-      <AppText variant="label" tone="text2" style={{ marginBottom: 4 }}>
-        {t('ride.modeLabel')}
-      </AppText>
-      <SegmentedControl
-        options={[
-          { label: t('ride.modeSolo'), value: 'solo' },
-          { label: t('ride.modeGroup'), value: 'group' },
-        ]}
-        value={mode}
-        onChange={(v) => setMode(v as RideMode)}
-        accessibilityLabel={t('ride.modeLabel')}
-        testID="ride-mode-control"
-      />
+      <View style={{ gap: space[2] }}>
+        <AppText variant="label" tone="text2">
+          {t('ride.modeLabel')}
+        </AppText>
+        <SegmentedControl
+          options={[
+            { label: t('ride.modeSolo'), value: 'solo' },
+            { label: t('ride.modeGroup'), value: 'group' },
+          ]}
+          value={mode}
+          onChange={(v) => setMode(v as RideMode)}
+          accessibilityLabel={t('ride.modeLabel')}
+          testID="ride-mode-control"
+        />
+      </View>
 
       {/* Quick checklist */}
-      <Pressable
-        onPress={() => setChecksOpen((o) => !o)}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 4 }}
-        testID="quick-checks-toggle"
-        accessibilityRole="button"
-        accessibilityLabel={t('ride.quickChecks')}
-      >
-        <AppText variant="label" tone="text1">{t('ride.quickChecks')}</AppText>
-        <AppText variant="caption" tone="text2">{checksOpen ? '▲' : '▼'}</AppText>
-      </Pressable>
+      <Card style={{ gap: space[2] }}>
+        <PressableX
+          onPress={() => setChecksOpen((o) => !o)}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}
+          testID="quick-checks-toggle"
+          accessibilityRole="button"
+          accessibilityLabel={t('ride.quickChecks')}
+          accessibilityState={{ expanded: checksOpen }}
+        >
+          <AppText variant="label" tone="text1">{t('ride.quickChecks')}</AppText>
+          <View style={{ transform: [{ rotate: checksOpen ? '-90deg' : '90deg' }] }}>
+            <Icon name="chevron" size={18} color={c.text2} />
+          </View>
+        </PressableX>
 
-      {checksOpen && (
-        <View className="bg-surface rounded-lg px-4 py-3 mb-2" testID="quick-checks-list">
-          {CHECKS.map((label) => (
-            <AppText key={label} variant="body" tone="text1" style={{ paddingVertical: 2 }}>
-              • {label}
+        {checksOpen && (
+          <View style={{ gap: 4, paddingTop: space[1] }} testID="quick-checks-list">
+            {CHECKS.map((label) => (
+              <AppText key={label} variant="body" tone="text1">
+                • {label}
+              </AppText>
+            ))}
+            <AppText variant="caption" tone="text2" style={{ marginTop: 4 }}>
+              {t('ride.checkNote')}
             </AppText>
-          ))}
-          <AppText variant="caption" tone="text2" style={{ marginTop: 4 }}>
-            {t('ride.checkNote')}
-          </AppText>
-        </View>
-      )}
+          </View>
+        )}
+      </Card>
 
-      {/* GPS status */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 16 }} testID="gps-status">
-        <View
-          style={{
-            width: 8, height: 8, borderRadius: 4, marginRight: 8,
-            backgroundColor: gpsReady ? c.ok : c.caution,
-          }}
+      {/* GPS status (never colour alone) */}
+      <View testID="gps-status">
+        <StatusPill
+          tone={gpsReady ? 'ok' : 'caution'}
+          icon={gpsReady ? 'check' : 'location'}
+          label={
+            gpsAccuracy === null
+              ? t('ride.gpsSearching', { accuracy: '—' })
+              : gpsReady
+                ? t('ride.gpsReady', { accuracy: gpsAccuracy })
+                : t('ride.gpsSearching', { accuracy: gpsAccuracy })
+          }
         />
-        <AppText variant="caption" tone="text2" style={{ flex: 1 }}>
-          {gpsAccuracy === null
-            ? t('ride.gpsSearching', { accuracy: '—' })
-            : gpsReady
-              ? t('ride.gpsReady', { accuracy: gpsAccuracy })
-              : t('ride.gpsSearching', { accuracy: gpsAccuracy })}
-        </AppText>
       </View>
 
       {/* F2.6 weather line */}

@@ -116,9 +116,9 @@ export function BarChart({
               m.segs.map((sg) =>
                 sg.h > 0 ? (
                   sg.last ? (
-                    <Path key={`${i}-${sg.s}`} d={topRounded(m.x, sg.y, barW, sg.h - (sg.s > 0 ? GAP : 0), RADIUS)} fill={series[sg.s]!.color} />
+                    <Path key={`${i}-${sg.s}`} d={topRounded(m.x, sg.y, barW, sg.h - (sg.s > 0 ? GAP : 0), RADIUS)} fill={series[sg.s]!.color} fillOpacity={i === sel ? 1 : 0.65} />
                   ) : (
-                    <Rect key={`${i}-${sg.s}`} x={m.x} y={sg.y + GAP} width={barW} height={Math.max(0, sg.h - GAP)} fill={series[sg.s]!.color} />
+                    <Rect key={`${i}-${sg.s}`} x={m.x} y={sg.y + GAP} width={barW} height={Math.max(0, sg.h - GAP)} fill={series[sg.s]!.color} fillOpacity={i === sel ? 1 : 0.65} />
                   )
                 ) : null,
               ),

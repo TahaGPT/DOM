@@ -9,8 +9,10 @@ import {
   Card,
   Divider,
   EmptyState,
+  ErrorState,
   IconButton,
   Sheet,
+  Skeleton,
   StatusPill,
   useToast,
 } from '@/design/components';
@@ -55,11 +57,13 @@ export default function GarageScreen() {
 
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}>
         {loading ? (
-          <AppText variant="body" tone="text2" testID="garage-loading">{t('common.loading')}</AppText>
+          <View style={{ gap: space[3] }} testID="garage-loading">
+            <Skeleton height={140} />
+            <Skeleton height={140} />
+          </View>
         ) : error ? (
-          <Card>
-            <AppText variant="body" tone="sosInk" testID="garage-error">{error}</AppText>
-            <Button label={t('common.retry')} variant="secondary" onPress={reload} />
+          <Card testID="garage-error">
+            <ErrorState message={error} onRetry={reload} />
           </Card>
         ) : bikes.length === 0 ? (
           <View testID="garage-empty">
@@ -75,7 +79,11 @@ export default function GarageScreen() {
           <>
             {bikes.map((bike) => (
               <View key={bike.id}>
-                <Card testID={`garage-bike-${bike.id}`}>
+                <Card
+                  variant={bike.isPrimary ? 'raised' : 'default'}
+                  ambient={bike.isPrimary}
+                  testID={`garage-bike-${bike.id}`}
+                >
                   <View style={{ gap: space[3] }}>
                     {/* Primary badge */}
                     {bike.isPrimary && (
@@ -94,10 +102,11 @@ export default function GarageScreen() {
                           ? bike.nickname
                           : `${bike.make} ${bike.model} · ${bike.year}`}
                       </AppText>
-                      <AppText variant="caption" tone="text3">
-                        {bike.fuelType === 'ev' ? '🔌' : '⛽'}
-                        {' '}{bike.fuelType === 'ev' ? t('garage.form.ev') : t('garage.form.petrol')}
-                      </AppText>
+                      <StatusPill
+                        tone="neutral"
+                        icon={bike.fuelType === 'ev' ? 'ev' : 'fuel'}
+                        label={bike.fuelType === 'ev' ? t('garage.form.ev') : t('garage.form.petrol')}
+                      />
                     </View>
 
                     {/* Sub-line */}
@@ -113,29 +122,33 @@ export default function GarageScreen() {
 
                     <Divider />
 
-                    {/* Actions */}
-                    <View style={{ flexDirection: 'row', gap: space[2] }}>
+                    {/* Actions (wrapped so narrow screens and 200% font never overflow) */}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] }}>
                       <Button
                         label={t('common.edit')}
                         variant="secondary"
+                        pill
                         onPress={() => router.push(`/garage/${bike.id}`)}
                         testID={`garage-edit-${bike.id}`}
                       />
                       <Button
                         label={t('ai.open')}
                         variant="secondary"
+                        pill
                         onPress={() => router.push({ pathname: '/ai/[id]', params: { id: bike.id } })}
                         testID={`garage-ai-${bike.id}`}
                       />
                       <Button
                         label={t('dues.open')}
                         variant="secondary"
+                        pill
                         onPress={() => router.push({ pathname: '/garage/dues/[id]', params: { id: bike.id } })}
                         testID={`garage-dues-${bike.id}`}
                       />
                       <Button
                         label={t('maintenance.open')}
                         variant="secondary"
+                        pill
                         onPress={() => router.push({ pathname: '/garage/maintenance/[id]', params: { id: bike.id } })}
                         testID={`garage-maintenance-${bike.id}`}
                       />
@@ -143,11 +156,11 @@ export default function GarageScreen() {
                         <Button
                           label={t('garage.setAsPrimary')}
                           variant="ghost"
+                          pill
                           onPress={() => handleSetPrimary(bike)}
                           testID={`garage-set-primary-${bike.id}`}
                         />
                       )}
-                      <View style={{ flex: 1 }} />
                       <IconButton
                         icon="close"
                         accessibilityLabel={t('garage.deleteBike')}
@@ -164,6 +177,9 @@ export default function GarageScreen() {
             <Button
               label={t('garage.addBike')}
               variant="secondary"
+              pill
+              icon="add"
+              fullWidth
               onPress={handleAddBike}
               testID="garage-add-btn"
             />

@@ -4,9 +4,9 @@
  *   - Separates emergency tiles (accident, medical -> full SOS) from non-urgent tiles
  *     (breakdown, flat_tyre, out_of_fuel, lost -> Help Circle / F3.6).
  */
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText, Icon, type IconName } from '@/design/components';
+import { AppText, Icon, PressableX, type IconName } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import type { EmergencyHelpType, NonEmergencyHelpType } from './nonEmergency';
 
@@ -51,7 +51,7 @@ export function HelpMenu({ speedKmh, onEmergency, onNonUrgent }: HelpMenuProps) 
       </AppText>
       <View style={[styles.grid, { gap: space[2] }]}>
         {EMERGENCY_TILES.map((tile) => (
-          <Pressable
+          <PressableX
             key={tile.id}
             testID={`help-tile-${tile.id}`}
             accessibilityRole="button"
@@ -63,7 +63,7 @@ export function HelpMenu({ speedKmh, onEmergency, onNonUrgent }: HelpMenuProps) 
             <AppText variant="body" tone="onSos" style={{ flex: 1 }}>
               {t(tile.labelKey)}
             </AppText>
-          </Pressable>
+          </PressableX>
         ))}
       </View>
 
@@ -72,7 +72,7 @@ export function HelpMenu({ speedKmh, onEmergency, onNonUrgent }: HelpMenuProps) 
       </AppText>
       <View style={[styles.grid, { gap: space[2] }]}>
         {NON_URGENT_TILES.map((tile) => (
-          <Pressable
+          <PressableX
             key={tile.id}
             testID={`help-tile-${tile.id}`}
             accessibilityRole="button"
@@ -84,7 +84,7 @@ export function HelpMenu({ speedKmh, onEmergency, onNonUrgent }: HelpMenuProps) 
             <AppText variant="body" style={{ color: c.text1, flex: 1 }}>
               {t(tile.labelKey)}
             </AppText>
-          </Pressable>
+          </PressableX>
         ))}
       </View>
     </View>

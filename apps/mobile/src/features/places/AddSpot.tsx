@@ -7,7 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Chip, StatusPill, TextField } from '@/design/components';
+import { AppText, Button, Card, Chip, StatusPill, TextField } from '@/design/components';
 import { blockedBy } from '@/design/components/Button';
 import { useCurrentLocation } from '@/sim/sensors';
 import { addSpot, classifySpotError, findDuplicates, reportPlace, type SpotError } from './api';
@@ -84,7 +84,7 @@ export function AddSpot({ initialCategory = 'tyre' }: { initialCategory?: PlaceC
     return (
       <View style={{ padding: space[4], gap: space[4] }} testID="spot-added">
         <StatusPill tone="ok" icon="check" label={t('places.add.added')} />
-        <Button testID="spot-done" label={t('places.add.done')} fullWidth onPress={() => router.back()} />
+        <Button testID="spot-done" label={t('places.add.done')} pill fullWidth onPress={() => router.back()} />
       </View>
     );
   }
@@ -95,12 +95,12 @@ export function AddSpot({ initialCategory = 'tyre' }: { initialCategory?: PlaceC
         <AppText variant="h2">{t('places.add.duplicateTitle')}</AppText>
         <AppText variant="body" tone="text2">{t('places.add.duplicateBody')}</AppText>
         {dups.map((d) => (
-          <View key={d.id} style={{ gap: space[2] }}>
+          <Card key={d.id} style={{ gap: space[2] }}>
             <AppText variant="label">{d.name}</AppText>
-            {d.source === 'community' && <Button testID={`dup-confirm-${d.id}`} label={t('places.add.confirmInstead')} variant="secondary" fullWidth loading={busy} onPress={() => void confirmInstead(d.id)} />}
-          </View>
+            {d.source === 'community' && <Button testID={`dup-confirm-${d.id}`} label={t('places.add.confirmInstead')} variant="secondary" pill fullWidth loading={busy} onPress={() => void confirmInstead(d.id)} />}
+          </Card>
         ))}
-        <Button testID="dup-add-new" label={t('places.add.addNew')} fullWidth loading={busy} onPress={() => void create()} />
+        <Button testID="dup-add-new" label={t('places.add.addNew')} pill fullWidth loading={busy} onPress={() => void create()} />
       </View>
     );
   }
@@ -125,6 +125,7 @@ export function AddSpot({ initialCategory = 'tyre' }: { initialCategory?: PlaceC
       <Button
         testID="spot-submit"
         label={t('places.add.submit')}
+        pill
         fullWidth
         loading={busy}
         {...blockedBy(canSubmit ? null : moving ? t('places.add.moving') : !latest ? t('places.add.noLocation') : t('places.add.name'))}

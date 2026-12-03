@@ -2,25 +2,25 @@
  * One place in the Nearby list (F5.2). Everything a rider needs without opening details: distance + direction,
  * open/closed in words, where the data came from and how old it is, and Call / Navigate as big buttons.
  */
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, StatusPill, useToast } from '@/design/components';
+import { AppText, Button, Card, Divider, StatusPill, useToast } from '@/design/components';
 import { openCall, openNavigation } from './intents';
 import { compass, etaMinutes, formatDistance, SOURCE_NAMES, updatedLabel } from './format';
 import { placeStatus } from './status';
 import { PlaceActions } from './PlaceActions';
 import { trustOf } from './trust';
+import type { Place } from './types';
 
 // same text the import writes (supabase/functions/_shared/poi/categorize.ts)
 const AUTO_WORKSHOP_NOTE = 'Auto workshop: may also repair bikes';
 const CLINIC_NOTE = 'Clinic: may not treat emergencies';
-import type { Place } from './types';
 
 export function PlaceCard({ place, index, now, onChanged }: { place: Place; index?: number; now?: Date; onChanged?: () => void }) {
   const { t } = useTranslation();
-  const { space } = useTheme();
+  const { colors: c, radius, space } = useTheme();
   const toast = useToast();
   const status = placeStatus(place, now);
   const trust = trustOf(place, now);
@@ -48,7 +48,7 @@ export function PlaceCard({ place, index, now, onChanged }: { place: Place; inde
   };
 
   return (
-    <Card testID={`place-${place.id}`} style={{ gap: space[2] }}>
+    <Card variant={index === 0 ? 'raised' : 'default'} ambient={index === 0} testID={`place-${place.id}`} style={{ gap: space[2] }}>
       <Pressable
         testID={`open-${place.id}`}
         accessibilityRole="button"
@@ -57,12 +57,16 @@ export function PlaceCard({ place, index, now, onChanged }: { place: Place; inde
         onPress={() => router.push(`/place/${place.id}`)}
         style={{ gap: space[2], minHeight: 48 }}
       >
-        <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
-          {index != null && <AppText variant="label" tone="brandInk">{index + 1}</AppText>}
-          <AppText variant="h2" style={{ flex: 1 }} numberOfLines={2}>{place.name}</AppText>
+        <View style={styles.titleRow}>
+          {index != null && (
+            <View style={[styles.pinBadge, { backgroundColor: c.brand, borderRadius: radius.pill }]}>
+              <AppText variant="caption" tone="onBrand" style={styles.pinText}>{index + 1}</AppText>
+            </View>
+          )}
+          <AppText variant="h2" style={styles.flex} numberOfLines={2}>{place.name}</AppText>
         </View>
         {dist && dir && (
-          <AppText variant="body" tone="text2" testID="place-distance">
+          <AppText variant="label" tone="text2" testID="place-distance" style={styles.tabular}>
             {t('places.distanceLine', { dist, dir: t(`places.direction.${dir}`), min: etaMinutes(place.distanceM!) })}
           </AppText>
         )}
@@ -77,16 +81,25 @@ export function PlaceCard({ place, index, now, onChanged }: { place: Place; inde
         <AppText variant="caption" tone="text3" testID="place-source">{sourceLine}</AppText>
       </Pressable>
       <PlaceActions place={place} onChanged={onChanged} />
+      <Divider />
       <View style={{ flexDirection: 'row', gap: space[2] }}>
         {place.phone && (
-          <View style={{ flex: 1 }}>
-            <Button testID={`call-${place.id}`} label={t('places.call')} icon="phone" variant="secondary" fullWidth onPress={() => void call()} />
+          <View style={styles.flex}>
+            <Button testID={`call-${place.id}`} label={t('places.call')} icon="phone" variant="secondary" pill fullWidth onPress={() => void call()} />
           </View>
         )}
-        <View style={{ flex: 1 }}>
-          <Button testID={`navigate-${place.id}`} label={t('places.navigate')} icon="route" fullWidth onPress={() => void navigate()} />
+        <View style={styles.flex}>
+          <Button testID={`navigate-${place.id}`} label={t('places.navigate')} icon="route" pill fullWidth onPress={() => void navigate()} />
         </View>
       </View>
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  pinBadge: { minWidth: 26, height: 26, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
+  pinText: { fontVariant: ['tabular-nums'], fontWeight: '700' },
+  flex: { flex: 1 },
+  tabular: { fontVariant: ['tabular-nums'] },
+});

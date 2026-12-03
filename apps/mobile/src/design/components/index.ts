@@ -2,7 +2,7 @@
 export { AppText, type AppTextProps, type TextTone } from './AppText';
 export { Button, IconButton, blockedBy, type ButtonProps, type ButtonVariant, type ButtonSize, type IconButtonProps } from './Button';
 export { HoldButton, SosButton, octagon, DEFAULT_HOLD_MS, type HoldButtonProps, type SosButtonProps } from './HoldButton';
-export { Card, ListItem, SectionHeader, Divider, Avatar, Badge, type CardProps, type ListItemProps } from './Surface';
+export { Card, ListItem, SectionHeader, Divider, Avatar, Badge, MetricCell, SubTabBar, type CardProps, type ListItemProps, type SubTabOption } from './Surface';
 export { Chip, StatusPill, type ChipProps, type StatusPillProps, type StatusTone } from './Chips';
 export { TextField, SegmentedControl, SwitchRow, type TextFieldProps } from './Inputs';
 export { Sheet, Dialog, type SheetProps, type DialogProps } from './Overlays';

@@ -1,10 +1,10 @@
-/** Numbered markers matching the list order (recognition across views). Reuses the convoy map, which already handles MapLibre in a WebView. */
+/** Numbered markers matching the list order (recognition across views). Reuses ConvoyMap with Strava Layers, 3D & Standard/Satellite/Hybrid modes. */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConvoyMap, type MapRider } from '@/features/convoy/ConvoyMap';
 import type { Place } from './types';
 
-export function PlacesMap({ places, origin }: { places: Place[]; origin: { lat: number; lng: number } }) {
+export function PlacesMap({ places, origin, height = 380 }: { places: Place[]; origin: { lat: number; lng: number }; height?: number }) {
   const { t } = useTranslation();
   const markers = useMemo<MapRider[]>(
     () => [
@@ -13,5 +13,5 @@ export function PlacesMap({ places, origin }: { places: Place[]; origin: { lat: 
     ],
     [places, origin.lat, origin.lng, t],
   );
-  return <ConvoyMap riders={markers} fallbackCenter={origin} height={340} />;
+  return <ConvoyMap riders={markers} fallbackCenter={origin} height={height} />;
 }

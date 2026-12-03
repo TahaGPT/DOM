@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, SwitchRow } from '@/design/components';
+import { AppText, Button, Card, SectionHeader, SwitchRow } from '@/design/components';
 import { Header } from '@/features/shell/Header';
 import { useBikes } from '@/features/garage/useBikes';
 import { DocumentCard } from '@/features/documents/DocumentCard';
@@ -50,29 +50,32 @@ export default function PapersScreen() {
         {docs.length === 0 ? (
           <View style={{ gap: space[1] }} testID="papers-empty">
             <AppText variant="h2">{t('documents.emptyTitle')}</AppText>
-            <AppText variant="body" tone="text2">{t('documents.emptyBody')}</AppText>
           </View>
         ) : (
-          <Button testID="papers-show-all" label={t('documents.showAll')} size="lg" fullWidth onPress={() => router.push('/papers/show')} />
+          <Button testID="papers-show-all" label={t('documents.showAll')} size="lg" pill fullWidth onPress={() => router.push('/papers/show')} />
         )}
         <AppText variant="caption" tone="text2" testID="papers-originals-note">{t('documents.originalsNote')}</AppText>
 
         {groups.map((g) => (
           <View key={g.key} style={{ gap: space[2] }}>
-            <AppText variant="label" tone="text2">{g.title}</AppText>
-            {g.types.map((type) => {
-              const doc = docs.find((d) => d.type === type && d.bikeId === g.bikeId);
-              return doc ? (
-                <DocumentCard key={doc.id} doc={doc} onShow={() => router.push({ pathname: '/papers/show', params: { id: doc.id } })} onEdit={() => openEdit(type, g, doc.id)} />
-              ) : (
-                <Button key={type} testID={`add-${type}-${g.bikeId ?? 'me'}`} label={t('documents.add', { what: t(`documents.types.${type}`) })} variant="secondary" icon="add" fullWidth onPress={() => openEdit(type, g)} />
-              );
-            })}
+            <SectionHeader title={g.title} />
+            <Card style={{ gap: space[2] }}>
+              {g.types.map((type) => {
+                const doc = docs.find((d) => d.type === type && d.bikeId === g.bikeId);
+                return doc ? (
+                  <DocumentCard key={doc.id} doc={doc} onShow={() => router.push({ pathname: '/papers/show', params: { id: doc.id } })} onEdit={() => openEdit(type, g, doc.id)} />
+                ) : (
+                  <Button key={type} testID={`add-${type}-${g.bikeId ?? 'me'}`} label={t('documents.add', { what: t(`documents.types.${type}`) })} variant="secondary" pill icon="add" fullWidth onPress={() => openEdit(type, g)} />
+                );
+              })}
+            </Card>
           </View>
         ))}
 
-        <SwitchRow testID="papers-originals" label={t('documents.originalsToggle')} description={t('documents.originalsToggleHint')} value={originals} onChange={(v) => { setOriginals(v); setOriginalsCheck(v); }} />
-        <AppText variant="caption" tone="text3">{t('documents.privacy')}</AppText>
+        <Card style={{ gap: space[2] }}>
+          <SwitchRow testID="papers-originals" label={t('documents.originalsToggle')} description={t('documents.originalsToggleHint')} value={originals} onChange={(v) => { setOriginals(v); setOriginalsCheck(v); }} />
+          <AppText variant="caption" tone="text3">{t('documents.privacy')}</AppText>
+        </Card>
       </ScrollView>
     </GlassScreen>
   );

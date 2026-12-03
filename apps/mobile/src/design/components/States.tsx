@@ -32,8 +32,10 @@ export function Skeleton({ width = '100%', height = 16, round = false }: { width
 export function EmptyState({ icon, title, body, actionLabel, onAction }: { icon: IconName; title: string; body?: string; actionLabel?: string; onAction?: () => void }) {
   const { colors: c, space } = useTheme();
   return (
-    <View testID="empty-state" style={[styles.center, { gap: space[3], padding: space[8] }]}>
-      <Icon name={icon} size={40} color={c.text3} />
+    <View testID="empty-state" style={[styles.center, { gap: space[3], padding: space[6] }]}>
+      <View style={[styles.emptyIconRing, { backgroundColor: c.surface2, borderColor: c.borderStrong }]}>
+        <Icon name={icon} size={30} color={c.brandInk} />
+      </View>
       <AppText variant="h2" align="center">
         {title}
       </AppText>
@@ -42,7 +44,7 @@ export function EmptyState({ icon, title, body, actionLabel, onAction }: { icon:
           {body}
         </AppText>
       ) : null}
-      {actionLabel && onAction ? <Button label={actionLabel} onPress={onAction} /> : null}
+      {actionLabel && onAction ? <Button label={actionLabel} pill onPress={onAction} /> : null}
     </View>
   );
 }
@@ -94,6 +96,7 @@ export function HudNumber({ value, unit, size = 'xl', accessibilityLabel }: { va
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  emptyIconRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   hud: { alignItems: 'center' },

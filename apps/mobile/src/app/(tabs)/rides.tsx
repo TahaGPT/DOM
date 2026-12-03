@@ -12,11 +12,11 @@
  *  - Empty state: informative + direct action link (N4)
  */
 import { useState } from 'react';
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Card, EmptyState, Icon, SegmentedControl } from '@/design/components';
+import { AppText, Card, EmptyState, Icon, MetricCell, SubTabBar } from '@/design/components';
 import { GroupRides } from '@/features/events/GroupRides';
 import { Header } from '@/features/shell/Header';
 import { useRideHistory } from '@/features/activity/useRideHistory';
@@ -74,7 +74,7 @@ function HistoryView() {
         }}
         onRefresh={refresh}
         refreshing={loading}
-        contentContainerStyle={{ padding: space[3], gap: space[2] }}
+        contentContainerStyle={{ padding: space[4], gap: space[2], paddingBottom: space[12] }}
         renderItem={({ item }) => {
           if (item.kind === 'month') {
             return (
@@ -110,28 +110,23 @@ function HistoryView() {
           const distKm = (ride.distanceM / 1000).toFixed(2);
           const date = new Date(ride.startedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
           return (
-            <TouchableOpacity
+            <Card
               onPress={() => router.push(`/activity/${ride.clientId}`)}
               testID={`ride-item-${ride.clientId}`}
+              style={{ gap: space[2] }}
             >
-              <Card>
-                <View style={styles.rideRow}>
-                  <View style={{ flex: 1 }}>
-                    <AppText variant="label" tone="text1">
-                      {date}
-                    </AppText>
-                    <AppText variant="caption" tone="text3">
-                      {t('activity.km', { value: distKm })}
-                      {'  ·  '}
-                      {formatDuration(ride.movingS)}
-                      {'  ·  '}
-                      {t('activity.kmh', { value: ride.avgKmh.toFixed(0) })}
-                    </AppText>
-                  </View>
-                  <Icon name="chevron" size={18} color={c.text3} />
-                </View>
-              </Card>
-            </TouchableOpacity>
+              <View style={styles.rideRow}>
+                <AppText variant="label" tone="text1" style={{ flex: 1 }}>
+                  {date}
+                </AppText>
+                <Icon name="chevron" size={18} color={c.text3} />
+              </View>
+              <View style={styles.metricRow}>
+                <MetricCell label={t('summary.distance')} value={distKm} unit="km" />
+                <MetricCell label={t('summary.movingTime')} value={formatDuration(ride.movingS)} />
+                <MetricCell label={t('summary.avgSpeed')} value={ride.avgKmh.toFixed(0)} unit="km/h" />
+              </View>
+            </Card>
           );
         }}
       />
@@ -143,27 +138,25 @@ const styles = StyleSheet.create({
   monthHeader: { paddingTop: 16, paddingBottom: 4, gap: 2 },
   weekHeader: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, paddingBottom: 4 },
   rideRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  metricRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
 });
 
 export default function RidesTab() {
   const { t } = useTranslation('common');
-  const { colors: c, space } = useTheme();
+  const { colors: c } = useTheme();
   const [tab, setTab] = useState<'group' | 'history'>('group');
   return (
     <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top']} testID="rides-screen">
       <Header title={t('events.tabTitle')} />
-      <View style={{ paddingHorizontal: space[3], paddingTop: space[3] }}>
-        <SegmentedControl<'group' | 'history'>
-          testID="rides-tabs"
-          accessibilityLabel={t('events.tabTitle')}
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'group', label: t('events.groupRides') },
-            { value: 'history', label: t('events.historyTab') },
-          ]}
-        />
-      </View>
+      <SubTabBar<'group' | 'history'>
+        testID="rides-tabs"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'group', icon: 'convoy', label: t('events.groupRides') },
+          { value: 'history', icon: 'route', label: t('events.historyTab') },
+        ]}
+      />
       {tab === 'group' ? <GroupRides /> : <HistoryView />}
     </GlassScreen>
   );

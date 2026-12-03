@@ -7,7 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, ListItem, StatusPill, useToast } from '@/design/components';
+import { AppText, Button, Card, Divider, ListItem, StatusPill, useToast } from '@/design/components';
 import { getPermissionStatus, requestPermission, type PermissionStatus } from '@/lib/permissions';
 import { useSession } from '@/features/auth/session';
 import { completeOnboarding } from '@/features/onboarding/api';
@@ -83,7 +83,7 @@ export default function OnboardingReadyScreen() {
           </AppText>
 
           <Card variant="raised">
-            <View style={{ gap: space[3] }}>
+            <View style={{ gap: space[1] }}>
               <ListItem
                 title={t('onboarding.ready.profileItem')}
                 subtitle={draft.displayName || t('onboarding.ready.missing')}
@@ -95,6 +95,7 @@ export default function OnboardingReadyScreen() {
                   />
                 }
               />
+              <Divider />
               <ListItem
                 title={t('onboarding.ready.bikeItem')}
                 subtitle={hasBike ? `${draft.bike?.make} ${draft.bike?.model}` : t('onboarding.ready.skippedSub')}
@@ -106,6 +107,7 @@ export default function OnboardingReadyScreen() {
                   />
                 }
               />
+              <Divider />
               <ListItem
                 title={t('onboarding.ready.contactItem')}
                 subtitle={firstContact ? firstContact.name : t('onboarding.ready.noContactSub')}
@@ -117,6 +119,7 @@ export default function OnboardingReadyScreen() {
                   />
                 }
               />
+              <Divider />
               <ListItem
                 testID="ready-location-row"
                 title={t('onboarding.ready.locationItem')}
@@ -129,6 +132,7 @@ export default function OnboardingReadyScreen() {
                   )
                 }
               />
+              <Divider />
               <ListItem
                 testID="ready-notifications-row"
                 title={t('onboarding.ready.notificationsItem')}

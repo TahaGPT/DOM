@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { ScrollView, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/design/theme';
-import { AppText, Button, Card, useToast } from '@/design/components';
+import { AppText, Button, Card, Divider, MetricCell, useToast } from '@/design/components';
 import { router } from 'expo-router';
 import { Header } from '@/features/shell/Header';
 import { isoDay } from '@/features/documents/expiry';
@@ -34,13 +34,24 @@ export default function StatsScreen() {
     <GlassScreen style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']} testID="stats-screen">
       <Header title={t('stats.title')} showBack />
       <ScrollView contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[8] }}>
-        <Card style={{ gap: space[2] }}>
+        <Card ambient style={{ gap: space[3] }}>
           <AppText variant="h2">{t('stats.allTime')}</AppText>
-          <AppText variant="body" testID="stats-alltime">{`${t('stats.km', { n: km(period.allTime.distanceM) })} · ${t('stats.hours', { n: hours(period.allTime.movingS) })} · ${t('stats.ridesN', { count: period.allTime.rides })}`}</AppText>
-          <AppText variant="body" tone="text2" testID="stats-longest">{`${t('stats.longest')}: ${t('stats.km', { n: km(period.longestM) })}`}</AppText>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[3] }}>
+            <MetricCell label={t('stats.distance')} value={String(km(period.allTime.distanceM))} unit="km" />
+            <MetricCell label={t('stats.time')} value={String(hours(period.allTime.movingS))} unit="h" />
+            <MetricCell label={t('stats.rides')} value={String(period.allTime.rides)} />
+          </View>
+          <Divider />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <AppText variant="caption" tone="text2">{t('stats.longest')}</AppText>
+            <AppText variant="label" tone="brandInk" testID="stats-longest">
+              {t('stats.km', { n: km(period.longestM) })}
+            </AppText>
+          </View>
+          <AppText variant="caption" tone="text3" testID="stats-alltime">{`${t('stats.km', { n: km(period.allTime.distanceM) })} · ${t('stats.hours', { n: hours(period.allTime.movingS) })} · ${t('stats.ridesN', { count: period.allTime.rides })}`}</AppText>
         </Card>
 
-        <Button testID="stats-wrapped" label={t('wrapped.title')} icon="route" variant="secondary" fullWidth onPress={() => router.push('/you/wrapped')} />
+        <Button testID="stats-wrapped" label={t('wrapped.title')} icon="route" variant="secondary" pill fullWidth onPress={() => router.push('/you/wrapped')} />
 
         <Card style={{ gap: space[3] }}>
           <AppText variant="h2">{t('stats.costTitle')}</AppText>
